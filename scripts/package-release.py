@@ -11,7 +11,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SUPPORTED = {
-    'api.py': ['ca9beac92f20f82cf471386b1de8d200784a416ae2feef04e7bd553013c419ce'],
+    'api.py': ['ca9beac92f20f82cf471386b1de8d200784a416ae2feef04e7bd553013c419ce',
+               'd85d5e1db5d0e562278c59e47e00d67879448e1ec9ce09e293c42de071cf8cfa'],
     'http_security.py': ['f361e09b946c8611cab8a359417e0cf40c171e03d277443bdbf7c6c1977771cb'],
     'legacy_v4.py': ['68d77a2eeadf47dba069f83cd1097598eae25d2f7c41db440fdc6bb5f9f21bff'],
     'terminal_gateway.py': ['4fc5c66dbbb2fa5a8d2e65ecf263e096d4d6f8a5aea9f5abb2113322bdf7c016'],

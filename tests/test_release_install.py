@@ -95,6 +95,24 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(dropin.read_bytes(), previous['web-dropin'])
         self.assertTrue(any(call.args == ('restart', *installer.SERVICES) for call in systemctl.call_args_list))
 
+    def test_previous_release_must_be_explicitly_recognized_before_upgrade(self):
+        old_api = b'reviewed previous API\n'
+        installed = {name: b'pass\n' for name in installer.TARGETS}
+        installed['api.py'] = old_api
+        routing = json.dumps({'Web': {'fixture.ts.net:8444': {'Handlers': {'/': {'Proxy': 'http://127.0.0.1:8767'}}}}}).encode()
+        def read(path, owners):
+            return installed.get(path.name, b'bridge\n')
+        with patch.object(installer, 'read_file', side_effect=read), patch.object(installer, 'directory'), patch.object(installer, 'DROPIN', self.root / 'missing-dropin'), patch.object(installer.subprocess, 'check_output', side_effect=lambda args, **kwargs: '3.14.5' if kwargs.get('text') else routing):
+            with self.assertRaisesRegex(ValueError, 'unrecognized'):
+                installer.preflight(self.manifest)
+            self.manifest['supportedInstalled']['api.py'].append(hashlib.sha256(old_api).hexdigest())
+            previous, origin = installer.preflight(self.manifest)
+            self.assertEqual(previous['api.py'], old_api)
+            self.assertEqual(origin, 'https://fixture.ts.net:8444')
+            installed['api.py'] = b'unknown modification\n'
+            with self.assertRaisesRegex(ValueError, 'unrecognized'):
+                installer.preflight(self.manifest)
+
 
 if __name__ == '__main__':
     unittest.main()
