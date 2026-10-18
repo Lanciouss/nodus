@@ -1,6 +1,6 @@
 # Nodus 1.0 release preparation
 
-Status: controller/browser version 1.0.0 is installed on DebianServer. Deployed hashes, security headers, private routing, and both services' active/enabled state were verified after the operator ran the sudo installer. The iPhone Swift shell and GitHub build workflow are prepared but not compiled, signed, or installed yet; GitHub repository creation is awaiting browser sign-in. This is not a completed phone release.
+Status: controller/browser version 1.0.0 is installed on DebianServer. Deployed hashes, security headers, private routing, and both services' active/enabled state were verified after installation. The private [GitHub repository](https://github.com/Lanciouss/nodus) contains the release source and short setup guide. Both jobs in the [release build](https://github.com/Lanciouss/nodus/actions/runs/39117173978) pass. The iPhone IPA is compiled and checksum-verified, but Apple signing, installation, and physical-phone testing remain pending.
 
 ## Security changes
 
@@ -45,9 +45,9 @@ The three remaining advisory matches are not a clean dependency audit. No first-
 
 [xtool](https://github.com/xtool-org/xtool) builds SwiftPM iOS applications and can sign/install them from Linux. It does not currently directly build this Expo/React Native project; upstream [request #364](https://github.com/xtool-org/xtool/issues/364) is open.
 
-The xtool option is implemented as SwiftUI/WKWebView source under `iphone/`, hosting the existing private HTTPS UI. It preserves the reviewed interface and web terminal without a React Native toolchain migration. The resulting app has web-rendered content, not native React Native terminal rendering. Compilation and physical-phone verification remain pending; source alone is not an installable release.
+The xtool option is a SwiftUI/WKWebView app under `iphone/`, hosting the existing private HTTPS UI. It preserves the reviewed interface and web terminal without a React Native toolchain migration. The resulting app has web-rendered content, not native React Native terminal rendering. The unsigned IPA builds successfully on the GitHub Mac runner for arm64 and iOS 17 or later. Signing and physical-phone verification remain pending.
 
-The shell asks for a private controller address, keeps default certificate checks, permits only the explicitly selected HTTPS origin, uses persistent origin-isolated web storage, and has no JavaScript-to-native command bridge or HTTP/TLS bypass. It supports saved controller addresses and uses the existing web pairing flow inside each origin. Safari pairing data does not automatically migrate; pair again in that app. It still requires Tailscale connectivity and a running controller. Origin policy tests and a checksum-pinned xtool Mac build are wired into `.github/workflows/release.yml`; neither has run on a Mac yet. Terminal keyboard/backgrounding and safe-area behavior need physical-phone testing.
+The shell asks for a private controller address, keeps default certificate checks, permits only the explicitly selected HTTPS origin, uses persistent origin-isolated web storage, and has no JavaScript-to-native command bridge or HTTP/TLS bypass. It supports saved controller addresses and uses the existing web pairing flow inside each origin. Safari pairing data does not automatically migrate; pair again in that app. It still requires Tailscale connectivity and a running controller. Two origin-policy tests pass, and the app compiles with warnings treated as errors using checksum-pinned xtool. WebKit navigation and authentication delegates use the current async signatures. Terminal keyboard/backgrounding and safe-area behavior need physical-phone testing.
 
 The existing native React Native terminal component is a placeholder; shipping that build as though all web features were native would be misleading. A full React Native iOS release instead needs a supported macOS/EAS build workflow and native terminal work.
 
@@ -59,10 +59,10 @@ Apple's [Personal Team rules](https://developer.apple.com/help/account/basics/ab
 
 ## Remaining release steps
 
-1. Complete GitHub sign-in/repository creation, upload the reviewed source, run the Mac workflow, and resolve any actual compiler or CI failures before publishing the downloads.
+1. The verified controller archive and unsigned iPhone IPA are published in the private [v1.0.0 prerelease](https://github.com/Lanciouss/nodus/releases/tag/v1.0.0). Both clean-checkout CI jobs pass; the missing generated Expo type reference and WebKit delegate compiler warnings were resolved before release.
 2. Review the three remaining build/signing-tool advisories. The approved dependency updates are implemented and verified; dependency risk is not entirely eliminated.
 3. Run supervised pairing, wake, cancellation, schedule, and terminal tests. The installer preserves the existing bridge, SSH setup, and private routes; actual power operations were not exercised by the deployment check. The controller uses aiohttp 3.14.5.
-4. Connect the iPhone, sign in to Apple locally with xtool, perform trust/Developer Mode steps, sign/install the downloaded IPA, pair, and verify actual phone behavior. No new IPA or public/App Store release has been created yet.
+4. Connect the iPhone, sign in to Apple locally with xtool, perform trust/Developer Mode steps, sign/install the downloaded IPA, pair, and verify actual phone behavior. The unsigned IPA exists; it has not been signed or installed, and this is not an App Store release.
 
 ## Installed controller artifact
 
