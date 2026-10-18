@@ -29,17 +29,18 @@ final class LocalAlerts: NSObject, UNUserNotificationCenterDelegate {
         let status = await center.notificationSettings().authorizationStatus
         guard status == .authorized || status == .provisional else { return false }
         recent = recent.filter { Date().timeIntervalSince($0.value) < 60 }
-        if recent[notice.id] != nil { return false }
+        if recent[notice.id] != nil { return true }
         guard recent.count < 10 else { throw AlertFailure.rateLimited }
         recent[notice.id] = Date()
         let content = UNMutableNotificationContent()
         content.title = notice.title; content.body = notice.body; content.sound = .default
-        try await center.add(UNNotificationRequest(identifier: "nodus-" + notice.id, content: content, trigger: nil))
+        do { try await center.add(UNNotificationRequest(identifier: "nodus-" + notice.id, content: content, trigger: nil)) }
+        catch { recent.removeValue(forKey: notice.id); throw error }
         return true
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        [.banner, .list, .sound]
     }
 }
 #endif
