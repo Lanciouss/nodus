@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="124" viewBox="0 0 720 124">
+  <rect width="720" height="124" rx="4" fill="#080E10"/>
+  <g transform="translate(22 22) scale(.5)" fill="none" stroke="#AFC9CA" stroke-width="8" stroke-linecap="round">
+    <path d="M53 137A63 63 0 1 1 107 137M65 47V60M95 47V60M80 105V115C80 136 91 144 107 137"/>
+    <path d="M55 68H105V85C105 102 96 109 80 109C64 109 55 102 55 85Z" fill="#AFC9CA" stroke="none"/>
+  </g>
+  <text x="128" y="73" fill="#DAE4E3" font-family="Georgia, serif" font-size="31" letter-spacing="11">NODUS</text>
+  <path d="M382 35V90" stroke="#7E9799" stroke-opacity=".3"/>
+  <g fill="#9EAFB0" font-family="system-ui, sans-serif" font-size="17">
+    <text x="413" y="57">Your devices.</text><text x="413" y="83">Connected.</text>
+  </g>
+</svg>

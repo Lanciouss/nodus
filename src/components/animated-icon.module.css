@@ -1,0 +1,7 @@
+@import '../theme/tokens.css';
+.expoLogoBackground {
+  background-image: linear-gradient(180deg, var(--legacy-icon-top), var(--legacy-icon-bottom));
+  border-radius: var(--legacy-icon-radius);
+  width: 128px;
+  height: 128px;
+}

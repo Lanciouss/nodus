@@ -1,0 +1,15 @@
+[Unit]
+Description=Power Control private controller API
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/usr/local/sbin/server-power-control
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/power-control-api/api.py serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

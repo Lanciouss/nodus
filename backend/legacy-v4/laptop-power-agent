@@ -1,0 +1,333 @@
+#!/usr/bin/python3
+"""Local laptop shutdown service and narrow, forced-command SSH endpoint.
+
+No Telegram credentials, remote shell evaluation, RTC writes or container access.
+State is root-owned. The local service, not DebianServer, enforces the schedule.
+"""
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shlex
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta
+
+sys.path.insert(0, "/usr/local/lib/laptop-power")
+from power_loader import load_core
+
+CORE_PATH = Path(os.environ.get("LAPTOP_POWER_CORE", "/usr/local/lib/laptop-power/core.py"))
+core = load_core(CORE_PATH, os.environ.get("LAPTOP_POWER_STATE", "/var/lib/laptop-power-agent"))
+STATE = core.STATE_DIR / "agent.json"
+CONFIG = Path("/etc/laptop-power-agent.json")
+COUNTDOWN = 60
+
+
+def boot_id():
+    return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+
+
+def read_os_release():
+    for path in (Path("/etc/os-release"), Path("/usr/lib/os-release")):
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        values = {}
+        for line in lines:
+            key, sep, raw = line.partition("=")
+            if not sep or line.startswith("#"):
+                continue
+            try:
+                parsed = shlex.split(raw)
+            except ValueError:
+                continue
+            if parsed:
+                values[key] = parsed[0]
+        return {"id": values.get("ID", ""), "idLike": values.get("ID_LIKE", "").split(),
+                "name": values.get("PRETTY_NAME", "")}
+    return None
+
+
+def read_state():
+    # Corrupt/missing state must never silently reset cancellation history.
+    value = json.loads(STATE.read_text())
+    if not isinstance(value, dict) or not isinstance(value.get("seen"), list) or not isinstance(value.get("events"), list):
+        raise RuntimeError("Laptop state is invalid; shutdown is stopped")
+    return value
+
+
+def write_state(value):
+    value["seen"] = value["seen"][-128:]
+    value["events"] = value["events"][-32:]
+    core.atomic_json(STATE, value)
+
+
+def event(state, text):
+    state["events"].append({"id": secrets.token_hex(8), "at": core.now_local().isoformat(), "text": text})
+
+
+@core.locked
+def initialize():
+    if not core.SCHEDULE_FILE.exists():
+        core.save_schedule({**core.default_schedule(), "enabled": False})
+    core.load_schedule()
+    if not STATE.exists():
+        write_state({"seen": [], "events": [], "pending": None, "keep_date": None})
+    read_state()
+
+
+def daemon_ready(state):
+    return (state.get("daemon_boot") == boot_id()
+            and 0 <= time.time() - state.get("heartbeat", 0) < 20)
+
+
+def excluded(state):
+    result = list(state["seen"])
+    if state.get("keep_date"):
+        schedule = core.load_schedule()
+        # Exclude this date even when the scheduled time is edited later today.
+        candidate = core.occurrence_on({**schedule, "enabled": True, "skip_occurrence": None},
+                                       core.date.fromisoformat(state["keep_date"]))
+        if candidate:
+            result.append(candidate["key"])
+    return result
+
+
+def begin(state, key, source):
+    if state.get("pending"):
+        raise RuntimeError("A laptop shutdown countdown is already active")
+    if key in state["seen"]:
+        raise RuntimeError("This request was already handled; refresh the laptop panel")
+    pending = {"key": key, "source": source, "boot": boot_id(),
+               "deadline": time.time() + COUNTDOWN, "monotonic": time.monotonic() + COUNTDOWN}
+    if source == "schedule":
+        pending["schedule_base"] = core.schedule_fingerprint(core.load_schedule())
+    state["seen"].append(key)  # Persist before any external action.
+    state["pending"] = pending
+    event(state, "Laptop shutdown countdown started: 60 seconds to cancel.")
+    return pending
+
+
+@core.locked
+def rpc(request):
+    if not isinstance(request, dict):
+        raise ValueError("Request must be an object")
+    op = request.get("op")
+    fields = {"status": {"op"}, "apply": {"op", "schedule", "base"},
+              "keep": {"op"}, "shutdown": {"op", "nonce"}, "cancel": {"op", "key"}}
+    if op not in fields or set(request) != fields[op]:
+        raise ValueError("Unsupported operation or fields")
+    state = read_state()
+    schedule = core.load_schedule()
+    if op == "status":
+        return {"schedule": schedule, "completed": excluded(state), "pending": state.get("pending"),
+                "keep_date": state.get("keep_date"), "events": state["events"],
+                "scheduler_ready": daemon_ready(state), "hostname": os.uname().nodename,
+                "os": read_os_release()}
+    if op == "apply":
+        if request["base"] != core.schedule_fingerprint(schedule):
+            raise RuntimeError("Laptop schedule changed; reopen it before applying")
+        updated = core.validate_schedule(request["schedule"])
+        if updated["enabled"] and not daemon_ready(state):
+            raise RuntimeError("Laptop scheduler is not healthy; cannot enable shutdown")
+        if updated["enabled"] and not core.next_occurrence(updated, completed=excluded(state)):
+            raise ValueError("Choose a future shutdown date/time")
+        updated = core.save_schedule(updated)
+        # A schedule edit cancels an automatic countdown but not an explicit manual one.
+        if state.get("pending") and state["pending"]["source"] == "schedule":
+            state["pending"] = None
+            event(state, "Automatic countdown cancelled because the shutdown schedule changed.")
+        write_state(state)
+        return updated
+    if op == "keep":
+        state["keep_date"] = core.now_local().date().isoformat()
+        if state.get("pending") and state["pending"]["source"] == "schedule":
+            state["pending"] = None
+        event(state, "Keep On Today: automatic laptop shutdown is skipped for today.")
+    elif op == "shutdown":
+        if not daemon_ready(state):
+            raise RuntimeError("Laptop scheduler is not healthy; shutdown was not requested")
+        if not isinstance(request["nonce"], str) or not re.fullmatch(r"[a-f0-9]{16,32}", request["nonce"]):
+            raise ValueError("Invalid shutdown request")
+        begin(state, "manual-" + request["nonce"], "manual")
+    elif op == "cancel":
+        if not state.get("pending") or state["pending"]["key"] != request["key"]:
+            return {"cancelled": False}
+        state["pending"] = None
+        event(state, "Laptop shutdown cancelled.")
+    write_state(state)
+    return {"pending": state.get("pending"), "keep_date": state.get("keep_date"), "cancelled": op == "cancel"}
+
+
+def desktop_warning():
+    config = json.loads(CONFIG.read_text())
+    username, uid = config["desktop_user"], config["desktop_uid"]
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]*", username) or not isinstance(uid, int) or uid < 1000:
+        raise RuntimeError("Invalid desktop notification identity")
+    desktop = ["/usr/bin/runuser", "-u", username, "--", "/usr/bin/env",
+               f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus"]
+    capabilities = subprocess.run(desktop + ["/usr/bin/gdbus", "call", "--session", "--dest",
+        "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications",
+        "--method", "org.freedesktop.Notifications.GetCapabilities"],
+        capture_output=True, text=True, timeout=3, check=False)
+    if capabilities.returncode or "'actions'" not in capabilities.stdout:
+        raise RuntimeError("Desktop notification cancel actions are unavailable")
+    return subprocess.Popen([
+        "/usr/bin/runuser", "-u", username, "--", "/usr/bin/env",
+        f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus",
+        "/usr/bin/notify-send", "--app-name=Laptop Power", "--urgency=critical",
+        "--expire-time=60000", "--wait", "--action=cancel=Keep laptop on",
+        "Laptop shutdown in 60 seconds", "Save your work. Tap Keep laptop on to cancel."
+    ], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+
+
+class Runner:
+    def __init__(self):
+        self.warning = None
+        self.warning_key = None
+        self.last_wall = time.time()
+        self.last_mono = time.monotonic()
+
+    def cleanup(self):
+        if self.warning and self.warning.poll() is None:
+            self.warning.terminate()
+            try:
+                self.warning.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.warning.kill()
+                self.warning.wait(timeout=2)
+        self.warning = None
+        self.warning_key = None
+
+    @core.locked
+    def start(self):
+        state = read_state()
+        if state.get("pending"):
+            state["pending"] = None
+            event(state, "Shutdown cancelled: laptop power service restarted.")
+        candidate = core.occurrence_on(core.load_schedule(), core.now_local().date())
+        if candidate and datetime.fromisoformat(candidate["target"]) <= core.now_local():
+            state["seen"].append(candidate["key"])
+        state.update(daemon_boot=boot_id(), heartbeat=time.time())
+        write_state(state)
+
+    @core.locked
+    def tick(self):
+        state = read_state()
+        schedule = core.load_schedule()  # Fail closed on corrupt schedule.
+        wall, mono = time.time(), time.monotonic()
+        gap = wall - self.last_wall
+        clock_jump = gap < 0 or gap > 15 or abs(gap - (mono - self.last_mono)) > 5
+        self.last_wall, self.last_mono = wall, mono
+        state.update(heartbeat=wall, daemon_boot=boot_id())
+        active = state.get("pending")
+        if active and active["source"] == "schedule" and (
+            active.get("schedule_base") != core.schedule_fingerprint(schedule)
+            or state.get("keep_date") == core.now_local().date().isoformat()
+        ):
+            # Also covers a crash between writing a changed schedule and cancelling its countdown.
+            state["pending"] = None
+            event(state, "Automatic countdown cancelled: its saved policy changed.")
+        if clock_jump and state.get("pending"):
+            state["pending"] = None
+            event(state, "Shutdown cancelled: sleep, clock change or scheduler delay detected.")
+        candidate = core.occurrence_on(schedule, core.now_local().date())
+        if candidate and not state.get("pending") and candidate["key"] not in excluded(state):
+            delta = wall - datetime.fromisoformat(candidate["target"]).timestamp()
+            if 0 <= delta < 60:
+                if clock_jump:
+                    state["seen"].append(candidate["key"])
+                    event(state, "Missed laptop shutdown skipped after sleep or scheduler delay.")
+                else:
+                    begin(state, candidate["key"], "schedule")
+        pending = state.get("pending")
+        if not pending:
+            self.cleanup()
+            write_state(state)
+            return
+        if pending["boot"] != boot_id():
+            state["pending"] = None
+            write_state(state)
+            self.cleanup()
+            return
+        if self.warning_key != pending["key"]:
+            self.cleanup()
+            # Give a full local warning window even if the RPC arrived between ticks.
+            pending["deadline"] = time.time() + COUNTDOWN
+            pending["monotonic"] = time.monotonic() + COUNTDOWN
+            write_state(state)
+            try:
+                self.warning = desktop_warning()
+                self.warning_key = pending["key"]
+            except (OSError, ValueError, KeyError, RuntimeError, subprocess.TimeoutExpired):
+                state["pending"] = None
+                event(state, "Shutdown cancelled: the local desktop warning could not be displayed.")
+                write_state(state)
+                return
+        if self.warning and self.warning.poll() is not None:
+            answer = self.warning.stdout.read().strip()
+            if self.warning.returncode != 0 or answer == "cancel":
+                state["pending"] = None
+                event(state, "Shutdown cancelled locally." if answer == "cancel" else
+                      "Shutdown cancelled: desktop notification failed. Log in and check notifications.")
+                self.cleanup()
+                write_state(state)
+                return
+        if wall >= pending["deadline"] and mono >= pending["monotonic"]:
+            # Lock remains held through the final decision: a cancel cannot be acknowledged then ignored.
+            state["pending"] = None
+            event(state, "Laptop poweroff requested after the cancellation window.")
+            write_state(state)
+            self.cleanup()
+            result = subprocess.run(["/usr/bin/systemctl", "poweroff"], timeout=10, check=False)
+            if result.returncode:
+                event(state, "Laptop poweroff failed; check journalctl -u laptop-power-agent.")
+                write_state(state)
+                raise RuntimeError("Poweroff command failed")
+        else:
+            write_state(state)
+
+
+def main():
+    command = sys.argv[1:] or ["status"]
+    if command == ["init"]:
+        initialize()
+    elif command == ["run"]:
+        runner = Runner()
+        runner.start()
+        try:
+            while True:
+                runner.tick()
+                time.sleep(2)
+        finally:
+            runner.cleanup()
+    elif command == ["rpc"]:
+        # SSH forced command has a timeout outside this process; bound its input as well.
+        import signal
+        signal.alarm(10)
+        raw = sys.stdin.buffer.readline(16385)
+        if len(raw) > 16384:
+            raise ValueError("Request too large")
+        result = rpc(json.loads(raw))
+        print(json.dumps({"ok": True, "result": result}))
+    elif command == ["status"]:
+        print(json.dumps(rpc({"op": "status"}), indent=2))
+    elif command == ["keep-today"]:
+        print(json.dumps(rpc({"op": "keep"})))
+    elif command == ["cancel"]:
+        with core.state_lock():
+            pending = read_state().get("pending")
+            print(json.dumps(rpc({"op": "cancel", "key": pending["key"] if pending else ""})))
+    else:
+        raise ValueError("Use init, run, rpc, status, keep-today or cancel")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(json.dumps({"ok": False, "error": str(error)}))
+        sys.exit(1)

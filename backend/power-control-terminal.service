@@ -1,0 +1,19 @@
+[Unit]
+Description=Power Control private terminal gateway
+After=network-online.target power-control-api.service
+Wants=network-online.target power-control-api.service
+
+[Service]
+User=power-terminal
+Group=power-terminal
+ExecStart=/opt/power-control-terminal/bin/python /usr/local/lib/power-control-terminal/terminal_gateway.py
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

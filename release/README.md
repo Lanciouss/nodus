@@ -1,0 +1,50 @@
+# Nodus 1.0 — private controller release
+
+Nodus connects your phone or browser to an existing Power Control v4 Linux controller over your private Tailscale network. Pair each new app with a short-lived eight-digit code. No devices, MAC addresses, account passwords, or controller addresses are preloaded.
+
+## Server package
+
+This first release is an **upgrade for an existing v4 controller with the terminal gateway installed**. It is not a standalone power-controller installer for an arbitrary new server. It requires the existing root-owned `server-power-control`, `power_loader.py`, and `laptop_controls.py` bridge, the API and terminal systemd units, Python, Tailscale, and the terminal virtual environment with aiohttp >=3.14.1,<4. It supports the configured `server` and optional `laptop` bridge targets. Additional arbitrary machines need another backend adapter.
+
+Download the controller archive and its `.sha256` from the same GitHub release. Check the GitHub repository and release you trust, then on the controller:
+
+```sh
+sha256sum -c nodus-controller-1.0.0-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.0-linux.tar.gz
+cd nodus-1.0.0
+python3 -I ./install.py --check
+sudo python3 -I ./install.py
+```
+
+The installer verifies payload hashes and the supported installed source. It refuses unknown versions or unsafe files, creates a root-owned versioned web directory and a private backup, switches the API's web-root drop-in, and enables/restarts the existing API and terminal units. Open terminal shells will disconnect briefly. Pairings, schedules, legacy services, SSH keys/targets, and Tailscale routes are preserved. Failed local health checks restore the previous code and web selection. To roll back later, use the actual backup path printed during installation:
+
+```sh
+sudo python3 -I ./install.py --rollback /var/backups/nodus-PRINTED-SUFFIX
+```
+
+Port 8444 must already privately proxy `http://127.0.0.1:8767`. Never publish this controller with Funnel. The installer leaves unrelated routes unchanged. The service starts at boot through its existing systemd units. The web app is also usable in Safari; Add to Home Screen is optional.
+
+## Pair the app
+
+1. Connect the phone to the same Tailscale network as the controller.
+2. Open the private HTTPS app address printed by the installer, including `:8444`.
+3. On the controller run `sudo python3 /usr/local/lib/power-control-api/api.py pair`.
+4. In Nodus choose **Connect a controller**, enter a profile name, that HTTPS address, and the eight-digit code. The code expires after two minutes and five failed attempts. Select the controller target manually.
+5. Add the laptop from Devices, choose this controller, and select its configured `laptop` target. Wake-on-LAN and terminal access require their existing bridge/SSH setup; app pairing alone does not configure the operating system or SSH keys.
+
+Each valid pairing controls that controller's inventory and its enabled terminal targets. Use this release with trusted private owners. Revoke a lost app with the controller's `list-pairings` and `revoke PAIRING_ID` commands. Never share codes, bearer tokens, passwords, or private keys on GitHub.
+
+## iPhone release
+
+The iPhone download is an **unsigned IPA**, built with xtool on a GitHub Mac runner. The app is a native SwiftUI/WKWebView shell for the same private HTTPS interface; terminal rendering and device controls run in that interface. It does not turn the Expo project into a native React Native terminal. It asks for your controller address at first launch and uses normal TLS verification. Sign in, pairing, and web storage remain inside the controller's origin. Existing Safari pairings do not migrate automatically.
+
+On the Linux computer, install the verified xtool release and connect your iPhone over USB. Then:
+
+```sh
+xtool auth
+xtool install --usb ./Nodus-1.0.0-unsigned.ipa
+```
+
+Enter Apple credentials and two-factor codes locally in xtool, not in this project or chat. Trust the computer, enable Developer Mode if prompted, and trust your developer certificate in iPhone Settings. Installing an already-built IPA does not require downloading a local Xcode SDK. Free Personal Team signing expires after seven days and must be renewed; xtool does not remove this Apple restriction. A GitHub IPA download cannot be installed by tapping it in Safari. The phone still needs Tailscale and the running controller.
+
+An unsigned build is not proof of physical-device compatibility. Verify pairing, terminal keyboard/resize/backgrounding, and supervised power/schedule behavior on your own device before broader distribution. Build/signing tooling still has three tracked dependency advisories; see the source release review.

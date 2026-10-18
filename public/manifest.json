@@ -1,0 +1,18 @@
+{
+  "name": "Nodus",
+  "short_name": "Nodus",
+  "description": "Private device power controls over Tailscale.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101113",
+  "theme_color": "#101113",
+  "icons": [
+    {
+      "src": "/power-control-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

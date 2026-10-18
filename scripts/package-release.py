@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Package an already-exported web app and reviewed controller upgrade."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SUPPORTED = {
+    'api.py': ['ca9beac92f20f82cf471386b1de8d200784a416ae2feef04e7bd553013c419ce'],
+    'http_security.py': ['f361e09b946c8611cab8a359417e0cf40c171e03d277443bdbf7c6c1977771cb'],
+    'legacy_v4.py': ['68d77a2eeadf47dba069f83cd1097598eae25d2f7c41db440fdc6bb5f9f21bff'],
+    'terminal_gateway.py': ['4fc5c66dbbb2fa5a8d2e65ecf263e096d4d6f8a5aea9f5abb2113322bdf7c016'],
+}
+
+
+def package(dist, output, version):
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?', version):
+        raise ValueError('Use a semantic release version')
+    for name in ['index.html', 'manifest.json', 'power-control-icon.png']:
+        if not (dist / name).is_file():
+            raise ValueError('Missing web export file: ' + name)
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='nodus-package-') as temporary:
+        stage = Path(temporary) / ('nodus-' + version)
+        stage.mkdir(mode=0o700)
+        for source in dist.rglob('*'):
+            if source.is_symlink():
+                raise ValueError('Web export contains a symlink')
+        shutil.copytree(dist, stage / 'dist')
+        (stage / 'dist/release.json').write_text(json.dumps({'name': 'Nodus', 'version': version}) + '\n')
+        for name in SUPPORTED:
+            shutil.copyfile(ROOT / 'backend' / name, stage / name)
+        shutil.copyfile(ROOT / 'release/install.py', stage / 'install.py')
+        shutil.copyfile(ROOT / 'release/README.md', stage / 'README.md')
+        files = {str(path.relative_to(stage)): hashlib.sha256(path.read_bytes()).hexdigest()
+                 for path in sorted(stage.rglob('*')) if path.is_file() and (path.parent == stage and path.name in SUPPORTED or 'dist' in path.relative_to(stage).parts[:1])}
+        (stage / 'release.json').write_text(json.dumps({'version': version, 'files': files, 'supportedInstalled': SUPPORTED}, indent=2) + '\n')
+        for path in stage.rglob('*'):
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        archive = output / f'nodus-controller-{version}-linux.tar.gz'
+        with tarfile.open(archive, 'w:gz') as tar:
+            tar.add(stage, arcname=stage.name)
+        checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+        (output / (archive.name + '.sha256')).write_text(checksum + '  ' + archive.name + '\n')
+        print(archive)
+        return archive
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dist', type=Path, required=True)
+    parser.add_argument('--output', type=Path, default=ROOT / 'builds/releases')
+    parser.add_argument('--version', default='1.0.0')
+    args = parser.parse_args()
+    package(args.dist, args.output, args.version)

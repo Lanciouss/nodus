@@ -1,0 +1,59 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*
+!.env.example
+!.env.template
+credentials.json
+
+# typescript
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+example
+
+# generated native folders
+/ios
+/android
+
+# locally downloaded build artifacts
+/builds/
+
+# xtool / Swift build outputs and local signing state
+/iphone/.build/
+/iphone/.swiftpm/
+/iphone/.bsp/
+/iphone/xtool/
+*.ipa
+*.xcarchive

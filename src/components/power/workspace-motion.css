@@ -1,0 +1,95 @@
+@import '../../theme/tokens.css';
+@keyframes node-heartbeat { 0%, 100% { transform: scale(1); opacity: .02; } 32% { transform: scale(1.07); opacity: .07; } 50% { transform: scale(1.03); opacity: .03; } 68% { transform: scale(1.085); opacity: .05; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) [data-testid="topology-node"]:is(:hover, :focus-visible) [data-testid="node-pulse"] { animation: node-heartbeat 4200ms ease-in-out infinite; }
+}
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { pointer-events: none; }
+#workspace-scene { view-transition-name: workspace; animation: scene-in 240ms var(--ease-emphasized) both; }
+html[data-route-direction="back"] #workspace-scene { animation-name: scene-back-in; }
+#workspace-scene:focus { outline: none; }
+#editor-panel:focus, #confirmation-panel:focus { outline: none; }
+[data-testid="editor-body-scroll"] { overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #FFFFFF30 transparent; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { opacity: 0; }
+::view-transition-old(workspace) { animation: scene-out 80ms var(--ease-emphasized) both; }
+::view-transition-new(workspace) { animation: scene-in 200ms var(--ease-emphasized) 80ms both; }
+@keyframes scene-out { to { opacity: 0; transform: translateX(-12px); } }
+@keyframes scene-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+html[data-nav-direction="back"]::view-transition-old(workspace) { animation-name: scene-back-out; }
+html[data-nav-direction="back"]::view-transition-new(workspace) { animation-name: scene-back-in; }
+@keyframes scene-back-out { to { opacity: 0; transform: translateX(14px); } }
+@keyframes scene-back-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+[role="button"], a[role="link"], [role="radio"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[role="button"], [role="radio"] { transition: transform 140ms var(--ease-emphasized); }
+:is([role="button"], [role="radio"], a[role="link"]):not([aria-label^="Select "])::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: rgba(255, 255, 255, .055); pointer-events: none;
+  opacity: 0; transition: opacity 140ms var(--ease-emphasized);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is([role="button"], [role="radio"], a[role="link"]):hover:not([aria-disabled="true"]):not([aria-busy="true"])::after { opacity: 1; transition-duration: 0ms; }
+}
+:is([role="button"], [role="radio"], a[role="link"]):active:not([aria-disabled="true"])::after { opacity: 1; transition-duration: 0ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(workspace), ::view-transition-new(workspace) { animation: none !important; }
+  [role="button"] { transition: none; }
+}
+
+#editor-panel { view-transition-name: popup; }
+::view-transition-old(popup) { animation: popup-out var(--motion-fast) var(--ease-emphasized) both; }
+::view-transition-new(popup) { animation: popup-in var(--motion-base) var(--ease-emphasized) both; }
+@keyframes popup-out { to { opacity: 0; transform: translateY(28px) scale(.985); } }
+@keyframes popup-in { from { opacity: 0; transform: translateY(36px) scale(.985); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(popup), ::view-transition-new(popup) { animation: none !important; }
+}
+
+html[data-reduce-motion="true"]::view-transition-old(workspace),
+html[data-reduce-motion="true"]::view-transition-new(workspace),
+html[data-reduce-motion="true"]::view-transition-old(popup),
+html[data-reduce-motion="true"]::view-transition-new(popup) { animation: none !important; }
+html[data-reduce-motion="true"] [role="button"] { transition: none; }
+[role="link"] { touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) {
+  a[role="link"] { transition: transform 140ms var(--ease-standard); }
+  a[role="link"]:active { transform: scale(.985); }
+}
+@media (prefers-reduced-motion: reduce) { a[role="link"] { transition: none; } }
+html[data-reduce-motion="true"] a[role="link"] { transition: none; }
+html[data-reduce-motion="true"] #workspace-scene, html[data-reduce-motion="true"] #editor-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { #workspace-scene, #editor-panel { animation: none; } }
+[role="button"]:focus-visible, [role="radio"]:focus-visible, a:focus-visible { outline: 2px solid var(--focus-color, var(--color-text1)); outline-offset: -3px; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus-color, var(--color-text1)); outline-offset: -1px; }
+[role="button"]:active:not([aria-disabled="true"]), [role="radio"]:active { transition-duration: var(--motion-off); }
+[dir="auto"] { overflow-wrap: break-word; }
+.skip-content { position: absolute; z-index: 100; top: var(--space-lg); left: var(--space-xxl); min-height: var(--hit); box-sizing: border-box; padding: var(--space-md) var(--space-lg); border: 1px solid; border-radius: var(--radius-chip); transform: translateY(-200%); opacity: 0; }
+.skip-content:focus { transform: none; opacity: 1; }
+
+/* Material effects remain static; only interaction feedback moves. */
+body { font-synthesis: none; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [style*="--glass-solid"] {
+    --material-blur: none;
+    background-color: var(--glass-solid) !important;
+    background-image: none !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [style*="--glass-solid"] { background-color: var(--glass-solid) !important; }
+}
+@media (prefers-contrast: more) {
+  [style*="--glass-solid"] { border-color: var(--glass-edge) !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion="true"]) [aria-label="Open settings"],
+  html:not([data-reduce-motion="true"]) [aria-label="Add device"] {
+    transition: transform 140ms var(--ease-emphasized);
+  }
+  html:not([data-reduce-motion="true"]) [aria-label="Open settings"]:active,
+  html:not([data-reduce-motion="true"]) [aria-label="Add device"]:active { transition-duration: var(--motion-off); }
+}
+html[data-reduce-motion="true"] [role="button"], html[data-reduce-motion="true"] [role="radio"], html[data-reduce-motion="true"] a[role="link"] { transition: none; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { [role="button"], [role="radio"], a[role="link"] { transition: none; transform: none !important; } }
+html[data-reduce-motion="true"] :is([role="button"], [role="radio"], a[role="link"])::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { :is([role="button"], [role="radio"], a[role="link"])::after { transition: none; } }

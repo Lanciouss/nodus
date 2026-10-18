@@ -1,0 +1,129 @@
+#if os(iOS)
+import SwiftUI
+import WebKit
+import ControllerPolicy
+
+@MainActor
+final class BrowserState: ObservableObject {
+    @Published var loading = true
+    @Published var error: String?
+    @Published var canSwitchController = true
+    weak var view: WKWebView?
+
+    func retry(_ origin: URL) {
+        error = nil
+        loading = true
+        view?.load(URLRequest(url: origin))
+    }
+}
+
+struct ControllerWebView: View {
+    let origin: URL
+    @ObservedObject var state: BrowserState
+
+    var body: some View {
+        ZStack {
+            PrivateWebView(origin: origin, state: state)
+            if state.loading { ProgressView().padding(20).background(.ultraThinMaterial, in: Circle()) }
+            if let error = state.error {
+                VStack(alignment: .leading, spacing: 18) {
+                    Image(systemName: "network.slash").font(.largeTitle)
+                    Text("Connection interrupted").font(.title2.bold())
+                    Text(error).foregroundStyle(.secondary)
+                    Text("Check Tailscale and that the controller is online. Use the logo at the top to choose another controller.")
+                        .foregroundStyle(.secondary)
+                    Button("Try again") { state.retry(origin) }.buttonStyle(.borderedProminent)
+                }
+                .padding(28).frame(maxWidth: 460).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+                .padding(24)
+            }
+        }
+    }
+}
+
+struct PrivateWebView: UIViewRepresentable {
+    let origin: URL
+    let state: BrowserState
+
+    func makeCoordinator() -> Coordinator { Coordinator(origin: origin, state: state) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = context.coordinator
+        view.uiDelegate = context.coordinator
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.scrollView.backgroundColor = .clear
+        view.allowsBackForwardNavigationGestures = true
+        state.view = view
+        let browserState = state
+        context.coordinator.urlObservation = view.observe(\.url, options: [.initial, .new]) { [weak browserState] view, _ in
+            Task { @MainActor in
+                browserState?.canSwitchController = ["/", "/welcome", "/connect", "/profiles"].contains(view.url?.path ?? "/")
+            }
+        }
+        view.load(URLRequest(url: origin))
+        return view
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+        uiView.stopLoading()
+        uiView.navigationDelegate = nil
+        uiView.uiDelegate = nil
+        uiView.loadHTMLString("", baseURL: nil)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        let origin: URL
+        let state: BrowserState
+        var urlObservation: NSKeyValueObservation?
+        init(origin: URL, state: BrowserState) { self.origin = origin; self.state = state }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            guard let url = action.request.url, ControllerAddress.permits(url, for: origin) else {
+                decisionHandler(.cancel)
+                state.loading = false
+                state.error = "This page tried to open a different address. Choose that controller with the logo before connecting to it."
+                return
+            }
+            if action.targetFrame == nil {
+                webView.load(action.request)
+                decisionHandler(.cancel)
+            } else {
+                decisionHandler(.allow)
+            }
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            state.loading = true
+            state.error = nil
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { state.loading = false }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
+
+        private func failed(_ error: Error) {
+            if (error as NSError).code == NSURLErrorCancelled { return }
+            state.loading = false
+            state.error = "The private page could not load. Check its HTTPS address and network connection, then retry."
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            state.loading = false
+            state.error = "The web session was closed by iOS. Reload and check device status before repeating any action. Terminal shells may need reconnecting."
+        }
+
+        func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+            completionHandler(.performDefaultHandling, nil)
+        }
+    }
+}
+#endif
