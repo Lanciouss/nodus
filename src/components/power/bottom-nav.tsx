@@ -30,7 +30,7 @@ export function BottomNav() {
   const active = pathname === '/settings' ? 'settings' : ['/terminal', '/devices/terminal'].includes(pathname) ? 'terminal' : ['/schedules', '/schedules/edit'].includes(pathname) ? 'schedule' : ['/', '/devices/add', '/devices/edit', '/devices/pair', '/devices/detail'].includes(pathname) ? 'devices' : null;
 
   return (
-    <View style={[styles.wrap, material(theme, 'chrome'), { minHeight: t.size.dock + insets.bottom, paddingBottom: Math.max(t.space.xs, insets.bottom) }]}>
+    <View style={[styles.wrap, material(theme, 'chrome'), { marginBottom: Math.min(t.space.md, Math.max(t.space.sm, insets.bottom)) }]}>
       {items.map((item) => {
         const selected = active === item.key;
         return (

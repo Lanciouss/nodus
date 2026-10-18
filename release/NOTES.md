@@ -1,4 +1,4 @@
-1.0.2 removes the blank strip below navigation, keeps foreground iPhone alerts in Notification Centre, reports unsuccessful system-alert tests honestly, and adds a custom ntfy server/topic per pairing.
+1.0.3 restores the compact navigation pill and positions it lower without adding blank padding inside it, keeps foreground iPhone alerts in Notification Centre, reports unsuccessful system-alert tests honestly, and adds a custom ntfy server/topic per pairing.
 
 Normal alerts require the app to receive events while running. ntfy can use the existing controller publisher or your own HTTPS server, topic, and optional access token. Saved tokens stay on the controller and are never returned to the app. Custom publishing verifies DNS destinations and TLS, pins the checked address, and rejects redirects. The test button is rate-limited, and routine polling/restarts do not replay delivered events. Existing Telegram and scheduler alerts are unchanged.
 

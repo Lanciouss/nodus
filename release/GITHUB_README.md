@@ -10,12 +10,12 @@ Private device controls, schedules, and SSH terminals over Tailscale.
 
 Version 1.0 upgrades an **existing Power Control v4 controller and terminal gateway**. It is not a fresh-server installer.
 
-Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.2), then run on the server:
+Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.3), then run on the server:
 
 ```sh
-sha256sum -c nodus-controller-1.0.2-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.2-linux.tar.gz
-cd nodus-1.0.2
+sha256sum -c nodus-controller-1.0.3-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.3-linux.tar.gz
+cd nodus-1.0.3
 python3 -I install.py --check
 sudo python3 -I install.py
 ```
@@ -24,11 +24,11 @@ Open the printed HTTPS address with Tailscale connected. Existing devices, pairi
 
 ### iPhone
 
-Download the **unsigned IPA** from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.2). On your Linux computer with [xtool](https://github.com/xtool-org/xtool) installed and your iPhone connected by USB:
+Download the **unsigned IPA** from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.3). On your Linux computer with [xtool](https://github.com/xtool-org/xtool) installed and your iPhone connected by USB:
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.2-unsigned.ipa
+xtool install --usb ./Nodus-1.0.3-unsigned.ipa
 ```
 
 Enter Apple credentials locally. Free Apple signing needs renewal every seven days. The IPA cannot install directly from Safari.

@@ -1,4 +1,4 @@
-# Nodus 1.0.2 — private controller release
+# Nodus 1.0.3 — private controller release
 
 Nodus connects your phone or browser to an existing Power Control v4 Linux controller over your private Tailscale network. Pair each new app with a short-lived eight-digit code. No devices, MAC addresses, account passwords, or controller addresses are preloaded.
 
@@ -9,9 +9,9 @@ This first release is an **upgrade for an existing v4 controller with the termin
 Download the controller archive and its `.sha256` from the same GitHub release. Check the GitHub repository and release you trust, then on the controller:
 
 ```sh
-sha256sum -c nodus-controller-1.0.2-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.2-linux.tar.gz
-cd nodus-1.0.2
+sha256sum -c nodus-controller-1.0.3-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.3-linux.tar.gz
+cd nodus-1.0.3
 python3 -I ./install.py --check
 sudo python3 -I ./install.py
 ```
@@ -42,7 +42,7 @@ On the Linux computer, install the verified xtool release and connect your iPhon
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.2-unsigned.ipa
+xtool install --usb ./Nodus-1.0.3-unsigned.ipa
 ```
 
 Enter Apple credentials and two-factor codes locally in xtool, not in this project or chat. Trust the computer, enable Developer Mode if prompted, and trust your developer certificate in iPhone Settings. Installing an already-built IPA does not require downloading a local Xcode SDK. Free Personal Team signing expires after seven days and must be renewed; xtool does not remove this Apple restriction. A GitHub IPA download cannot be installed by tapping it in Safari. The phone still needs Tailscale and the running controller.
