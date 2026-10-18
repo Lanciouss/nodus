@@ -90,15 +90,16 @@ struct PrivateWebView: UIViewRepresentable {
         var urlObservation: NSKeyValueObservation?
         init(origin: URL, state: BrowserState) { self.origin = origin; self.state = state }
 
-        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) async throws -> Any? {
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) async -> (Any?, String?) {
             guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
-                  ControllerAddress.permits(url, for: origin) else { throw AlertFailure.untrusted }
+                  ControllerAddress.permits(url, for: origin) else { return (nil, "Only the selected controller can use this feature.") }
             if let data = message.body as? [String: String], data == ["action": "controllers"] {
-                guard url.path == "/settings" else { throw AlertFailure.untrusted }
+                guard url.path == "/settings" else { return (nil, "Open Settings to choose a controller.") }
                 state.choosingController = true
-                return true
+                return (true, nil)
             }
-            return try await LocalAlerts.shared.handle(message.body)
+            do { return (try await LocalAlerts.shared.handle(message.body), nil) }
+            catch { return (nil, "Could not deliver this notification. Check the app’s notification permission and retry.") }
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
