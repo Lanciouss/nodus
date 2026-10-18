@@ -30,6 +30,7 @@ struct ControllerWorkspace: View {
             Color(red: 0.02, green: 0.04, blue: 0.05).ignoresSafeArea()
             if let origin = ControllerAddress.parse(selected), origins.contains(origin.absoluteString) {
                 ControllerWebView(origin: origin, state: browser).id(reloadID)
+                    .ignoresSafeArea(.container, edges: [.top, .bottom])
                 if browser.canSwitchController || browser.error != nil { Button { showControllers = true } label: {
                     PowerMark(color: accent).frame(width: 32, height: 32)
                         .frame(width: 44, height: 44)

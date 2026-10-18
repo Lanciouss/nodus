@@ -42,17 +42,19 @@ export function ScreenShell({
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <PageMetadata />
       {showHeader ? <SkipToContent /> : null}
-      <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, desktop && { padding: designTokens.space.lg }]}>
+      <View style={[styles.safe, desktop && { padding: designTokens.space.lg }]}>
         <View style={[styles.phone, { backgroundColor: theme.background, borderColor: theme.border, maxWidth: desktop ? 1560 : undefined, flexDirection: desktop ? 'row' : 'column', borderWidth: desktop ? 1 : 0, borderRadius: desktop ? designTokens.radius.button : designTokens.space.none }]}>
           {desktop ? <WorkspaceSidebar /> : null}
           <View style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
           <AmbientField active={active} />
+          <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
           {showHeader ? <PowerHeader title={headerTitle} action={headerAction} hideLogo={hideHeaderLogo} /> : null}
           <View nativeID={active && showHeader ? 'workspace-scene' : undefined} role="main" tabIndex={-1} style={styles.content}>{children}</View>
           {showBottomNav && !desktop ? <BottomNav /> : null}
+          </SafeAreaView>
           </View>
         </View>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }

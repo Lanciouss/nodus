@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the verified artifacts as the v1.0.0 prerelease
+        description: Publish the verified artifacts as the v1.0.1 prerelease
         type: boolean
         default: false
 
@@ -50,7 +50,7 @@ jobs:
           npx --no-install expo export --platform web --output-dir dist --max-workers 2
           npx --no-install tsc --noEmit
           npx --no-install eslint src/data/controller-api.ts src/app/settings.tsx src/app/+not-found.tsx src/components/power/workspace-sidebar.tsx scripts/patch-query-string.cjs tests/dependency-security.test.cjs
-          python scripts/package-release.py --dist dist --version 1.0.0 --output builds/releases
+          python scripts/package-release.py --dist dist --version 1.0.1 --output builds/releases
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: controller
@@ -90,7 +90,7 @@ jobs:
           candidates = list(pathlib.Path('.').rglob('Nodus.ipa'))
           if len(candidates) != 1:
               raise SystemExit('Expected exactly one newly built Nodus.ipa')
-          output = pathlib.Path('../builds/iphone/Nodus-1.0.0-unsigned.ipa')
+          output = pathlib.Path('../builds/iphone/Nodus-1.0.1-unsigned.ipa')
           shutil.copyfile(candidates[0], output)
           with zipfile.ZipFile(output) as archive:
               info = [name for name in archive.namelist() if name.count('/') == 2 and name.startswith('Payload/') and name.endswith('/Info.plist')]
@@ -130,4 +130,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 release-assets/* --target "$GITHUB_SHA" --prerelease --title 'Nodus 1.0.0 — first device test' --notes-file release/NOTES.md
+          gh release create v1.0.1 release-assets/* --target "$GITHUB_SHA" --prerelease --title 'Nodus 1.0.1 — edge-to-edge iPhone layout' --notes-file release/NOTES.md
