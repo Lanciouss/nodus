@@ -95,3 +95,15 @@ export async function executeOperation(pairing: StoredPairing, confirmationId: s
 export async function readOperation(pairing: StoredPairing, requestId: string): Promise<OperationResult> {
   return request<OperationResult>(pairing.baseUrl, `/v1/operations/${encodeURIComponent(requestId)}`, pairing.token);
 }
+
+export type Notice = { id: string; kind: string; device: string; at: string };
+export type NotificationSettings = { mode: 'off' | 'normal' | 'ntfy'; ntfyAvailable: boolean; deliveryError: string | null; events: Notice[] };
+export async function notificationSettings(pairing: StoredPairing, mode?: NotificationSettings['mode']): Promise<NotificationSettings> {
+  return request(pairing.baseUrl, '/v1/notifications', pairing.token, mode ? { mode } : undefined);
+}
+export async function testNotification(pairing: StoredPairing): Promise<NotificationSettings> {
+  return request(pairing.baseUrl, '/v1/notifications/test', pairing.token, {});
+}
+export async function reportTerminalClosed(pairing: StoredPairing, remoteId: string): Promise<void> {
+  await request(pairing.baseUrl, '/v1/notifications/terminal', pairing.token, { deviceId: remoteId });
+}

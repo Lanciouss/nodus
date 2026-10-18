@@ -11,6 +11,8 @@ import { tokens as t } from '@/theme/tokens';
 import { useRouter } from '@/components/power/use-motion-router';
 import { useControllerProfiles } from '@/data/controller-profiles';
 import { BinarySwitch } from '@/components/devices/binary-switch';
+import { NotificationSettings } from '@/components/settings/notification-settings';
+import { ControllerAddresses } from '@/components/settings/controller-addresses';
 
 export default function SettingsScreen() {
   const { preferences, update, saving, error } = useUIPreferences();
@@ -19,6 +21,8 @@ export default function SettingsScreen() {
   const { selectedId } = useControllerProfiles();
   return <ScreenShell showBottomNav={!!selectedId}><ScrollView contentContainerStyle={settingsStyles.page}>
     <SummaryRow icon="server" label="Controller profiles" onPress={() => router.push('/profiles')} />
+    <ControllerAddresses />
+    <NotificationSettings />
     <SummaryRow icon="appearance" label="Appearance" onPress={() => setPanel('appearance')} />
     <SummaryRow icon="wake" label="Motion & effects" onPress={() => setPanel('motion')} />
     <SummaryRow icon="info" label="About & access" onPress={() => setPanel('about')} />

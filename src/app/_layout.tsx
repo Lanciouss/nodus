@@ -15,6 +15,7 @@ import { DeviceConfigurationProvider } from '@/data/configuration-context';
 import { UIPreferencesProvider } from '@/theme/ui-preferences';
 import { ControllerProfilesProvider } from '@/data/controller-profiles';
 import { ProfileGate } from '@/components/devices/profile-gate';
+import { NotificationCenter } from '@/components/settings/notification-center';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -54,9 +55,9 @@ function ReadyApp() {
     <>
       <StatusBar style="light" />
       <LaunchIntro>
-        <ProfileGate><Stack screenOptions={{ headerShown: false, animation: reduced || Platform.OS === 'web' ? 'none' : 'slide_from_right', animationDuration: designTokens.motion.duration.base }}>
+        <NotificationCenter><ProfileGate><Stack screenOptions={{ headerShown: false, animation: reduced || Platform.OS === 'web' ? 'none' : 'slide_from_right', animationDuration: designTokens.motion.duration.base }}>
           <Stack.Screen name="index" />
-        </Stack></ProfileGate>
+        </Stack></ProfileGate></NotificationCenter>
       </LaunchIntro>
     </>
   );

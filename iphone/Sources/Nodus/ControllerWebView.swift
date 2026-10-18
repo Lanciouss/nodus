@@ -7,7 +7,7 @@ import ControllerPolicy
 final class BrowserState: ObservableObject {
     @Published var loading = true
     @Published var error: String?
-    @Published var canSwitchController = true
+    @Published var choosingController = false
     weak var view: WKWebView?
 
     func retry(_ origin: URL) {
@@ -20,6 +20,7 @@ final class BrowserState: ObservableObject {
 struct ControllerWebView: View {
     let origin: URL
     @ObservedObject var state: BrowserState
+    let onChoose: () -> Void
 
     var body: some View {
         ZStack {
@@ -30,9 +31,10 @@ struct ControllerWebView: View {
                     Image(systemName: "network.slash").font(.largeTitle)
                     Text("Connection interrupted").font(.title2.bold())
                     Text(error).foregroundStyle(.secondary)
-                    Text("Check Tailscale and that the controller is online. Use the logo at the top to choose another controller.")
+                    Text("Check Tailscale and that the controller is online, or choose another controller.")
                         .foregroundStyle(.secondary)
                     Button("Try again") { state.retry(origin) }.buttonStyle(.borderedProminent)
+                    Button("Choose controller", action: onChoose).buttonStyle(.bordered)
                 }
                 .padding(28).frame(maxWidth: 460).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
                 .padding(24)
@@ -52,6 +54,7 @@ struct PrivateWebView: UIViewRepresentable {
         configuration.websiteDataStore = .default()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         let view = WKWebView(frame: .zero, configuration: configuration)
+        configuration.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "nodusAlerts")
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.isOpaque = false
@@ -63,7 +66,7 @@ struct PrivateWebView: UIViewRepresentable {
         let browserState = state
         context.coordinator.urlObservation = view.observe(\.url, options: [.initial, .new]) { [weak browserState] view, _ in
             Task { @MainActor in
-                browserState?.canSwitchController = ["/", "/welcome", "/connect", "/profiles"].contains(view.url?.path ?? "/")
+                if view.url?.path != "/settings" { browserState?.choosingController = false }
             }
         }
         view.load(URLRequest(url: origin))
@@ -76,20 +79,32 @@ struct PrivateWebView: UIViewRepresentable {
         uiView.stopLoading()
         uiView.navigationDelegate = nil
         uiView.uiDelegate = nil
+        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "nodusAlerts", contentWorld: .page)
         uiView.loadHTMLString("", baseURL: nil)
     }
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
         let origin: URL
         let state: BrowserState
         var urlObservation: NSKeyValueObservation?
         init(origin: URL, state: BrowserState) { self.origin = origin; self.state = state }
 
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) async throws -> Any? {
+            guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
+                  ControllerAddress.permits(url, for: origin) else { throw AlertFailure.untrusted }
+            if let data = message.body as? [String: String], data == ["action": "controllers"] {
+                guard url.path == "/settings" else { throw AlertFailure.untrusted }
+                state.choosingController = true
+                return true
+            }
+            return try await LocalAlerts.shared.handle(message.body)
+        }
+
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             guard let url = action.request.url, ControllerAddress.permits(url, for: origin) else {
                 state.loading = false
-                state.error = "This page tried to open a different address. Choose that controller with the logo before connecting to it."
+                state.error = "This page tried to open a different address. Choose that controller before connecting to it."
                 return .cancel
             }
             if action.targetFrame == nil {

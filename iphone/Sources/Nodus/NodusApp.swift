@@ -13,7 +13,6 @@ struct NodusApp: App {
 struct ControllerWorkspace: View {
     @AppStorage("controllerOrigins") private var saved = "[]"
     @AppStorage("selectedController") private var selected = ""
-    @State private var showControllers = false
     @State private var address = ""
     @State private var error: String?
     @State private var reloadID = UUID()
@@ -29,22 +28,14 @@ struct ControllerWorkspace: View {
         ZStack(alignment: .topLeading) {
             Color(red: 0.02, green: 0.04, blue: 0.05).ignoresSafeArea()
             if let origin = ControllerAddress.parse(selected), origins.contains(origin.absoluteString) {
-                ControllerWebView(origin: origin, state: browser).id(reloadID)
+                ControllerWebView(origin: origin, state: browser, onChoose: { browser.choosingController = true }).id(reloadID)
                     .ignoresSafeArea(.container, edges: [.top, .bottom])
-                if browser.canSwitchController || browser.error != nil { Button { showControllers = true } label: {
-                    PowerMark(color: accent).frame(width: 32, height: 32)
-                        .frame(width: 44, height: 44)
-                        .background(.ultraThinMaterial, in: Circle())
-                }
-                .accessibilityLabel("Choose a controller")
-                .padding(.leading, 12).padding(.top, 4)
-                }
             } else {
                 connectionForm
             }
         }
         .tint(accent)
-        .sheet(isPresented: $showControllers) {
+        .sheet(isPresented: $browser.choosingController) {
             NavigationStack {
                 List {
                     Section("Saved controllers") {
@@ -52,7 +43,7 @@ struct ControllerWorkspace: View {
                             Button {
                                 selected = origin
                                 reloadID = UUID()
-                                showControllers = false
+                                browser.choosingController = false
                             } label: {
                                 HStack {
                                     Text(origin).lineLimit(2)
@@ -72,7 +63,7 @@ struct ControllerWorkspace: View {
                     }
                 }
                 .navigationTitle("Controllers")
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showControllers = false } } }
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { browser.choosingController = false } } }
             }
             .tint(accent)
         }
@@ -119,7 +110,7 @@ struct ControllerWorkspace: View {
         error = nil
         address = ""
         reloadID = UUID()
-        showControllers = false
+        browser.choosingController = false
     }
 }
 #endif

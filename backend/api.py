@@ -14,6 +14,7 @@ import os
 import re
 import secrets
 import socket
+import subprocess
 import tempfile
 import threading
 import time
@@ -149,6 +150,123 @@ def utc_time(epoch: float) -> str:
     return datetime.fromtimestamp(epoch, timezone.utc).isoformat()
 
 
+class NotificationRelay:
+    """Reuse the administrator's ntfy publisher; never accept destinations or credentials over HTTP."""
+    manager = Path("/usr/local/sbin/server-power-manager")
+    config = Path("/etc/n8n-power.conf")
+
+    def __init__(self, state, adapter):
+        self.state, self.adapter = state, adapter
+        self.sent = set()
+        self.snapshots = {}
+        self.last_error = None
+        self.last_enabled = False
+
+    def available(self):
+        return all(p.is_file() and p.stat().st_uid == 0 and not p.stat().st_mode & 0o022
+                   for p in (self.manager, self.config))
+
+    def settings(self, token_id):
+        value = self.state.value
+        return {"mode": value.get("notificationModes", {}).get(token_id, "normal"),
+                "ntfyAvailable": self.available(), "deliveryError": self.last_error,
+                "events": value.get("notices", [])[-40:]}
+
+    def add(self, kind, device_id="server", request_id=None):
+        events = self.state.value.setdefault("notices", [])
+        identifier = request_id or secrets.token_hex(12)
+        if any(e["id"] == identifier for e in events):
+            return None
+        notice = {"id": identifier, "kind": kind, "device": "Controller" if device_id == "server" else "Managed device", "at": utc_time(time.time())}
+        events.append(notice)
+        self.state.value["notices"] = events[-80:]
+        return notice
+
+    def publish(self, notice):
+        titles = {
+            "command-accepted": "Command accepted", "command-rejected": "Command rejected",
+            "command-unconfirmed": "Command result unconfirmed", "schedule-saved": "Schedule saved",
+            "shutdown-pending": "Shutdown pending", "shutdown-cleared": "Shutdown no longer pending",
+            "device-unavailable": "Device unavailable", "device-reachable": "Device reachable again",
+            "scheduled-boot": "Auto boot is coming up", "scheduled-shutdown": "Auto shutdown is coming up",
+            "terminal-disconnected": "Terminal disconnected", "test": "Notification test",
+        }
+        title = titles.get(notice["kind"], "Device update")
+        body = "Nodus notification delivery is working." if notice["kind"] == "test" else notice["device"] + ": " + title + ". Open Nodus to check its status."
+        subprocess.run([str(self.manager), "alert", title, body, "4"], check=True, timeout=10,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def sample(self, device_id, status):
+        current = {"reachability": status.get("reachability"), "pending": (status.get("pending") or {}).get("key")}
+        previous = self.snapshots.get(device_id)
+        self.snapshots[device_id] = current
+        if previous:
+            if previous["reachability"] != current["reachability"]:
+                self.add("device-reachable" if current["reachability"] == "reachable" else "device-unavailable", device_id)
+            if current["reachability"] == "reachable" and previous["pending"] != current["pending"]:
+                self.add("shutdown-pending" if current["pending"] else "shutdown-cleared", device_id)
+        for kind in ("boot", "shutdown"):
+            schedule = (status.get("schedules") or {}).get(kind) or {}
+            when = schedule.get("next")
+            if when:
+                try:
+                    seconds = datetime.fromisoformat(when).timestamp() - time.time()
+                    if 0 < seconds <= 300:
+                        key = hashlib.sha256(f"{device_id}:{kind}:{when}".encode()).hexdigest()
+                        self.add("scheduled-" + kind, device_id, "reminder-" + key)
+                except (TypeError, ValueError):
+                    pass
+
+    def tick(self):
+        for device in self.adapter.list_devices()[:16]:
+            try:
+                status = self.adapter.get_device(device["id"])
+                with self.state.transaction():
+                    self.sample(device["id"], status)
+                    self.state.save()
+            except Exception:
+                continue
+        with self.state.transaction():
+            modes = self.state.value.get("notificationModes", {})
+            enabled_tokens = [token for token in self.state.value["tokens"] if modes.get(token) == "ntfy"]
+            enabled = bool(enabled_tokens)
+            enabled_at = min((self.state.value.get("notificationSince", {}).get(token, time.time()) for token in enabled_tokens), default=time.time())
+            self.sent.update(self.state.value.get("ntfyDelivered", []))
+            notices = list(self.state.value.get("notices", []))
+        if not enabled:
+            self.sent = {e["id"] for e in notices if e["kind"] != "test"}
+            self.last_enabled = False
+            return
+        if not self.last_enabled:
+            # Enabling delivery must not replay old commands or reminders.
+            self.sent.update(e["id"] for e in notices if datetime.fromisoformat(e["at"]).timestamp() < enabled_at)
+        self.last_enabled = True
+        for notice in notices:
+            if notice["id"] in self.sent:
+                continue
+            try:
+                self.publish(notice)
+                self.last_error = None
+                self.sent.add(notice["id"])
+                with self.state.transaction():
+                    delivered = self.state.value.setdefault("ntfyDelivered", [])
+                    delivered.append(notice["id"])
+                    self.state.value["ntfyDelivered"] = delivered[-128:]
+                    self.state.save()
+            except (OSError, subprocess.SubprocessError):
+                self.last_error = "ntfy could not deliver an alert. Check the existing publisher configuration on the controller."
+                break
+        self.sent.intersection_update(e["id"] for e in notices)
+
+    def run(self, stop):
+        while not stop.is_set():
+            try:
+                self.tick()
+            except Exception:
+                self.last_error = "Notification monitoring could not refresh. Check the controller service."
+            stop.wait(30)
+
+
 class ApiHandler(BaseHTTPRequestHandler):
     server: "ApiServer"
 
@@ -239,6 +357,40 @@ class ApiHandler(BaseHTTPRequestHandler):
             body = self.read_json() if method == "POST" else None
             with self.server.state.transaction():
                 token_id = self.server.state.authenticate(self.headers.get("Authorization", ""))
+                if path == "/v1/notifications" and method in {"GET", "POST"}:
+                    if method == "POST":
+                        if set(body) != {"mode"} or body["mode"] not in ("off", "normal", "ntfy"):
+                            raise ApiError(400, "invalid_input", "Choose Normal, ntfy, or Off.")
+                        if body["mode"] == "ntfy" and not self.server.notifications.available():
+                            raise ApiError(409, "not_configured", "The existing ntfy publisher is not configured on this controller.")
+                        self.server.state.value.setdefault("notificationModes", {})[token_id] = body["mode"]
+                        if body["mode"] == "ntfy":
+                            self.server.state.value.setdefault("notificationSince", {})[token_id] = time.time()
+                        self.server.state.save()
+                    self.send_json(200, self.server.notifications.settings(token_id))
+                    return
+                if path == "/v1/notifications/test" and method == "POST":
+                    if body:
+                        raise ApiError(400, "invalid_input", "The notification test takes no extra settings.")
+                    tests = self.server.state.value.setdefault("notificationTests", {})
+                    if time.time() - tests.get(token_id, 0) < 60:
+                        raise ApiError(429, "rate_limited", "Wait a minute before sending another test.")
+                    tests[token_id] = time.time()
+                    self.server.notifications.add("test")
+                    self.server.state.save()
+                    self.send_json(200, self.server.notifications.settings(token_id))
+                    return
+                if path == "/v1/notifications/terminal" and method == "POST":
+                    if set(body) != {"deviceId"}:
+                        raise ApiError(400, "invalid_input", "Choose the disconnected terminal device.")
+                    device_id = clean_id(body["deviceId"])
+                    if not any(d["id"] == device_id for d in self.server.adapter.list_devices()):
+                        raise ApiError(404, "not_found", "Device not found.")
+                    key = hashlib.sha256(f"terminal:{token_id}:{device_id}:{int(time.time() // 60)}".encode()).hexdigest()
+                    self.server.notifications.add("terminal-disconnected", device_id, key)
+                    self.server.state.save()
+                    self.send_json(200, {"recorded": True})
+                    return
                 if path == "/v1/devices" and method == "GET":
                     self.send_json(200, {"controllerId": self.server.state.value["controllerId"], "devices": self.server.adapter.list_devices()})
                     return
@@ -322,6 +474,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             record.update(state="unconfirmed", result={"message": "Outcome unknown. Refresh before repeating."})
         else:
             record.update(state="acknowledged", result=result)
+        kind = "schedule-saved" if record["state"] == "acknowledged" and confirmation["action"] == "applySchedule" else "command-" + ("accepted" if record["state"] == "acknowledged" else record["state"])
+        self.server.notifications.add(kind, confirmation["deviceId"], request_id)
         state.save()
         self.send_json(200, self.operation_response(record))
 
@@ -371,6 +525,7 @@ class ApiServer(ThreadingHTTPServer):
         super().__init__(address, ApiHandler)
         self.adapter = adapter
         self.state = state
+        self.notifications = NotificationRelay(state, adapter)
 
     def process_request(self, request, client_address) -> None:
         if not self._request_slots.acquire(blocking=False):
@@ -420,7 +575,13 @@ def main() -> None:
     else:
         from legacy_v4 import LegacyV4Adapter
         server = ApiServer(("127.0.0.1", args.port), LegacyV4Adapter(), state)
-        server.serve_forever()
+        stop = threading.Event()
+        threading.Thread(target=server.notifications.run, args=(stop,), daemon=True).start()
+        try:
+            server.serve_forever()
+        finally:
+            stop.set()
+            server.server_close()
 
 
 if __name__ == "__main__":

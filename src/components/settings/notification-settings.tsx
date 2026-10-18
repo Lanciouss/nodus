@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useDeviceConfiguration } from '@/data/configuration-context';
+import { useControllerProfiles } from '@/data/controller-profiles';
+import { activePairing, notificationSettings, testNotification, type NotificationSettings as Settings } from '@/data/controller-api';
+import { alertPermission, announceNotice, deliverNormalAlert, presentNotice } from '@/data/notifications';
+import { SummaryRow } from '@/components/devices/summary-row';
+import { ConfirmationDialog } from '@/components/devices/confirmation-dialog';
+import { Action, Choices, Copy } from '@/components/devices/settings-ui';
+import { tokens as t } from '@/theme/tokens';
+
+export function NotificationSettings() {
+  const { config } = useDeviceConfiguration();
+  const { selectedId } = useControllerProfiles();
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [permission, setPermission] = useState('default');
+  const [error, setError] = useState(''), [message, setMessage] = useState('');
+  async function run(action: 'load' | 'mode' | 'permission' | 'test', mode?: Settings['mode']) {
+    if (busy) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const url = config?.connections.find(c => c.controllerId === selectedId)?.baseUrl;
+      const pairing = selectedId && url ? await activePairing(selectedId, url) : null;
+      if (!pairing) throw new Error('Select and pair a controller before setting up alerts.');
+      if (action === 'permission') {
+        const result = await alertPermission(true); setPermission(result);
+        setMessage(result === 'granted' ? 'Normal alerts are enabled on this device.' : result === 'unsupported' ? 'System alerts are unavailable here. In-app alerts still work; use ntfy for background delivery.' : 'Notifications are blocked. Allow them in your device or browser settings.');
+      } else {
+        const next = action === 'test' ? await testNotification(pairing) : await notificationSettings(pairing, mode);
+        setSettings(next);
+        if (action === 'load') setPermission(await alertPermission());
+        if (action === 'mode') setMessage('Notification delivery saved for this app on this controller.');
+        if (action === 'test') {
+          const last = next.events.at(-1); const notice = last ? presentNotice(last) : null;
+          if (notice) { announceNotice(notice); if (next.mode === 'normal') await deliverNormalAlert(notice); }
+          setMessage(next.mode === 'ntfy' ? 'Test queued for your existing ntfy topic. Delivery can take up to 30 seconds. Check the ntfy app.' : 'Test shown. If no system banner appeared, enable Normal alerts below.');
+        }
+      }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update notifications. Check the controller connection and retry.'); }
+    finally { setBusy(false); }
+  }
+  return <><SummaryRow icon="info" label="Notifications" onPress={() => { setOpen(true); void run('load'); }} />
+    <ConfirmationDialog visible={open} title="Notifications" busy={busy} onClose={() => setOpen(false)} footer={<Action label="Done" disabled={busy} onPress={() => setOpen(false)} />}>
+      <View style={{ gap: t.space.lg }}>
+        {busy ? <Copy status>Updating notifications…</Copy> : null}
+        {settings ? <><Choices label="Delivery" value={settings.mode} options={[{ value: 'normal', label: 'Normal' }, { value: 'ntfy', label: 'ntfy' }, { value: 'off', label: 'Off' }]} disabled={busy} onChange={mode => { void run('mode', mode); }} />
+          <Copy>Normal shows alerts for events received while this app is running. It cannot receive new events after iOS suspends or closes the app.</Copy>
+          <Copy>ntfy uses the controller’s existing publisher and topic. Keep that topic subscribed in the ntfy iPhone app for background delivery. Existing Telegram and scheduler alerts are unchanged.</Copy>
+          {settings.mode === 'normal' ? <><Copy>Device permission: {permission === 'granted' ? 'Allowed' : permission === 'denied' ? 'Blocked' : permission === 'unsupported' ? 'Unavailable' : 'Not requested'}</Copy><Action label={permission === 'granted' ? 'Check device permission' : 'Enable Normal alerts'} disabled={busy} onPress={() => { void run('permission'); }} /></> : null}
+          {settings.mode === 'ntfy' && !settings.ntfyAvailable ? <Copy error>The ntfy publisher is not configured on this controller. Normal alerts remain available.</Copy> : null}
+          {settings.deliveryError && settings.mode === 'ntfy' ? <Copy error>{settings.deliveryError}</Copy> : null}
+          <Action label="Send test alert" disabled={busy || settings.mode === 'off'} onPress={() => { void run('test'); }} />
+        </> : !busy ? <Action label="Retry connection" onPress={() => { void run('load'); }} /> : null}
+        {error ? <Copy error>{error}</Copy> : null}{message ? <Copy status>{message}</Copy> : null}
+      </View>
+    </ConfirmationDialog>
+  </>;
+}

@@ -8,7 +8,7 @@ import { UiIcon } from '@/components/power/ui-icon';
 import { usePowerTheme } from '@/theme/theme-context';
 import TerminalView from '@/components/terminal/terminal-view';
 import { useDeviceConfiguration } from '@/data/configuration-context';
-import { activePairing, controllerFor } from '@/data/controller-api';
+import { activePairing, controllerFor, reportTerminalClosed } from '@/data/controller-api';
 import type { StoredPairing } from '@/data/credential-store';
 import { controllerErrorMessage } from '@/data/controller-error';
 
@@ -26,7 +26,10 @@ export default function TerminalSessionPanel({ deviceId: id, active, onLiveChang
   const cancelPending = useCallback(() => { version.current++; pendingRead.current?.abort(); pendingRead.current = null; }, []);
   useEffect(() => cancelPending, [id, cancelPending]);
   useEffect(() => { onLiveChange(!!session); }, [session, onLiveChange]);
-  const closed = useCallback((value: string) => { setSession(null); setMessage(value); }, []);
+  const closed = useCallback((value: string) => {
+    setSession(null); setMessage(value);
+    if (session) void reportTerminalClosed(session.pairing, session.target).catch(() => {});
+  }, [session]);
   async function prepare() {
     if (!config || !device || busy) return;
     const attempt = ++version.current;
@@ -58,7 +61,7 @@ export default function TerminalSessionPanel({ deviceId: id, active, onLiveChang
           <UiIcon name="terminal" color={theme.accent} />
           <Text style={{ color: theme.text, fontSize: designTokens.type.body.fontSize, lineHeight: designTokens.type.body.lineHeight, fontWeight: '600', flex: 1, minWidth: 0 }}>{session?.destination ?? device?.name ?? 'Terminal'}</Text>
         </View>
-        {session ? <Action label="Disconnect" danger onPress={() => closed('Disconnected. Commands already sent are not undone.')} /> : null}
+        {session ? <Action label="Disconnect" danger onPress={() => { setSession(null); setMessage('Disconnected. Commands already sent are not undone.'); }} /> : null}
       </View>
       <View style={{ flex: 1, minHeight: 0, borderRadius: designTokens.radius.card, overflow: 'hidden' }}>
         {session ? <TerminalView pairing={session.pairing} target={session.target} active={active} onClosed={closed} /> :
