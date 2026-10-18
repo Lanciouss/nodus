@@ -85,18 +85,17 @@ struct PrivateWebView: UIViewRepresentable {
         var urlObservation: NSKeyValueObservation?
         init(origin: URL, state: BrowserState) { self.origin = origin; self.state = state }
 
-        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             guard let url = action.request.url, ControllerAddress.permits(url, for: origin) else {
-                decisionHandler(.cancel)
                 state.loading = false
                 state.error = "This page tried to open a different address. Choose that controller with the logo before connecting to it."
-                return
+                return .cancel
             }
             if action.targetFrame == nil {
                 webView.load(action.request)
-                decisionHandler(.cancel)
+                return .cancel
             } else {
-                decisionHandler(.allow)
+                return .allow
             }
         }
 
@@ -121,8 +120,8 @@ struct PrivateWebView: UIViewRepresentable {
             state.error = "The web session was closed by iOS. Reload and check device status before repeating any action. Terminal shells may need reconnecting."
         }
 
-        func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-            completionHandler(.performDefaultHandling, nil)
+        func webView(_ webView: WKWebView, respondTo challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+            (.performDefaultHandling, nil)
         }
     }
 }

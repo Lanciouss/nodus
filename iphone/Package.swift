@@ -7,7 +7,7 @@ let package = Package(
     products: [.library(name: "Nodus", targets: ["Nodus"])],
     targets: [
         .target(name: "ControllerPolicy"),
-        .target(name: "Nodus", dependencies: ["ControllerPolicy"]),
+        .target(name: "Nodus", dependencies: ["ControllerPolicy"], swiftSettings: [.unsafeFlags(["-warnings-as-errors"])]),
         .testTarget(name: "ControllerPolicyTests", dependencies: ["ControllerPolicy"]),
     ]
 )
