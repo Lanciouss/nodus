@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
-function load() {
+function load(environment = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/data/notifications.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText,
-    { exports, require: () => ({ Platform: { OS: 'web' } }), Set, Date });
+    { exports, require: () => ({ Platform: { OS: 'web' } }), Set, Date, ...environment });
   return exports;
 }
 test('notification polling never replays old events or repeats an acknowledged event', () => {
@@ -25,8 +25,26 @@ test('notification titles distinguish accepted commands from completed device ac
 });
 test('local alert delivery is optional when browser notifications are unavailable', async () => {
   const n = load(); assert.equal(await n.alertPermission(), 'unsupported');
-  await n.deliverNormalAlert({ id: 'test', title: 'Test', body: 'No browser API needed.' });
+  assert.equal(await n.deliverNormalAlert({ id: 'test', title: 'Test', body: 'No browser API needed.' }), 'unsupported');
   let calls = 0; const stop = n.subscribeNotices(() => calls++);
   n.announceNotice({ id: 'one' }); n.announceNotice({ id: 'one' }); assert.equal(calls, 1);
   stop(); n.announceNotice({ id: 'two' }); assert.equal(calls, 1);
+});
+test('native alerts report denial honestly and preserve bridge messages', async () => {
+  const calls = [];
+  let allowed = false;
+  const n = load({ window: { webkit: { messageHandlers: { nodusAlerts: { postMessage: async message => { calls.push(message); return message.action === 'permission' ? 'granted' : allowed; } } } } } });
+  const notice = { id: 'test-native', title: 'Test', body: 'Local alert' };
+  assert.equal(n.nativeControllerPickerAvailable(), true);
+  assert.equal(await n.alertPermission(true), 'granted');
+  assert.equal(await n.deliverNormalAlert(notice), 'blocked');
+  allowed = true;
+  assert.equal(await n.deliverNormalAlert(notice), 'sent');
+  assert.equal(calls[0].action, 'permission');
+  assert.equal(calls.at(-1).action, 'show');
+  assert.equal(calls.at(-1).id, notice.id);
+});
+test('unsupported browser constructors are never reported as a delivered alert', async () => {
+  class BrowserNotification { static permission = 'granted'; constructor() { throw new TypeError('Use a service worker'); } }
+  assert.equal(await load({ Notification: BrowserNotification }).deliverNormalAlert({ id: 'test', title: 'Test', body: 'Test' }), 'unsupported');
 });

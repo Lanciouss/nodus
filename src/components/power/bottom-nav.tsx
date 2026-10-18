@@ -2,6 +2,7 @@ import { Text } from '@/components/premium/text';
 import { usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { UiIcon } from './ui-icon';
 import { MotionLink } from './motion-link';
@@ -23,12 +24,13 @@ const items: Item[] = [
 
 export function BottomNav() {
   const { theme } = usePowerTheme();
+  const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const active = pathname === '/settings' ? 'settings' : ['/terminal', '/devices/terminal'].includes(pathname) ? 'terminal' : ['/schedules', '/schedules/edit'].includes(pathname) ? 'schedule' : ['/', '/devices/add', '/devices/edit', '/devices/pair', '/devices/detail'].includes(pathname) ? 'devices' : null;
 
   return (
-    <View style={[styles.wrap, material(theme, 'chrome')]}>
+    <View style={[styles.wrap, material(theme, 'chrome'), { minHeight: t.size.dock + insets.bottom, paddingBottom: Math.max(t.space.xs, insets.bottom) }]}>
       {items.map((item) => {
         const selected = active === item.key;
         return (
@@ -56,7 +58,7 @@ const styles = StyleSheet.create({
     minHeight: t.size.dock,
     padding: t.space.xs,
     marginHorizontal: t.space.lg,
-    marginBottom: t.space.sm,
+    marginBottom: 0,
     marginTop: t.space.sm,
     borderWidth: 1,
     borderRadius: t.space.xxxl,

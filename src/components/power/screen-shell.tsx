@@ -47,7 +47,7 @@ export function ScreenShell({
           {desktop ? <WorkspaceSidebar /> : null}
           <View style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
           <AmbientField active={active} />
-          <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
+          <SafeAreaView edges={showBottomNav && !desktop ? ['top'] : ['top', 'bottom']} style={{ flex: 1 }}>
           {showHeader ? <PowerHeader title={headerTitle} action={headerAction} hideLogo={hideHeaderLogo} /> : null}
           <View nativeID={active && showHeader ? 'workspace-scene' : undefined} role="main" tabIndex={-1} style={styles.content}>{children}</View>
           {showBottomNav && !desktop ? <BottomNav /> : null}

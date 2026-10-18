@@ -20,22 +20,26 @@ export function NotificationSettings() {
     if (busy) return;
     setBusy(true); setError(''); setMessage('');
     try {
+      if (action === 'permission') {
+        const result = await alertPermission(true); setPermission(result);
+        setMessage(result === 'granted' ? 'Normal alerts are enabled on this device.' : result === 'unsupported' ? 'System alerts are unavailable here. Open the installed iPhone app for Normal alerts, or use ntfy for background delivery.' : 'Notifications are blocked. Open iPhone Settings → Notifications → Nodus and allow alerts. If it is missing there, reopen the installed app and retry.');
+        return;
+      }
       const url = config?.connections.find(c => c.controllerId === selectedId)?.baseUrl;
       const pairing = selectedId && url ? await activePairing(selectedId, url) : null;
       if (!pairing) throw new Error('Select and pair a controller before setting up alerts.');
-      if (action === 'permission') {
-        const result = await alertPermission(true); setPermission(result);
-        setMessage(result === 'granted' ? 'Normal alerts are enabled on this device.' : result === 'unsupported' ? 'System alerts are unavailable here. In-app alerts still work; use ntfy for background delivery.' : 'Notifications are blocked. Allow them in your device or browser settings.');
-      } else {
-        const next = action === 'test' ? await testNotification(pairing) : await notificationSettings(pairing, mode);
-        setSettings(next);
-        if (action === 'load') setPermission(await alertPermission());
-        if (action === 'mode') setMessage('Notification delivery saved for this app on this controller.');
-        if (action === 'test') {
-          const last = next.events.at(-1); const notice = last ? presentNotice(last) : null;
-          if (notice) { announceNotice(notice); if (next.mode === 'normal') await deliverNormalAlert(notice); }
-          setMessage(next.mode === 'ntfy' ? 'Test queued for your existing ntfy topic. Delivery can take up to 30 seconds. Check the ntfy app.' : 'Test shown. If no system banner appeared, enable Normal alerts below.');
-        }
+      const next = action === 'test' ? await testNotification(pairing) : await notificationSettings(pairing, mode);
+      setSettings(next);
+      if (action === 'load') setPermission(await alertPermission());
+      if (action === 'mode') setMessage('Notification delivery saved for this app on this controller.');
+      if (action === 'test') {
+        const last = next.events.at(-1); const notice = last ? presentNotice(last) : null;
+        if (!notice || last?.kind !== 'test') throw new Error('The controller did not return a test alert. Retry in a minute.');
+        announceNotice(notice);
+        if (next.mode === 'normal') {
+          const delivery = await deliverNormalAlert(notice);
+          setMessage(delivery === 'sent' ? 'iPhone or browser accepted the test. If no banner appears, check Focus mode and notification settings.' : delivery === 'blocked' ? 'No system alert was sent. Enable Normal alerts, then retry in a minute.' : 'No system alert was sent. This browser does not support this type of alert. Use the installed iPhone app or ntfy.');
+        } else setMessage('Test queued for your existing ntfy topic. This does not confirm delivery to your phone. Check the ntfy app, then reopen these settings for any publisher error.');
       }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update notifications. Check the controller connection and retry.'); }
     finally { setBusy(false); }

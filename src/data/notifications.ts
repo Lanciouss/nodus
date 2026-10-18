@@ -54,10 +54,11 @@ export async function alertPermission(request = false): Promise<string> {
   if (typeof Notification === 'undefined') return 'unsupported';
   return request ? Notification.requestPermission() : Notification.permission;
 }
-export async function deliverNormalAlert(notice: AppNotice): Promise<void> {
+export async function deliverNormalAlert(notice: AppNotice): Promise<'sent' | 'blocked' | 'unsupported'> {
   const native = bridge();
-  if (native) { await native.postMessage({ action: 'show', ...notice }); return; }
-  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    new Notification(notice.title, { body: notice.body, tag: notice.id });
-  }
+  if (native) return await native.postMessage({ action: 'show', ...notice }) === true ? 'sent' : 'blocked';
+  if (typeof Notification === 'undefined') return 'unsupported';
+  if (Notification.permission !== 'granted') return 'blocked';
+  try { new Notification(notice.title, { body: notice.body, tag: notice.id }); return 'sent'; }
+  catch { return 'unsupported'; }
 }

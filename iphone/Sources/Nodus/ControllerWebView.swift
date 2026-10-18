@@ -53,8 +53,8 @@ struct PrivateWebView: UIViewRepresentable {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
-        let view = WKWebView(frame: .zero, configuration: configuration)
         configuration.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "nodusAlerts")
+        let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.isOpaque = false
@@ -94,7 +94,7 @@ struct PrivateWebView: UIViewRepresentable {
             guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
                   ControllerAddress.permits(url, for: origin) else { return (nil, "Only the selected controller can use this feature.") }
             if let data = message.body as? [String: String], data == ["action": "controllers"] {
-                guard url.path == "/settings" else { return (nil, "Open Settings to choose a controller.") }
+                guard state.view?.url?.path == "/settings" else { return (nil, "Open Settings to choose a controller.") }
                 state.choosingController = true
                 return (true, nil)
             }
