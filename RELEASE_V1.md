@@ -1,6 +1,6 @@
 # Nodus 1.0 release preparation
 
-Status: version 1.0.0 is live on DebianServer; the 1.0.1 update is staged for operator activation. The iPhone 1.0.1 build 3 was signed locally with xtool and installed over the existing app. Both [1.0.1 build jobs](https://github.com/Lanciouss/nodus/actions/runs/39134343240) pass, including 45 frontend tests, 49 backend tests, four installer tests, TypeScript, scoped lint, and three Swift policy tests. Physical confirmation of the final layout and notification permission/delivery remains pending.
+Status: controller/browser version 1.0.3 is installed and independently verified on DebianServer; both services are active and enabled. The iPhone 1.0.2 build 5 is signed and installed and can load the updated web UI without reinstalling. Existing ntfy delivery is confirmed on the phone; final compact-layout and Normal-alert delivery checks remain pending. The 1.0.3 release build passes 47 frontend tests, 54 backend tests, five installer tests, three Swift policy tests, TypeScript, scoped lint and both builds. Existing aiohttp warnings and three tracked build-tool dependency advisories remain.
 
 ## Security changes
 
