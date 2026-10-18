@@ -1,4 +1,4 @@
-# Nodus 1.0 — private controller release
+# Nodus 1.0.1 — private controller release
 
 Nodus connects your phone or browser to an existing Power Control v4 Linux controller over your private Tailscale network. Pair each new app with a short-lived eight-digit code. No devices, MAC addresses, account passwords, or controller addresses are preloaded.
 
@@ -9,9 +9,9 @@ This first release is an **upgrade for an existing v4 controller with the termin
 Download the controller archive and its `.sha256` from the same GitHub release. Check the GitHub repository and release you trust, then on the controller:
 
 ```sh
-sha256sum -c nodus-controller-1.0.0-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.0-linux.tar.gz
-cd nodus-1.0.0
+sha256sum -c nodus-controller-1.0.1-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.1-linux.tar.gz
+cd nodus-1.0.1
 python3 -I ./install.py --check
 sudo python3 -I ./install.py
 ```
@@ -42,9 +42,15 @@ On the Linux computer, install the verified xtool release and connect your iPhon
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.0-unsigned.ipa
+xtool install --usb ./Nodus-1.0.1-unsigned.ipa
 ```
 
 Enter Apple credentials and two-factor codes locally in xtool, not in this project or chat. Trust the computer, enable Developer Mode if prompted, and trust your developer certificate in iPhone Settings. Installing an already-built IPA does not require downloading a local Xcode SDK. Free Personal Team signing expires after seven days and must be renewed; xtool does not remove this Apple restriction. A GitHub IPA download cannot be installed by tapping it in Safari. The phone still needs Tailscale and the running controller.
 
 An unsigned build is not proof of physical-device compatibility. Verify pairing, terminal keyboard/resize/backgrounding, and supervised power/schedule behavior on your own device before broader distribution. Build/signing tooling still has three tracked dependency advisories; see the source release review.
+
+## Notifications and controller addresses
+
+Saved controller addresses are in Settings in the iPhone app. Notifications offers Normal, ntfy, and Off per pairing. Normal delivers events received while the app is running; iOS may suspend it after backgrounding. Enable device permission explicitly in Settings. ntfy reuses the root-owned `/usr/local/sbin/server-power-manager` publisher and `/etc/n8n-power.conf`; no destinations or ntfy credentials are accepted from the browser. Subscribe to its existing topic in the ntfy iPhone app. A paired app can queue one test per minute. Existing Telegram and scheduler alerts remain independent.
+
+Alerts distinguish an accepted power command from an observed device state. They cover rejected/unconfirmed results, schedule saves and five-minute reminders, pending shutdown changes, managed-device availability, and unexpected terminal closure while the app is connected. The controller cannot report its own loss of power or internet while offline. Self-hosted ntfy iPhone delivery depends on the existing server’s upstream push configuration and phone access to that server.
