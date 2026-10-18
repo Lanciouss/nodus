@@ -1,6 +1,6 @@
-1.0.1 adds an edge-to-edge iPhone background with safe controls, moves the saved-address chooser into Settings, removes the bright OS-badge highlight, and adds Normal / ntfy / Off notification delivery.
+1.0.2 removes the blank strip below navigation, keeps foreground iPhone alerts in Notification Centre, reports unsuccessful system-alert tests honestly, and adds a custom ntfy server/topic per pairing.
 
-Normal alerts require the app to receive events while running. ntfy uses the existing controller publisher and subscribed topic for background delivery; credentials stay on the controller. The test button is rate-limited, and routine polling/restarts do not replay delivered events. Existing Telegram and scheduler alerts are unchanged.
+Normal alerts require the app to receive events while running. ntfy can use the existing controller publisher or your own HTTPS server, topic, and optional access token. Saved tokens stay on the controller and are never returned to the app. Custom publishing verifies DNS destinations and TLS, pins the checked address, and rejects redirects. The test button is rate-limited, and routine polling/restarts do not replay delivered events. Existing Telegram and scheduler alerts are unchanged.
 
 Private power control, schedules, and SSH terminals over Tailscale. Pair a new app with a short-lived eight-digit code; devices are added manually.
 

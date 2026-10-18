@@ -8,12 +8,15 @@ from contextlib import contextmanager
 import fcntl
 import hashlib
 import hmac
+import http.client
+import ipaddress
 import json
 import mimetypes
 import os
 import re
 import secrets
 import socket
+import ssl
 import subprocess
 import tempfile
 import threading
@@ -150,8 +153,69 @@ def utc_time(epoch: float) -> str:
     return datetime.fromtimestamp(epoch, timezone.utc).isoformat()
 
 
+def ntfy_destination(data, previous=None):
+    if not isinstance(data, dict) or set(data) - {"server", "topic", "token"} or not {"server", "topic"} <= set(data):
+        raise ApiError(400, "invalid_input", "Enter an ntfy HTTPS server and topic.")
+    server, topic = data["server"], data["topic"]
+    try:
+        if not isinstance(server, str) or len(server) > 256 or re.search(r"[\s\\]", server):
+            raise ValueError()
+        url = urlsplit(server)
+        host = (url.hostname or "").encode("idna").decode().lower().rstrip(".")
+        if url.scheme != "https" or not host or url.username is not None or url.password is not None or url.query or url.fragment or url.path not in ("", "/") or url.port is not None and not 1 <= url.port <= 65535:
+            raise ValueError()
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            address = None
+            if ":" in host or not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", host) or "." not in host or host.endswith((".local", ".localhost")):
+                raise ValueError()
+        if address is not None and (not address.is_global or address.is_multicast):
+            raise ValueError()
+        server = "https://" + ("[" + host + "]" if ":" in host else host) + (":" + str(url.port) if url.port and url.port != 443 else "")
+    except (ValueError, UnicodeError):
+        raise ApiError(400, "invalid_input", "Use an HTTPS server address without a topic path, sign-in details, or query.") from None
+    if not isinstance(topic, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", topic):
+        raise ApiError(400, "invalid_input", "Use a topic of 1–64 letters, numbers, dashes, or underscores.")
+    token = data.get("token", "")
+    if not isinstance(token, str) or token and not re.fullmatch(r"[A-Za-z0-9._~+/-]{1,512}", token):
+        raise ApiError(400, "invalid_input", "Enter a valid ntfy access token without spaces or line breaks.")
+    if "token" not in data and previous and previous["server"] == server and previous["topic"] == topic:
+        token = previous.get("token", "")
+    return {"server": server, "topic": topic, "token": token}
+
+
+def publish_ntfy(destination, title, message):
+    url = urlsplit(destination["server"])
+    host, port = url.hostname, url.port or 443
+    addresses = {item[4][0] for item in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)}
+    if not addresses:
+        raise OSError("No ntfy address")
+    for value in addresses:
+        address = ipaddress.ip_address(value)
+        tailnet = host.endswith(".ts.net") and (address in ipaddress.ip_network("100.64.0.0/10") or address in ipaddress.ip_network("fd7a:115c:a1e0::/48")) and str(address) != "100.100.100.100"
+        if not tailnet and (not address.is_global or address.is_multicast):
+            raise OSError("ntfy destination is not a public or Tailscale address")
+    # Pin the checked address while retaining hostname verification and TLS SNI.
+    connection = http.client.HTTPSConnection(host, port, timeout=8)
+    raw = socket.create_connection((sorted(addresses)[0], port), timeout=8)
+    try:
+        connection.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=host)
+        body = json.dumps({"topic": destination["topic"], "title": title, "message": message, "priority": 4}).encode()
+        headers = {"Content-Type": "application/json"}
+        if destination.get("token"):
+            headers["Authorization"] = "Bearer " + destination["token"]
+        connection.request("POST", "/", body=body, headers=headers)
+        response = connection.getresponse()
+        if not 200 <= response.status < 300:
+            raise OSError("ntfy rejected the message")
+    finally:
+        connection.close()
+        raw.close()
+
+
 class NotificationRelay:
-    """Reuse the administrator's ntfy publisher; never accept destinations or credentials over HTTP."""
+    """Pairing-scoped ntfy destinations, with the existing administrator publisher as fallback."""
     manager = Path("/usr/local/sbin/server-power-manager")
     config = Path("/etc/n8n-power.conf")
 
@@ -161,6 +225,7 @@ class NotificationRelay:
         self.snapshots = {}
         self.last_error = None
         self.last_enabled = False
+        self.custom_errors = {}
 
     def available(self):
         return all(p.is_file() and p.stat().st_uid == 0 and not p.stat().st_mode & 0o022
@@ -168,8 +233,11 @@ class NotificationRelay:
 
     def settings(self, token_id):
         value = self.state.value
+        destination = value.get("notificationDestinations", {}).get(token_id)
         return {"mode": value.get("notificationModes", {}).get(token_id, "normal"),
-                "ntfyAvailable": self.available(), "deliveryError": self.last_error,
+                "ntfyAvailable": bool(destination) or self.available(), "serverPublisherAvailable": self.available(),
+                "ntfy": {"server": destination["server"], "topic": destination["topic"], "hasToken": bool(destination.get("token"))} if destination else None,
+                "deliveryError": self.custom_errors.get(token_id) if destination else self.last_error,
                 "events": value.get("notices", [])[-40:]}
 
     def add(self, kind, device_id="server", request_id=None):
@@ -182,7 +250,7 @@ class NotificationRelay:
         self.state.value["notices"] = events[-80:]
         return notice
 
-    def publish(self, notice):
+    def publish(self, notice, destination=None):
         titles = {
             "command-accepted": "Command accepted", "command-rejected": "Command rejected",
             "command-unconfirmed": "Command result unconfirmed", "schedule-saved": "Schedule saved",
@@ -193,6 +261,9 @@ class NotificationRelay:
         }
         title = titles.get(notice["kind"], "Device update")
         body = "Nodus notification delivery is working." if notice["kind"] == "test" else notice["device"] + ": " + title + ". Open Nodus to check its status."
+        if destination:
+            publish_ntfy(destination, title, body)
+            return
         subprocess.run([str(self.manager), "alert", title, body, "4"], check=True, timeout=10,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -217,7 +288,35 @@ class NotificationRelay:
                 except (TypeError, ValueError):
                     pass
 
+    def publish_custom(self):
+        with self.state.transaction():
+            value = self.state.value
+            destinations = {token: config for token, config in value.get("notificationDestinations", {}).items() if token in value["tokens"] and value.get("notificationModes", {}).get(token) == "ntfy"}
+            notices = list(value.get("notices", []))
+        for token, destination in destinations.items():
+            for notice in notices:
+                with self.state.transaction():
+                    value = self.state.value
+                    if token not in value["tokens"] or value.get("notificationModes", {}).get(token) != "ntfy" or value.get("notificationDestinations", {}).get(token) != destination:
+                        break
+                    delivered = value.get("ntfyCustomDelivered", {}).get(token, [])
+                    if notice["id"] in delivered or datetime.fromisoformat(notice["at"]).timestamp() < value.get("notificationSince", {}).get(token, time.time()):
+                        continue
+                try:
+                    self.publish(notice, destination)
+                    self.custom_errors.pop(token, None)
+                    with self.state.transaction():
+                        if self.state.value.get("notificationDestinations", {}).get(token) == destination and token in self.state.value["tokens"]:
+                            receipts = self.state.value.setdefault("ntfyCustomDelivered", {}).setdefault(token, [])
+                            receipts.append(notice["id"])
+                            self.state.value["ntfyCustomDelivered"][token] = receipts[-128:]
+                            self.state.save()
+                except (OSError, http.client.HTTPException):
+                    self.custom_errors[token] = "ntfy could not publish. Check your HTTPS server, topic, access token, and the controller’s network connection."
+                    break
+
     def tick(self):
+        self.publish_custom()
         for device in self.adapter.list_devices()[:16]:
             try:
                 status = self.adapter.get_device(device["id"])
@@ -228,7 +327,7 @@ class NotificationRelay:
                 continue
         with self.state.transaction():
             modes = self.state.value.get("notificationModes", {})
-            enabled_tokens = [token for token in self.state.value["tokens"] if modes.get(token) == "ntfy"]
+            enabled_tokens = [token for token in self.state.value["tokens"] if modes.get(token) == "ntfy" and token not in self.state.value.get("notificationDestinations", {})]
             enabled = bool(enabled_tokens)
             enabled_at = min((self.state.value.get("notificationSince", {}).get(token, time.time()) for token in enabled_tokens), default=time.time())
             self.sent.update(self.state.value.get("ntfyDelivered", []))
@@ -359,14 +458,28 @@ class ApiHandler(BaseHTTPRequestHandler):
                 token_id = self.server.state.authenticate(self.headers.get("Authorization", ""))
                 if path == "/v1/notifications" and method in {"GET", "POST"}:
                     if method == "POST":
-                        if set(body) != {"mode"} or body["mode"] not in ("off", "normal", "ntfy"):
-                            raise ApiError(400, "invalid_input", "Choose Normal, ntfy, or Off.")
-                        if body["mode"] == "ntfy" and not self.server.notifications.available():
-                            raise ApiError(409, "not_configured", "The existing ntfy publisher is not configured on this controller.")
-                        self.server.state.value.setdefault("notificationModes", {})[token_id] = body["mode"]
-                        if body["mode"] == "ntfy":
+                        if set(body) == {"ntfy"}:
+                            destinations = self.server.state.value.setdefault("notificationDestinations", {})
+                            if body["ntfy"] is None:
+                                destinations.pop(token_id, None)
+                                if self.server.state.value.get("notificationModes", {}).get(token_id) == "ntfy" and not self.server.notifications.available():
+                                    self.server.state.value["notificationModes"][token_id] = "normal"
+                            else:
+                                destinations[token_id] = ntfy_destination(body["ntfy"], destinations.get(token_id))
+                                self.server.state.value.setdefault("notificationModes", {})[token_id] = "ntfy"
+                            self.server.state.value.setdefault("ntfyCustomDelivered", {}).pop(token_id, None)
+                            self.server.notifications.custom_errors.pop(token_id, None)
                             self.server.state.value.setdefault("notificationSince", {})[token_id] = time.time()
-                        self.server.state.save()
+                            self.server.state.save()
+                        elif set(body) != {"mode"} or body["mode"] not in ("off", "normal", "ntfy"):
+                            raise ApiError(400, "invalid_input", "Choose Normal, ntfy, or Off.")
+                        elif body["mode"] == "ntfy" and not self.server.notifications.settings(token_id)["ntfyAvailable"]:
+                            raise ApiError(409, "not_configured", "The existing ntfy publisher is not configured on this controller.")
+                        else:
+                            self.server.state.value.setdefault("notificationModes", {})[token_id] = body["mode"]
+                            if body["mode"] == "ntfy":
+                                self.server.state.value.setdefault("notificationSince", {})[token_id] = time.time()
+                            self.server.state.save()
                     self.send_json(200, self.server.notifications.settings(token_id))
                     return
                 if path == "/v1/notifications/test" and method == "POST":
@@ -398,6 +511,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                     if body:
                         raise ApiError(400, "invalid_body", "Unpair takes no extra settings.")
                     del self.server.state.value["tokens"][token_id]
+                    for key in ("notificationModes", "notificationSince", "notificationTests", "notificationDestinations", "ntfyCustomDelivered"):
+                        self.server.state.value.get(key, {}).pop(token_id, None)
                     self.server.state.save()
                     self.send_json(200, {"unpaired": True})
                     return
@@ -571,6 +686,8 @@ def main() -> None:
             if not args.value or args.value not in state.value["tokens"]:
                 parser.error("Provide a pairing ID from list-pairings")
             del state.value["tokens"][args.value]
+            for key in ("notificationModes", "notificationSince", "notificationTests", "notificationDestinations", "ntfyCustomDelivered"):
+                state.value.get(key, {}).pop(args.value, None)
             state.save()
     else:
         from legacy_v4 import LegacyV4Adapter

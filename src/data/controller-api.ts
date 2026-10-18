@@ -97,12 +97,16 @@ export async function readOperation(pairing: StoredPairing, requestId: string): 
 }
 
 export type Notice = { id: string; kind: string; device: string; at: string };
-export type NotificationSettings = { mode: 'off' | 'normal' | 'ntfy'; ntfyAvailable: boolean; deliveryError: string | null; events: Notice[] };
+export type NtfyDestination = { server: string; topic: string; token?: string };
+export type NotificationSettings = { mode: 'off' | 'normal' | 'ntfy'; ntfyAvailable: boolean; serverPublisherAvailable?: boolean; ntfy?: { server: string; topic: string; hasToken: boolean } | null; deliveryError: string | null; events: Notice[] };
 export async function notificationSettings(pairing: StoredPairing, mode?: NotificationSettings['mode']): Promise<NotificationSettings> {
   return request(pairing.baseUrl, '/v1/notifications', pairing.token, mode ? { mode } : undefined);
 }
 export async function testNotification(pairing: StoredPairing): Promise<NotificationSettings> {
   return request(pairing.baseUrl, '/v1/notifications/test', pairing.token, {});
+}
+export async function saveNtfyDestination(pairing: StoredPairing, ntfy: NtfyDestination | null): Promise<NotificationSettings> {
+  return request(pairing.baseUrl, '/v1/notifications', pairing.token, { ntfy });
 }
 export async function reportTerminalClosed(pairing: StoredPairing, remoteId: string): Promise<void> {
   await request(pairing.baseUrl, '/v1/notifications/terminal', pairing.token, { deviceId: remoteId });
