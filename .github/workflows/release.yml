@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the verified artifacts as the v1.0.3 prerelease
+        description: Publish the verified artifacts as the v1.0.4 prerelease
         type: boolean
         default: false
 
@@ -49,8 +49,8 @@ jobs:
         run: |
           npx --no-install expo export --platform web --output-dir dist --max-workers 2
           npx --no-install tsc --noEmit
-          npx --no-install eslint src/components/settings/ntfy-setup.tsx src/components/power/bottom-nav.tsx src/components/power/screen-shell.tsx src/data/controller-api.ts src/data/notifications.ts src/app/settings.tsx src/app/_layout.tsx src/app/+not-found.tsx src/components/settings/notification-center.tsx src/components/settings/notification-settings.tsx src/components/settings/controller-addresses.tsx src/components/power/workspace-sidebar.tsx src/components/terminal/terminal-session-panel.tsx src/components/workspace/device-lens.tsx scripts/patch-query-string.cjs tests/dependency-security.test.cjs tests/notifications.test.cjs
-          python scripts/package-release.py --dist dist --version 1.0.3 --output builds/releases
+          npx --no-install eslint src/components/settings/ntfy-setup.tsx src/components/power/bottom-nav.tsx src/components/power/screen-shell.tsx src/data/controller-api.ts src/data/notifications.ts src/app/settings.tsx src/app/_layout.tsx src/app/+not-found.tsx src/components/settings/notification-center.tsx src/components/settings/notification-settings.tsx src/components/settings/controller-addresses.tsx src/components/power/workspace-sidebar.tsx src/components/terminal/terminal-session-panel.tsx src/components/workspace/device-lens.tsx scripts/patch-query-string.cjs tests/dependency-security.test.cjs tests/notifications.test.cjs src/components/power/navigation-guard.ts src/components/power/use-motion-router.ts src/components/power/use-motion-router.web.ts src/components/terminal/use-terminal-exit.ts src/components/terminal/terminal-workspace.tsx src/app/schedules/edit.tsx src/components/devices/summary-row.tsx src/components/devices/schedule-summary.tsx src/components/premium/map-layout.ts tests/terminal-exit.test.cjs
+          python scripts/package-release.py --dist dist --version 1.0.4 --output builds/releases
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: controller
@@ -90,7 +90,7 @@ jobs:
           candidates = list(pathlib.Path('.').rglob('Nodus.ipa'))
           if len(candidates) != 1:
               raise SystemExit('Expected exactly one newly built Nodus.ipa')
-          output = pathlib.Path('../builds/iphone/Nodus-1.0.3-unsigned.ipa')
+          output = pathlib.Path('../builds/iphone/Nodus-1.0.4-unsigned.ipa')
           shutil.copyfile(candidates[0], output)
           with zipfile.ZipFile(output) as archive:
               info = [name for name in archive.namelist() if name.count('/') == 2 and name.startswith('Payload/') and name.endswith('/Info.plist')]
@@ -130,4 +130,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.3 release-assets/* --target "$GITHUB_SHA" --prerelease --title 'Nodus 1.0.3 — edge-to-edge iPhone layout' --notes-file release/NOTES.md
+          gh release create v1.0.4 release-assets/* --target "$GITHUB_SHA" --prerelease --title 'Nodus 1.0.4 — terminal safety and compact topology' --notes-file release/NOTES.md

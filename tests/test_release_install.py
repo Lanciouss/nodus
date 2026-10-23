@@ -95,6 +95,41 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(dropin.read_bytes(), previous['web-dropin'])
         self.assertTrue(any(call.args == ('restart', *installer.SERVICES) for call in systemctl.call_args_list))
 
+    def test_successful_upgrade_and_explicit_rollback_preserve_private_state(self):
+        targets = {name: self.root / 'installed' / name for name in installer.TARGETS}
+        old = {name: b'previous\n' for name in targets}
+        old['web-dropin'] = None
+        for path in targets.values():
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b'previous\n')
+        private = self.root / 'pairings-and-schedules.json'
+        private.write_bytes(b'private state must not change')
+        dropin = self.root / 'dropins/30-nodus-release.conf'
+        backups = self.root / 'backups'
+        backups.mkdir(mode=0o700)
+        read, directory = installer.read_file, installer.directory
+        with patch.multiple(installer, TARGETS=targets, DROPIN=dropin, BACKUPS=backups, RELEASES=self.root / 'releases'), \
+             patch.object(installer, '__file__', str(self.stage / 'install.py')), \
+             patch.object(installer, 'verify', return_value=(self.manifest, self.payload)), \
+             patch.object(installer, 'preflight', return_value=(old, 'https://controller.example:8444')), \
+             patch.object(installer, 'directory', side_effect=lambda path, owners: directory(path, {os.getuid()})), \
+             patch.object(installer, 'read_file', side_effect=lambda path, owners: read(path, {os.getuid()})), \
+             patch.object(installer.os, 'geteuid', return_value=0), \
+             patch.object(installer, 'systemctl') as systemctl, \
+             patch.object(installer, 'health', return_value=True), \
+             patch('sys.argv', ['install.py']):
+            installer.main()
+            for name, path in targets.items():
+                self.assertEqual(path.read_bytes(), self.payload[name])
+            self.assertIn(b'1.0.0', dropin.read_bytes())
+            self.assertEqual(private.read_bytes(), b'private state must not change')
+            installer.restore(next(backups.iterdir()))
+            for path in targets.values():
+                self.assertEqual(path.read_bytes(), b'previous\n')
+            self.assertFalse(dropin.exists())
+            self.assertEqual(private.read_bytes(), b'private state must not change')
+            self.assertTrue(any(call.args == ('enable', *installer.SERVICES) for call in systemctl.call_args_list))
+
     def test_previous_release_must_be_explicitly_recognized_before_upgrade(self):
         old_api = b'reviewed previous API\n'
         installed = {name: b'pass\n' for name in installer.TARGETS}

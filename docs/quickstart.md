@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- An existing Power Control v4 controller, its laptop bridge if needed, and the API and terminal gateway services. Version 1.0.3 is an upgrade, not a fresh-server installer.
+- An existing Power Control v4 controller, its laptop bridge if needed, and the API and terminal gateway services. Version 1.0.4 is an upgrade, not a fresh-server installer.
 - Python, Tailscale, and the existing terminal virtual environment with aiohttp >=3.14.1,<4 on the controller.
 - Private HTTPS port 8444 already proxying the gateway on loopback port 8767.
 - The phone and controller on the same Tailscale network.
@@ -13,12 +13,12 @@ No devices, MAC addresses, or controller addresses ship preloaded. For API and g
 
 ## 1. Upgrade the controller
 
-Download the archive and checksum from the [1.0.3 release](https://github.com/Lanciouss/nodus/releases/tag/v1.0.3). Run on the controller, from the download directory:
+Download the archive and checksum from the [1.0.4 release](https://github.com/Lanciouss/nodus/releases/tag/v1.0.4). Run on the controller, from the download directory:
 
 ```sh
-sha256sum -c nodus-controller-1.0.3-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.3-linux.tar.gz
-cd nodus-1.0.3
+sha256sum -c nodus-controller-1.0.4-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.4-linux.tar.gz
+cd nodus-1.0.4
 python3 -I install.py --check
 sudo python3 -I install.py
 ```
@@ -52,7 +52,7 @@ The release IPA is unsigned. Install [xtool from its official instructions](http
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.3-unsigned.ipa
+xtool install --usb ./Nodus-1.0.4-unsigned.ipa
 ```
 
 Enter Apple credentials and verification codes locally in xtool. Accept Trust on the phone, enable Developer Mode if prompted, and trust the developer certificate in iPhone Settings if requested. Free Personal Team signing lasts seven days and needs renewal. Downloading the IPA in Safari alone does not install it.

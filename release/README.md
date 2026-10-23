@@ -1,4 +1,4 @@
-# Nodus 1.0.3 — private controller release
+# Nodus 1.0.4 — private controller release
 
 Nodus connects your phone or browser to an existing Power Control v4 Linux controller over your private Tailscale network. Pair each new app with a short-lived eight-digit code. No devices, MAC addresses, account passwords, or controller addresses are preloaded.
 
@@ -9,9 +9,9 @@ This first release is an **upgrade for an existing v4 controller with the termin
 Download the controller archive and its `.sha256` from the same GitHub release. Check the GitHub repository and release you trust, then on the controller:
 
 ```sh
-sha256sum -c nodus-controller-1.0.3-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.3-linux.tar.gz
-cd nodus-1.0.3
+sha256sum -c nodus-controller-1.0.4-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.4-linux.tar.gz
+cd nodus-1.0.4
 python3 -I ./install.py --check
 sudo python3 -I ./install.py
 ```
@@ -32,7 +32,7 @@ Port 8444 must already privately proxy `http://127.0.0.1:8767`. Never publish th
 4. In Nodus choose **Connect a controller**, enter a profile name, that HTTPS address, and the eight-digit code. The code expires after two minutes and five failed attempts. Select the controller target manually.
 5. Add the laptop from Devices, choose this controller, and select its configured `laptop` target. Wake-on-LAN and terminal access require their existing bridge/SSH setup; app pairing alone does not configure the operating system or SSH keys.
 
-For a laptop whose power controls work but Terminal asks for an SSH target, follow the [guided laptop terminal setup](../docs/laptop-terminal.md). The helper is in the current source checkout; the existing 1.0.3 archive is unchanged.
+For a laptop whose power controls work but Terminal asks for an SSH target, follow the [guided laptop terminal setup](https://github.com/Lanciouss/nodus/blob/main/docs/laptop-terminal.md). The helper is in the source checkout, separate from this controller upgrade archive.
 
 Each valid pairing controls that controller's inventory and its enabled terminal targets. Use this release with trusted private owners. Revoke a lost app with the controller's `list-pairings` and `revoke PAIRING_ID` commands. Never share codes, bearer tokens, passwords, or private keys on GitHub.
 
@@ -44,12 +44,12 @@ On the Linux computer, install the verified xtool release and connect your iPhon
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.3-unsigned.ipa
+xtool install --usb ./Nodus-1.0.4-unsigned.ipa
 ```
 
 Enter Apple credentials and two-factor codes locally in xtool, not in this project or chat. Trust the computer, enable Developer Mode if prompted, and trust your developer certificate in iPhone Settings. Installing an already-built IPA does not require downloading a local Xcode SDK. Free Personal Team signing expires after seven days and must be renewed; xtool does not remove this Apple restriction. A GitHub IPA download cannot be installed by tapping it in Safari. The phone still needs Tailscale and the running controller.
 
-An unsigned build is not proof of physical-device compatibility. Verify pairing, terminal keyboard/resize/backgrounding, and supervised power/schedule behavior on your own device before broader distribution. Build/signing tooling still has three tracked dependency advisories; see the source release review.
+An unsigned build is not proof of physical-device compatibility. Complete the [phone and hardware acceptance checks](https://github.com/Lanciouss/nodus/blob/main/docs/release-acceptance.md) before broader distribution. Build tooling still has three [tracked dependency advisories](https://github.com/Lanciouss/nodus/blob/main/docs/dependency-decisions.md).
 
 ## Notifications and controller addresses
 

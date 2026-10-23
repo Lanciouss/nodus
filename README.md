@@ -3,7 +3,7 @@
 <p align="center">Power controls, schedules, and SSH terminals for your private machines.</p>
 
 <p align="center">
-<a href="https://github.com/Lanciouss/nodus/releases/tag/v1.0.3">Download 1.0.3</a> ·
+<a href="https://github.com/Lanciouss/nodus/releases/tag/v1.0.4">Download 1.0.4</a> ·
 <a href="docs/quickstart.md">Install guide</a> ·
 <a href="docs/laptop-terminal.md">Connect a laptop</a>
 </p>
@@ -23,7 +23,7 @@ Actual mobile browser captures with sample devices. New installations start empt
 
 - **Control power:** wake supported machines, review shutdown requests, and cancel pending shutdowns.
 - **Schedule:** set automatic boot and shutdown times for configured controller targets.
-- **Open terminals:** use separate SSH tabs, with keys stored on the controller.
+- **Open terminals:** use separate SSH tabs, with keys stored on the controller and confirmation before leaving live shells.
 - **Switch controllers:** save and select separate paired controller profiles.
 - **Choose alerts:** Normal alerts while connected, or your own ntfy server and topic.
 - **Adjust appearance:** five dark themes, contrast choices, and reduced-motion support.
@@ -37,16 +37,16 @@ Pair the app with the controller once. The laptop uses that controller's pairing
 ## Start here
 
 > [!NOTE]
-> Version 1.0.3 upgrades an existing Power Control v4 controller with the terminal gateway installed. A fresh-server installer is not included. Supported targets are the controller and its configured laptop bridge. Check the [requirements](docs/quickstart.md#before-you-start) first.
+> Version 1.0.4 upgrades an existing Power Control v4 controller with the terminal gateway installed. A fresh-server installer is not included. Supported targets are the controller and its configured laptop bridge. Check the [requirements](docs/quickstart.md#before-you-start) first.
 
 ### 1. Upgrade the controller
 
-Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.3). Run on the controller:
+Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.4). Run on the controller:
 
 ```sh
-sha256sum -c nodus-controller-1.0.3-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.3-linux.tar.gz
-cd nodus-1.0.3
+sha256sum -c nodus-controller-1.0.4-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.0.4-linux.tar.gz
+cd nodus-1.0.4
 python3 -I install.py --check
 sudo python3 -I install.py
 ```
@@ -70,7 +70,7 @@ Download the unsigned IPA from the same release. With [xtool](https://github.com
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.3-unsigned.ipa
+xtool install --usb ./Nodus-1.0.4-unsigned.ipa
 ```
 
 Enter Apple credentials locally. Complete the iPhone trust and Developer Mode prompts when needed. Free Apple signing needs renewal every seven days; tapping the IPA in Safari does not install it. [iPhone instructions](docs/quickstart.md#optional-iphone-app).
@@ -103,7 +103,8 @@ After **Verified interactive SSH**, open **Laptop → Terminal → Review connec
 | Laptop SSH, firewall, OS logos | [Connect a laptop](docs/laptop-terminal.md) |
 | Backups, rollback, notification limits | [Release guide](release/README.md) |
 | SSH policy and manual setup | [Terminal reference](backend/TERMINAL_SETUP.md) |
-| Security changes and remaining advisories | [Release review](RELEASE_V1.md) |
+| Remaining dependency advisories | [Dependency decisions](docs/dependency-decisions.md) |
+| Phone testing and signing renewal | [Release acceptance](docs/release-acceptance.md) |
 | Run checks or work on the app | [Contributing](CONTRIBUTING.md) |
 
 Keep the controller private to Tailscale. Every valid pairing can control its inventory and enabled terminal targets; pair only trusted devices. [MIT license](LICENSE).
