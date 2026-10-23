@@ -1,6 +1,7 @@
 import base64
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -115,7 +116,7 @@ class LaptopSetupTests(unittest.TestCase):
             stat = Path.stat
             def fake_stat(path, *args, **kwargs):
                 result = stat(path, *args, **kwargs)
-                return SimpleNamespace(st_uid=0) if path == sshdir else result
+                return os.stat_result((*result[:4], 0, *result[5:])) if path == sshdir else result
             def fake_write(path, text, mode=0o600, **kwargs):
                 writes[path] = (text, mode)
                 path.write_text(text)
