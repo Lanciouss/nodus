@@ -8,10 +8,10 @@ export function mapLayout(devices: Device[], width: number, availableHeight: num
     && layout.nodes.every(node => node.device.controller || node.parentId);
   if (compact) {
     const rows = [...new Set(layout.nodes.map(node => node.y))].sort((a, b) => a - b);
-    const height = Math.max(360, availableHeight, 110 + Math.max(0, rows.length - 1) * 140 + 110);
+    const firstRow = 156, rowGap = 160;
+    const height = Math.max(availableHeight, firstRow + Math.max(0, rows.length - 1) * rowGap + 106);
     return { height, nodes: layout.nodes.map(node => ({ ...node,
-      y: rows.length === 1 ? height * .5 : rows.length === 2 ? (rows.indexOf(node.y) === 0 ? height * .3 + 10 : height - 110)
-        : 110 + rows.indexOf(node.y) * (height - 220) / (rows.length - 1),
+      y: firstRow + rows.indexOf(node.y) * rowGap,
     })) };
   }
   const height = Math.max(simple ? Math.min(availableHeight, 560) : availableHeight, layout.height + t.space.huge);

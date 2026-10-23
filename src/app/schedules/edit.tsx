@@ -49,16 +49,14 @@ function ScheduleEditor() {
   const [focusedDay, setFocusedDay] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (schedule && expectedRevision === null) {
-      setDraft({ ...schedule.rule });
-      setClock(displayClock(schedule.rule.time));
-      setExpectedRevision(schedule.revision);
-    }
-  }, [schedule, expectedRevision]);
+  if (schedule && expectedRevision === null) {
+    setDraft({ ...schedule.rule });
+    setClock(displayClock(schedule.rule.time));
+    setExpectedRevision(schedule.revision);
+  }
 
   useEffect(() => { if (error || saved || prepared) scroll.current?.scrollTo({ y: 0, animated: false }); }, [error, saved, prepared]);
-  const leave = () => router.replace({ pathname: '/devices/detail', params: { id } });
+  const leave = () => { if (router.canGoBack()) router.back(); else router.replace({ pathname: '/devices/detail', params: { id } }); };
   const requestLeave = useEditorGuard({ busy, dirty: !saved && !!draft && !!schedule && (JSON.stringify(draft) !== JSON.stringify(schedule.rule) || clock !== displayClock(schedule.rule.time)), leave });
 
   function patch(value: Partial<ScheduleRule>) {
@@ -116,7 +114,7 @@ function ScheduleEditor() {
         setPrepared(null);
         setError('Outcome unconfirmed. Return to the device and refresh before editing again.');
       }
-    } catch (cause) {
+    } catch {
       setUncertain(true);
       setError('The controller did not confirm whether the schedule was saved. Return to the device and refresh before editing again.');
     } finally { setBusy(false); }
@@ -161,7 +159,7 @@ function ScheduleEditor() {
       </> : device ? <Copy>{remote.loading ? 'Loading saved schedule…' : 'This schedule is unavailable. Refresh the device and try again.'}</Copy> : null}
     </ScrollView>
     <View style={[styles.footer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      {saved ? <View style={{ flex: 1 }}><Action label="Back to device" primary onPress={requestLeave} /></View> : <>
+      {saved ? <View style={{ flex: 1 }}><Action label="Done" primary onPress={requestLeave} /></View> : <>
         <View style={{ flex: 1 }}><Action label={prepared ? 'Edit' : 'Cancel'} disabled={busy} onPress={prepared ? () => setPrepared(null) : requestLeave} /></View>
         {draft && device ? <View style={{ flex: 2 }}><Action label={prepared ? busy ? 'Applying…' : 'Apply schedule' : busy ? 'Reviewing…' : 'Review changes'} primary disabled={busy || uncertain} onPress={() => { void (prepared ? apply() : review()); }} /></View> : null}
       </>}

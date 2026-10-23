@@ -15,7 +15,7 @@ export function scheduleDescription(schedule: RemoteSchedule | null, stale = fal
 
 export function ScheduleSummary({ id, kind, schedule, stale = false, onPress, inset = false }: { id: string; kind: 'boot' | 'shutdown'; schedule: RemoteSchedule | null; stale?: boolean; onPress?: () => void; inset?: boolean }) {
   const router = useRouter();
-  return <SummaryRow inset={inset} icon={kind === 'boot' ? 'wake' : 'power'} label={kind === 'boot' ? 'Auto boot' : 'Auto shutdown'}
+  return <SummaryRow inset={inset} showValue icon={kind === 'boot' ? 'wake' : 'power'} label={kind === 'boot' ? 'Auto boot' : 'Auto shutdown'}
     {...scheduleDescription(schedule, stale)}
     onPress={onPress ?? (() => router.push(schedule && !stale ? { pathname: '/schedules/edit', params: { id, kind } } : { pathname: '/devices/detail', params: { id } }))} />;
 }

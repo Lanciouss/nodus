@@ -33,7 +33,7 @@ test('empty topology creates no placeholder devices or connections', () => {
   assert.equal(deviceTopology([], 320).nodes.length, 0);
 });
 
-test('compact maps retain every device and leave space between multiple child rows', () => {
+test('expanded maps retain every device and leave space between multiple child rows', () => {
   const tokens = load('src/theme/tokens.ts', { './typography': load('src/theme/typography.ts') });
   const { mapLayout } = load('src/components/premium/map-layout.ts', {
     '@/domain/topology': { deviceTopology }, '@/theme/tokens': tokens,
@@ -48,6 +48,30 @@ test('compact maps retain every device and leave space between multiple child ro
     for (let i = 1; i < rows.length; i++) assert.ok(rows[i] - rows[i - 1] >= 150);
   }
   assert.equal(JSON.stringify(devices), original);
+});
+
+test('live compact maps cap the phone-to-hub gap and preserve every branch on short and tall screens', () => {
+  const tokens = load('src/theme/tokens.ts', { './typography': load('src/theme/typography.ts') });
+  const { mapLayout } = load('src/components/premium/map-layout.ts', {
+    '@/domain/topology': { deviceTopology }, '@/theme/tokens': tokens,
+  });
+  const longHub = { ...hub, name: 'A long controller name that wraps onto two lines' };
+  for (const devices of [[longHub], [longHub, children[0]], [longHub, ...children]]) {
+    for (const width of [280, 375, 760]) for (const available of [240, 340, 500, 700]) {
+      const result = mapLayout(devices, width, available, true);
+      const controller = result.nodes.find(node => node.device.controller);
+      assert.ok(controller.y - 24 >= 112 && controller.y - 24 <= 136);
+      assert.equal(result.nodes.length, devices.length);
+      assert.ok(result.height >= available);
+      for (const node of result.nodes) {
+        assert.ok(node.y + 102 <= result.height, 'node and two-line label remain reachable');
+        if (node.parentId) assert.ok(node.y - controller.y >= 160);
+      }
+      const rows = [...new Set(result.nodes.map(node => node.y))].sort((a, b) => a - b);
+      for (let i = 1; i < rows.length; i++) assert.ok(rows[i] - rows[i - 1] >= 160);
+    }
+  }
+  assert.equal(mapLayout([], 375, 340, true).nodes.length, 0);
 });
 
 test('every theme keeps body, error and primary-action text above 4.5:1 contrast', () => {
