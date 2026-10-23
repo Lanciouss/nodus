@@ -77,3 +77,30 @@ sudo systemctl disable --now power-control-terminal.service
 ```
 
 This restores the existing API/web route without removing device settings or schedules.
+
+## Existing laptop with a restricted power endpoint
+
+“Reachable” confirms the power agent responded; it does not mean an interactive SSH shell is configured. The power endpoint on port 2222 deliberately rejects terminal sessions. Keep that endpoint and its key restricted.
+
+For the MSI Arch laptop, use `setup-laptop-terminal.py` from a private `~/nodus-laptop-terminal-setup/` directory on the laptop. Put a `plan.json` beside it with these public settings (replace the example addresses and account):
+
+```json
+{
+  "controller": "your-user@192.168.1.10",
+  "controller_address": "192.168.1.10",
+  "laptop_address": "192.168.1.20",
+  "laptop_user": "your-user",
+  "laptop_interface": "enp5s0",
+  "port": 2223
+}
+```
+
+Run `python3 ~/nodus-laptop-terminal-setup/setup-laptop-terminal.py` as the normal laptop user. It uses your already trusted SSH connection to the controller and prompts for sudo in your terminal on each machine. Do not send passwords in chat. OpenSSH and Python must already be installed; this helper installs no packages.
+
+The helper generates a dedicated client key on the controller, enables a separate laptop SSH service limited to the controller's LAN address, and pins the laptop's host public key read directly from its disk. Private keys stay on their respective machines. It permits a normal-account shell with no forwarding, root login, or password login. All existing controller pairings can use this target. It verifies an interactive `id -un` before enabling the app's `laptop` target, preserves the controller target, and backs up configuration under `/var/backups/nodus-laptop-terminal-*`. Failed activation restores the previous configuration. Changing the laptop or controller LAN address requires reviewing the SSH configuration; reserve both addresses in your router.
+
+After success, open the paired controller profile on the phone, select the managed `laptop` device, then Terminal → Review connection → Connect terminal. No new pairing code or API on the laptop is required. Active controller terminal sessions briefly disconnect when its gateway restarts.
+
+If UFW is active, the helper adds one rule for the chosen interface, controller source address, laptop destination address, and terminal TCP port. Existing rules are retained. It never enables an inactive firewall. Other firewall managers require a matching rule configured separately.
+
+For the guided version, run `python3 backend/setup-laptop-terminal.py --configure` from a source checkout on the laptop. It asks for the controller SSH address and LAN IPv4, detects the laptop account/interface/address, and saves the plan outside the checkout. See the [short laptop tutorial](../docs/laptop-terminal.md).

@@ -32,6 +32,8 @@ Port 8444 must already privately proxy `http://127.0.0.1:8767`. Never publish th
 4. In Nodus choose **Connect a controller**, enter a profile name, that HTTPS address, and the eight-digit code. The code expires after two minutes and five failed attempts. Select the controller target manually.
 5. Add the laptop from Devices, choose this controller, and select its configured `laptop` target. Wake-on-LAN and terminal access require their existing bridge/SSH setup; app pairing alone does not configure the operating system or SSH keys.
 
+For a laptop whose power controls work but Terminal asks for an SSH target, follow the [guided laptop terminal setup](../docs/laptop-terminal.md). The helper is in the current source checkout; the existing 1.0.3 archive is unchanged.
+
 Each valid pairing controls that controller's inventory and its enabled terminal targets. Use this release with trusted private owners. Revoke a lost app with the controller's `list-pairings` and `revoke PAIRING_ID` commands. Never share codes, bearer tokens, passwords, or private keys on GitHub.
 
 ## iPhone release
