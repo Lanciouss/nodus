@@ -2,6 +2,7 @@ import { useRouter as useExpoRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { flushSync } from 'react-dom';
 import './workspace-motion.css';
+import { requestNavigation } from './navigation-guard';
 
 let active: ViewTransition | undefined;
 let sequence = 0;
@@ -14,11 +15,13 @@ export function transitionScene(change: () => void, back = false) {
   void active.finished.catch(() => {});
 }
 function navigatePage(change: () => void, back: boolean) {
-  ++sequence;
-  active?.skipTransition();
-  document.documentElement.dataset.navDirection = back ? 'back' : 'forward';
-  document.documentElement.dataset.routeDirection = back ? 'back' : 'forward';
-  change();
+  requestNavigation(() => {
+    ++sequence;
+    active?.skipTransition();
+    document.documentElement.dataset.navDirection = back ? 'back' : 'forward';
+    document.documentElement.dataset.routeDirection = back ? 'back' : 'forward';
+    change();
+  });
 }
 export function useRouter() {
   const router = useExpoRouter();

@@ -12,6 +12,7 @@ import { DeviceTerminalCard } from '@/components/premium/device-terminal-card';
 import TerminalSessionPanel from './terminal-session-panel';
 import { usePowerTheme } from '@/theme/theme-context';
 import { tokens as t } from '@/theme/tokens';
+import { useTerminalExit } from './use-terminal-exit';
 
 type Tab = { id: string; deviceId: string; live: boolean; number: number };
 export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: string }) {
@@ -25,6 +26,7 @@ export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: strin
   const [picker, setPicker] = useState(false);
   const [closing, setClosing] = useState<string | null>(null);
   const devices = config ? profileConfiguration(config, selectedId).devices : [];
+  const exit = useTerminalExit(tabs.some(tab => tab.live));
   useFocusEffect(useCallback(() => () => { setTabs([]); setActive(''); }, []));
   const liveChanged = useCallback((id: string, live: boolean) => setTabs(old => old.map(tab => tab.id === id && tab.live !== live ? { ...tab, live } : tab)), []);
   function add(deviceId: string) {
@@ -62,7 +64,7 @@ export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: strin
       {tabs.map(tab => <SessionPane key={tab.id} tab={tab} active={!choosing && tab.id === active} onLiveChanged={liveChanged} />)}
       {choosing ? <ScrollView contentContainerStyle={{ paddingVertical: t.space.md, gap: t.space.md }}>
         <Heading small align="left">{tabs.length ? 'New terminal' : 'Choose a device'}</Heading>
-        <Copy>Each tab opens a separate shell. Switching tabs keeps it connected; leaving this workspace closes its shells.</Copy>
+        <Copy>Each tab opens a separate shell. Switching tabs keeps it connected. We’ll ask before leaving live shells.</Copy>
         {devices.map(device => <DeviceTerminalCard key={device.id} name={device.name} onPress={() => add(device.id)} />)}
         {!devices.length ? <Copy>Add and pair a controller before opening a terminal.</Copy> : null}
         {tabs.length ? <Action label="Back to open terminals" onPress={() => setPicker(false)} /> : null}
@@ -70,6 +72,9 @@ export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: strin
     </View>
     <ConfirmationDialog visible={!!closing} title="Close this terminal?" onClose={() => setClosing(null)} footer={<><Action label="Close terminal" danger onPress={() => { if (closing) remove(closing); }} /><Action label="Keep terminal open" onPress={() => setClosing(null)} /></>}>
       <Copy>This disconnects only this tab’s shell. Commands already sent are not undone; detached jobs may keep running.</Copy>
+    </ConfirmationDialog>
+    <ConfirmationDialog visible={exit.confirming} title="Disconnect open terminals?" onClose={exit.stay} footer={<><Action label="Stay in Terminal" primary onPress={exit.stay} /><Action label="Disconnect and leave" danger onPress={exit.leave} /></>}>
+      <Copy>Leaving closes every shell in this workspace. Commands already sent are not undone; detached jobs may keep running.</Copy>
     </ConfirmationDialog>
   </View></ConfigurationGate></ScreenShell>;
 }

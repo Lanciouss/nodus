@@ -116,6 +116,7 @@ test('leaving the terminal workspace removes all retained session panes', () => 
     if (name === '@/data/configuration-context') return { useDeviceConfiguration: () => ({ config: { devices: [] } }) };
     if (name === '@/data/controller-profiles') return { useControllerProfiles: () => ({ selectedId: 'controller' }), profileConfiguration: config => config };
     if (name === '@/theme/theme-context') return { usePowerTheme: () => ({ theme: {} }) };
+    if (name === './use-terminal-exit') return { useTerminalExit: () => ({ confirming: false, stay() {}, leave() {} }) };
     if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
     return {};
   });

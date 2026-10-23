@@ -16,6 +16,7 @@ function harness({ reduced = false, supported = true, pathname = '/' } = {}) {
     if (name === 'expo-router') return { useRouter: () => router };
     if (name === 'react') return { useMemo: fn => fn() };
     if (name === 'react-dom') return { flushSync: fn => fn() };
+    if (name === './navigation-guard') return { requestNavigation: fn => fn() };
     return {};
   } };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/components/power/use-motion-router.web.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, context);
