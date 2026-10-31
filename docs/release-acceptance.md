@@ -2,11 +2,11 @@
 
 [Install and pair](quickstart.md) · [Dependency decisions](dependency-decisions.md)
 
-Nodus 1.0.4 is a private beta for existing v4 controllers. The archive deliberately refuses a fresh or unrecognized controller. It does not install the older scheduler, shutdown manager, or laptop power bridge. A standalone installer remains separate work before onboarding arbitrary new servers.
+Nodus 1.1.0 is a private beta for existing v4 controllers. The archive deliberately refuses a fresh or unrecognized controller. It does not install the older scheduler, shutdown manager, or laptop power bridge. A standalone installer remains separate work before onboarding arbitrary new servers.
 
 ## Checked automatically
 
-The test suites cover pairing validation and isolation, bounded requests, operation recovery, schedules, notification destinations, terminal authentication and expiry, hidden-tab input, terminal exit decisions, compact topology, payload tampering, upgrade and rollback. CI exports the production web UI, checks TypeScript and the changed files with ESLint, then builds/tests the unsigned iPhone shell. These checks do not prove physical hardware behavior.
+The test suites cover owner setup, password hashing, per-client expiry/revocation, shared-workspace conflicts and atomic validation, sign-out navigation, appearance synchronization, morph reversal/reduced motion, fixed OS colors, pairing validation and isolation, bounded requests, operation recovery, schedules, notification destinations, terminal authentication and expiry, hidden-tab input, terminal exit decisions, compact topology, payload tampering, upgrade and rollback. CI exports the production web UI, checks TypeScript and the changed files with ESLint, then builds/tests the unsigned iPhone shell. These checks do not prove physical hardware behavior.
 
 ## Owner acceptance
 
@@ -28,7 +28,7 @@ Use a test device or a time when stopping the target is safe. Never run a shutdo
 
 ## iPhone signing and renewal
 
-The IPA is unsigned. Sign/install on your computer with `xtool install --usb ./Nodus-1.0.4-unsigned.ipa`. Use `xtool auth` locally if needed; never put Apple passwords or verification codes in chat or this repository. Keep the same Apple team and bundle identifier when renewing. Do not delete the existing app just to renew it; deleting removes its local profiles and pairing storage.
+The IPA is unsigned. Sign/install on your computer with `xtool install --usb ./Nodus-1.1.0-unsigned.ipa`. Use `xtool auth` locally if needed; never put Apple passwords or verification codes in chat or this repository. Keep the same Apple team and bundle identifier when renewing. Do not delete the existing app just to renew it; deleting removes its local profiles and pairing storage.
 
 Free Personal Team provisioning expires after seven days. Renew by signing/installing again before expiry. The IPA is not a direct Safari install and is not an App Store release. The private HTTPS web app is the alternative without a native signing renewal. Broader native distribution needs an appropriate Apple distribution workflow; the current free-signing route is intended for the owner’s phone. [Apple account limits](https://developer.apple.com/help/account/basics/about-your-developer-account/) · [xtool](https://github.com/xtool-org/xtool).
 

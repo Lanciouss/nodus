@@ -3,7 +3,7 @@
 <p align="center">Power controls, schedules, and SSH terminals for your private machines.</p>
 
 <p align="center">
-<a href="https://github.com/Lanciouss/nodus/releases/tag/v1.0.4">Download 1.0.4</a> ·
+<a href="https://github.com/Lanciouss/nodus/releases/tag/v1.1.0">Download 1.1.0</a> ·
 <a href="docs/quickstart.md">Install guide</a> ·
 <a href="docs/laptop-terminal.md">Connect a laptop</a>
 </p>
@@ -24,7 +24,8 @@ Actual mobile browser captures with sample devices. New installations start empt
 - **Control power:** wake supported machines, review shutdown requests, and cancel pending shutdowns.
 - **Schedule:** set automatic boot and shutdown times for configured controller targets.
 - **Open terminals:** use separate SSH tabs, with keys stored on the controller and confirmation before leaving live shells.
-- **Switch controllers:** save and select separate paired controller profiles.
+- **Share your workspace:** sign in on web and iPhone to restore saved devices, controller profiles and appearance.
+- **Switch controllers:** save and select separate authorized controller profiles.
 - **Choose alerts:** Normal alerts while connected, or your own ntfy server and topic.
 - **Adjust appearance:** five dark themes, contrast choices, and reduced-motion support.
 
@@ -32,21 +33,21 @@ Actual mobile browser captures with sample devices. New installations start empt
 
 <img src="docs/images/connection-diagram.svg" width="1000" alt="A phone connects over private Tailscale HTTPS to the controller, which manages the laptop through separate power and key-only SSH connections" />
 
-Pair the app with the controller once. The laptop uses that controller's pairing; it needs no separate phone-to-laptop API.
+Create an owner account on the controller, then sign in from your other clients. The laptop uses that controller’s authorization; it needs no separate phone-to-laptop API.
 
 ## Start here
 
 > [!NOTE]
-> Version 1.0.4 upgrades an existing Power Control v4 controller with the terminal gateway installed. A fresh-server installer is not included. Supported targets are the controller and its configured laptop bridge. Check the [requirements](docs/quickstart.md#before-you-start) first.
+> Version 1.1.0 upgrades an existing Power Control v4 controller with the terminal gateway installed. A fresh-server installer is not included. Supported targets are the controller and its configured laptop bridge. Check the [requirements](docs/quickstart.md#before-you-start) first.
 
 ### 1. Upgrade the controller
 
-Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.0.4). Run on the controller:
+Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.1.0). Run on the controller:
 
 ```sh
-sha256sum -c nodus-controller-1.0.4-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.0.4-linux.tar.gz
-cd nodus-1.0.4
+sha256sum -c nodus-controller-1.1.0-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.1.0-linux.tar.gz
+cd nodus-1.1.0
 python3 -I install.py --check
 sudo python3 -I install.py
 ```
@@ -61,7 +62,7 @@ Turn on Tailscale and open the private HTTPS address printed by the installer. O
 sudo python3 /usr/local/lib/power-control-api/api.py pair
 ```
 
-In Nodus, choose **Connect a controller**, enter its HTTPS address and eight-digit code, then select its controller target. Codes expire after two minutes. In Safari, **Share → Add to Home Screen** installs the web app.
+In **Settings → Account**, create the owner with your chosen username, password and fresh code. Import saved devices when offered. On another browser or iPhone, open the same address and sign in; your devices and appearance return. For an empty workspace, choose **Connect a controller** and select its target. In Safari, **Share → Add to Home Screen** installs the web app. [Account setup and recovery](docs/accounts.md).
 
 <details>
 <summary>Prefer the iPhone app?</summary>
@@ -70,7 +71,7 @@ Download the unsigned IPA from the same release. With [xtool](https://github.com
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.0.4-unsigned.ipa
+xtool install --usb ./Nodus-1.1.0-unsigned.ipa
 ```
 
 Enter Apple credentials locally. Complete the iPhone trust and Developer Mode prompts when needed. Free Apple signing needs renewal every seven days; tapping the IPA in Safari does not install it. [iPhone instructions](docs/quickstart.md#optional-iphone-app).
@@ -99,6 +100,7 @@ After **Verified interactive SSH**, open **Laptop → Terminal → Review connec
 
 | Looking for | Go to |
 | --- | --- |
+| Owner account, sync and recovery | [Account guide](docs/accounts.md) |
 | Requirements, install, pairing, iPhone | [Start here](docs/quickstart.md) |
 | Laptop SSH, firewall, OS logos | [Connect a laptop](docs/laptop-terminal.md) |
 | Backups, rollback, notification limits | [Release guide](release/README.md) |

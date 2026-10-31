@@ -1,4 +1,6 @@
-Nodus 1.0.4 adds confirmation before leaving live terminal tabs, returns schedule editors to their opening screen, and keeps the phone-to-controller connection compact on taller screens. Schedule rows show just their saved time or Off. Existing themes, logo intro, wave motion, power behavior, and SSH restrictions are retained. No interface sounds are included.
+Nodus 1.1.0 adds a controller-local owner account: sign in on web and iPhone to share saved devices, controller profiles and appearance. Each client has a separately revocable 30-day session; existing pairings remain authorized until explicitly revoked. Account setup requires a fresh controller code. See the [account guide](https://github.com/Lanciouss/nodus/blob/main/docs/accounts.md) for setup, sign-out and root-only recovery.
+
+Controls and Account use short, reversible button-to-page transitions, with immediate navigation and reduced-motion support. OS marks keep their brand colors in every theme. Home Screen metadata uses the dark translucent iOS status area. No packages or sounds were added. Physical iPhone status-area and sustained-motion checks remain pending; account sync does not change Apple’s signing expiry.
 
 Downloads:
 - **Controller archive:** a verified upgrade for an existing Power Control v4 controller and terminal gateway. Includes the web app, API, gateway, checksums, backup and rollback. It is not a fresh-server installer. Pairings, schedules and SSH targets are preserved; the restart briefly disconnects terminals.
