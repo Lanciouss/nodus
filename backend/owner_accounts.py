@@ -181,6 +181,7 @@ def sync_owner_notifications(state, identifier):
     for target in sessions:
         if target not in state.value['tokens']:
             continue
+        state.value.setdefault('notificationSince', {})[target] = state.value.get('notificationSince', {}).get(identifier, time.time())
         for key, value in settings.items():
             if value is None:
                 state.value.get(key, {}).pop(target, None)

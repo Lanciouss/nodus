@@ -293,6 +293,7 @@ class NotificationRelay:
                     pass
 
     def publish_custom(self):
+        failed_groups = set()
         with self.state.transaction():
             value = self.state.value
             destinations = {token: config for token, config in value.get("notificationDestinations", {}).items() if token in value["tokens"] and value.get("notificationModes", {}).get(token) == "ntfy"}
@@ -303,20 +304,27 @@ class NotificationRelay:
                     value = self.state.value
                     if token not in value["tokens"] or value.get("notificationModes", {}).get(token) != "ntfy" or value.get("notificationDestinations", {}).get(token) != destination:
                         break
-                    delivered = value.get("ntfyCustomDelivered", {}).get(token, [])
+                    peers = {key for key in value.get("ownerSessions", {}) if key in value["tokens"] and value.get("notificationModes", {}).get(key) == "ntfy" and value.get("notificationDestinations", {}).get(key) == destination} if token in value.get("ownerSessions", {}) else {token}
+                    group = ('owner', json.dumps(destination, sort_keys=True)) if token in value.get('ownerSessions', {}) else ('pairing', token)
+                    if group in failed_groups:
+                        break
+                    delivered = {item for key in peers for item in value.get("ntfyCustomDelivered", {}).get(key, [])}
                     if notice["id"] in delivered or datetime.fromisoformat(notice["at"]).timestamp() < value.get("notificationSince", {}).get(token, time.time()):
                         continue
                 try:
                     self.publish(notice, destination)
-                    self.custom_errors.pop(token, None)
                     with self.state.transaction():
-                        if self.state.value.get("notificationDestinations", {}).get(token) == destination and token in self.state.value["tokens"]:
-                            receipts = self.state.value.setdefault("ntfyCustomDelivered", {}).setdefault(token, [])
-                            receipts.append(notice["id"])
-                            self.state.value["ntfyCustomDelivered"][token] = receipts[-128:]
-                            self.state.save()
+                        for key in peers:
+                            self.custom_errors.pop(key, None)
+                            if self.state.value.get("notificationDestinations", {}).get(key) == destination and key in self.state.value["tokens"]:
+                                receipts = self.state.value.setdefault("ntfyCustomDelivered", {}).setdefault(key, [])
+                                receipts.append(notice["id"])
+                                self.state.value["ntfyCustomDelivered"][key] = receipts[-128:]
+                        self.state.save()
                 except (OSError, http.client.HTTPException):
-                    self.custom_errors[token] = "ntfy could not publish. Check your HTTPS server, topic, access token, and the controller’s network connection."
+                    failed_groups.add(group)
+                    for key in peers:
+                        self.custom_errors[key] = "ntfy could not publish. Check your HTTPS server, topic, access token, and the controller’s network connection."
                     break
 
     def tick(self):
