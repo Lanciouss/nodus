@@ -27,7 +27,7 @@ export function BottomNav() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
-  const active = pathname === '/settings' ? 'settings' : ['/terminal', '/devices/terminal'].includes(pathname) ? 'terminal' : ['/schedules', '/schedules/edit'].includes(pathname) ? 'schedule' : ['/', '/devices/add', '/devices/edit', '/devices/pair', '/devices/detail'].includes(pathname) ? 'devices' : null;
+  const active = ['/settings', '/account', '/profiles'].includes(pathname) ? 'settings' : ['/terminal', '/devices/terminal'].includes(pathname) ? 'terminal' : ['/schedules', '/schedules/edit'].includes(pathname) ? 'schedule' : ['/', '/devices/add', '/devices/edit', '/devices/pair', '/devices/detail'].includes(pathname) ? 'devices' : null;
 
   return (
     <View style={[styles.wrap, material(theme, 'chrome'), { marginBottom: Math.min(t.space.md, Math.max(t.space.sm, insets.bottom)) }]}>

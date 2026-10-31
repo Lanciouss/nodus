@@ -21,7 +21,7 @@ export const DeviceLens = memo(function DeviceLens({ size, icon, osId, idLike, c
     <LinearGradient colors={[`${theme.text}12`, t.paint.ctransparent, `${ink}0A`]} locations={[0, .44, 1]}
       start={{ x: 0, y: 0 }} end={{ x: 1, y: .85 }} style={StyleSheet.absoluteFill} />
     <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>{osLogoId(osId, idLike)
-      ? <OsLogo osId={osId} idLike={idLike} color={ink} size={hub ? 30 : t.size.icon} />
+      ? <OsLogo osId={osId} idLike={idLike} size={hub ? 30 : t.size.icon} />
       : <UiIcon name={icon} color={ink} size={t.size.icon} />}</View>
     </View>
     {state ? <View style={{ position: 'absolute', bottom: t.space.none, right: t.space.none, width: t.space.md, height: t.space.md, borderRadius: t.radius.pill, borderWidth: t.space.xxs, borderColor: theme.background,

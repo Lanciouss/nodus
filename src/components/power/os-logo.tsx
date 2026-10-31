@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { usePowerTheme } from '@/theme/theme-context';
 import { osBrandPaths } from './os-brand-paths';
 import { osLogoId } from '@/domain/operating-system';
+import { osBrandColors } from './os-brand-colors';
 
 // Brand paths: Simple Icons (CC0); see THIRD_PARTY_NOTICES.md.
 const icons: Record<string, string> = {
@@ -13,7 +14,7 @@ export function OsLogo({ osId, idLike, size = 22, color }: { osId?: string; idLi
   const { theme } = usePowerTheme();
   const key = osLogoId(osId, idLike);
   const path = key ? icons[key] ?? osBrandPaths[key] : undefined;
-  const ink = color ?? theme.accent;
+  const ink = key ? osBrandColors[key] : color ?? theme.accent;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden accessible={Platform.OS === 'web' ? undefined : false}>
       {path ? <Path d={path} fill={ink} /> : <>

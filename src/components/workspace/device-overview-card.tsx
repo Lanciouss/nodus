@@ -8,6 +8,7 @@ import { tokens as t } from '@/theme/tokens';
 import type { Device } from '@/domain/devices';
 import type { RemoteStatus } from '@/data/controller-api';
 import { DeviceCardWave } from './device-card-wave';
+import { MorphingPageTransition } from '@/components/power/morphing-page-transition';
 
 export function DeviceOverviewCard({ device, status, label, selected, onControls, onTerminal }: {
   device: Device; status?: RemoteStatus | null; label: string; selected: boolean;
@@ -36,7 +37,7 @@ export function DeviceOverviewCard({ device, status, label, selected, onControls
       </View> : null}
     </View>
     <View style={{ flexDirection: 'row', gap: t.space.sm }}>
-      <View style={{ flex: 1 }}><Button label="Controls" icon="power" onPress={onControls} accessibilityLabel={`Open controls for ${device.name}`} /></View>
+      <View style={{ flex: 1 }}><MorphingPageTransition><Button label="Controls" icon="power" onPress={onControls} accessibilityLabel={`Open controls for ${device.name}`} /></MorphingPageTransition></View>
       <View style={{ flex: 1 }}><Button label="Terminal" icon="terminal" onPress={onTerminal} accessibilityLabel={`Open terminal for ${device.name}`} /></View>
     </View>
   </View>;

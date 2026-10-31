@@ -8,14 +8,16 @@ import { newDevice, normalizeBaseUrl } from '@/domain/devices';
 import { activePairing, listRemoteDevices, pairController, type RemoteDevice } from '@/data/controller-api';
 import { controllerErrorMessage } from '@/data/controller-error';
 import { useRouter } from '@/components/power/use-motion-router';
+import { useOwnerAccount } from '@/data/owner-context';
 
 export default function ConnectControllerScreen() {
   const { config, save } = useDeviceConfiguration();
   const { select } = useControllerProfiles();
   const router = useRouter();
+  const owner = useOwnerAccount();
   const [id] = useState(() => `controller-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const [name, setName] = useState('');
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(owner.session?.baseUrl ?? '');
   const [code, setCode] = useState('');
   const [targets, setTargets] = useState<RemoteDevice[] | null>(null);
   const [target, setTarget] = useState('');
@@ -23,6 +25,7 @@ export default function ConnectControllerScreen() {
   const [error, setError] = useState('');
   let url = ''; try { url = normalizeBaseUrl(address); } catch { /* Validated on submission. */ }
   const mismatch = Platform.OS === 'web' && !!url && new URL(url).origin !== window.location.origin;
+  const ownsConnection = owner.session?.baseUrl === url;
   async function connect() {
     if (!config || busy) return;
     setBusy(true); setError('');
@@ -57,9 +60,9 @@ export default function ConnectControllerScreen() {
       <Field label="Profile name" required value={name} editable={!busy} onChangeText={setName} placeholder="Home server" maxLength={64} />
       <Field label="Controller app address" required value={address} editable={!busy} onChangeText={setAddress} placeholder="https://controller.example.ts.net:8444" keyboardType="url" />
       {mismatch ? <><Copy>This controller uses another app address. Open it there to keep pairing and terminal access on the same private origin.</Copy><Action label="Open controller app" onPress={() => { void Linking.openURL(`${url}/connect`); }} /></> : null}
-      <Field label="Pairing code" required value={code} editable={!busy} onChangeText={setCode} keyboardType="number-pad" maxLength={8} hint="Codes expire after two minutes. Existing pairing can be reused when retrying." />
+      {!ownsConnection ? <Field label="Pairing code" required value={code} editable={!busy} onChangeText={setCode} keyboardType="number-pad" maxLength={8} hint="Codes expire after two minutes. Existing pairing can be reused when retrying." /> : <Copy>Your owner sign-in authorizes this controller. No additional pairing code is needed.</Copy>}
     </>}
     {error ? <Copy error>{error}</Copy> : null}
     <Action label="Choose a saved profile" disabled={busy} onPress={() => router.replace('/profiles')} />
-  </ScrollView><View style={s.footer}><View style={{ flex: 1 }}><Action label={busy ? 'Connecting…' : targets ? 'Open workspace' : 'Pair controller'} primary disabled={busy || !config || (targets ? !target : !name.trim() || !url || mismatch || (!config.devices.some(device => device.id === id) && !/^\d{8}$/.test(code)))} onPress={() => { void (targets ? finish() : connect()); }} /></View></View></EditorSheet>;
+  </ScrollView><View style={s.footer}><View style={{ flex: 1 }}><Action label={busy ? 'Connecting…' : targets ? 'Open workspace' : ownsConnection ? 'Choose controller target' : 'Pair controller'} primary disabled={busy || !config || (targets ? !target : !name.trim() || !url || mismatch || (!ownsConnection && !config.devices.some(device => device.id === id) && !/^\d{8}$/.test(code)))} onPress={() => { void (targets ? finish() : connect()); }} /></View></View></EditorSheet>;
 }

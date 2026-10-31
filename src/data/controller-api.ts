@@ -1,4 +1,5 @@
 import { deletePairing, readPairing, StoredPairing, writePairing } from './credential-store';
+import { readOwnerSession } from './owner-credentials';
 import { Configuration, Device, normalizeBaseUrl } from '@/domain/devices';
 
 export type RemoteDevice = { id: string; hostname: string | null; kind: 'controller' | 'managed' };
@@ -50,6 +51,8 @@ export function controllerFor(config: Configuration, device: Device): { controll
 }
 
 export async function activePairing(controllerId: string, baseUrl: string): Promise<StoredPairing | null> {
+  const owner = await readOwnerSession();
+  if (owner?.baseUrl === baseUrl) return { baseUrl, controllerId: owner.controllerId, tokenId: owner.tokenId, token: owner.token };
   const pairing = await readPairing(controllerId);
   return pairing?.baseUrl === baseUrl ? pairing : null;
 }

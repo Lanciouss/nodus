@@ -1,0 +1,10 @@
+.nodus-morph-overlay { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.nodus-morph-shape { position: absolute; transform-origin: 0 0; transition-property: transform, border-radius, opacity; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+.nodus-morph-label { position: absolute; display: flex; align-items: center; justify-content: center; font-family: GeistSemiBold, sans-serif; font-size: 14px; transition: opacity 80ms ease-out; }
+html[data-morphing="true"] #workspace-scene { animation: nodus-morph-content 180ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both; }
+@keyframes nodus-morph-content { from { opacity: 0; } to { opacity: 1; } }
+html[data-reduce-motion="true"] .nodus-morph-overlay { display: none; }
+html[data-reduce-motion="true"] #workspace-scene { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nodus-morph-overlay { display: none; } html[data-morphing="true"] #workspace-scene { animation: none; } }
+
+html[data-morphing="complete"] #workspace-scene { animation: none; }
