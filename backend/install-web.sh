@@ -12,6 +12,7 @@ test -f "$dist/index.html" || { echo "Static web export is missing index.html." 
 test -f "$dist/manifest.json" || { echo "Static web export is missing manifest.json." >&2; exit 1; }
 test -f "$dist/power-control-icon.png" || { echo "Static web export is missing its Home Screen icon." >&2; exit 1; }
 test -f "$script_dir/api.py" || { echo "Updated API source is missing." >&2; exit 1; }
+test -f "$script_dir/owner_accounts.py" || { echo "Owner account source is missing." >&2; exit 1; }
 test -f "$script_dir/http_security.py" || { echo "API security helper is missing." >&2; exit 1; }
 
 python3 - <<'PY'
@@ -32,6 +33,7 @@ install -d -m 0755 /usr/local/share/power-control-web
 cp -a "$dist/." /usr/local/share/power-control-web/
 install -m 0644 "$script_dir/http_security.py" /usr/local/lib/power-control-api/http_security.py
 install -m 0644 "$script_dir/api.py" /usr/local/lib/power-control-api/api.py
+install -m 0644 "$script_dir/owner_accounts.py" /usr/local/lib/power-control-api/owner_accounts.py
 install -d -m 0755 /etc/systemd/system/power-control-api.service.d
 printf '[Service]\nEnvironment=POWER_CONTROL_WEB_ROOT=/usr/local/share/power-control-web\n' > /etc/systemd/system/power-control-api.service.d/20-web.conf
 chmod 0644 /etc/systemd/system/power-control-api.service.d/20-web.conf

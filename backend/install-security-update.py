@@ -54,6 +54,8 @@ def verify_stage(stage, owners):
             raise RuntimeError("Release checksum does not match: " + name)
         compile(data, name, "exec")
         payload[name] = data
+    if b"from owner_accounts import" in payload["api.py"]:
+        raise RuntimeError("This API needs the controller release installer, which includes its account module. No files were changed.")
     return manifest, payload
 
 

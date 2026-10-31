@@ -16,6 +16,7 @@ from urllib.request import urlopen
 
 TARGETS = {
     'api.py': Path('/usr/local/lib/power-control-api/api.py'),
+    'owner_accounts.py': Path('/usr/local/lib/power-control-api/owner_accounts.py'),
     'http_security.py': Path('/usr/local/lib/power-control-api/http_security.py'),
     'legacy_v4.py': Path('/usr/local/lib/power-control-api/legacy_v4.py'),
     'terminal_gateway.py': Path('/usr/local/lib/power-control-terminal/terminal_gateway.py'),
@@ -121,7 +122,13 @@ def preflight(manifest):
     previous = {}
     for name, target in TARGETS.items():
         directory(target.parent, {0})
-        data = read_file(target, {0})
+        try:
+            data = read_file(target, {0})
+        except FileNotFoundError:
+            if name != 'owner_accounts.py':
+                raise
+            previous[name] = None
+            continue
         if sha(data) not in [manifest['files'][name], *manifest['supportedInstalled'][name]]:
             raise ValueError('Installed source is unrecognized. Review before upgrading: ' + str(target))
         previous[name] = data
@@ -151,15 +158,23 @@ def restore(backup):
         data[name] = read_file(backup / name, {0}) if expected is not None else None
         if data[name] is not None and sha(data[name]) != expected:
             raise ValueError('Backup checksum mismatch')
+    if data['owner_accounts.py'] is None and TARGETS['owner_accounts.py'].exists():
+        systemctl('stop', *SERVICES)
+        subprocess.run(['/usr/bin/python3', '-I', str(TARGETS['api.py']), 'retire-owner-sessions'], check=True)
     for name, target in TARGETS.items():
-        atomic(target, data[name])
+        if data[name] is None:
+            if name != 'owner_accounts.py':
+                raise ValueError('A required source file is missing from the backup')
+            target.unlink(missing_ok=True)
+        else:
+            atomic(target, data[name])
     if data['web-dropin'] is None:
         DROPIN.unlink(missing_ok=True)
     else:
         atomic(DROPIN, data['web-dropin'])
     systemctl('daemon-reload')
     systemctl('restart', *SERVICES)
-    print('Previous code and web selection restored. Pairings and schedules were not changed.')
+    print('Previous code and web selection restored. Legacy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.')
 
 
 def main():

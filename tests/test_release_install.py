@@ -149,5 +149,40 @@ class ReleaseTests(unittest.TestCase):
                 installer.preflight(self.manifest)
 
 
+    def test_pre_account_rollback_stops_services_and_retires_sessions_before_restoring_api(self):
+        targets = {name: self.root / 'installed' / name for name in installer.TARGETS}
+        for path in targets.values():
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b'new source\n')
+        backups = self.root / 'backups'
+        backup = backups / 'nodus-test'
+        backup.mkdir(parents=True, mode=0o700)
+        state = {}
+        for name in targets:
+            if name == 'owner_accounts.py':
+                state[name] = None
+            else:
+                (backup / name).write_bytes(b'old source\n')
+                state[name] = hashlib.sha256(b'old source\n').hexdigest()
+        state['web-dropin'] = None
+        (backup / 'backup.json').write_text(json.dumps(state))
+        order = []
+        read, directory = installer.read_file, installer.directory
+        def retire(args, **kwargs):
+            self.assertEqual(args[-1], 'retire-owner-sessions')
+            self.assertEqual(targets['api.py'].read_bytes(), b'new source\n')
+            self.assertEqual(order[-1], ('stop', *installer.SERVICES))
+            order.append('retired')
+        with patch.multiple(installer, TARGETS=targets, BACKUPS=backups, DROPIN=self.root / 'missing-dropin'), \
+             patch.object(installer, 'directory', side_effect=lambda path, owners: directory(path, {os.getuid()})), \
+             patch.object(installer, 'read_file', side_effect=lambda path, owners: read(path, {os.getuid()})), \
+             patch.object(installer, 'systemctl', side_effect=lambda *args: order.append(args)), \
+             patch.object(installer.subprocess, 'run', side_effect=retire):
+            installer.restore(backup)
+        self.assertFalse(targets['owner_accounts.py'].exists())
+        self.assertEqual(targets['api.py'].read_bytes(), b'old source\n')
+        self.assertIn('retired', order)
+        self.assertEqual(order[-1], ('restart', *installer.SERVICES))
+
 if __name__ == '__main__':
     unittest.main()

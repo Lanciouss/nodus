@@ -27,6 +27,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from http_security import SECURITY_HEADERS, open_web_file
+from owner_accounts import AccountError, account_request, reset_owner_password, retire_owner_sessions, sync_owner_notifications
 
 
 STATE_PATH = Path(os.environ.get("POWER_CONTROL_API_STATE", "/var/lib/power-control-api/state.json"))
@@ -139,6 +140,9 @@ class ApiState:
         digest = hashlib.sha256(header[7:].encode()).hexdigest()
         for token_id, saved in self.value["tokens"].items():
             if hmac.compare_digest(digest, saved):
+                session = self.value.get("ownerSessions", {}).get(token_id)
+                if session and session["expiresAt"] <= time.time():
+                    raise ApiError(401, "session_expired", "Your sign-in expired. Sign in again.")
                 return token_id
         raise ApiError(401, "not_paired", "This pairing is no longer valid. Pair again.")
 
@@ -415,14 +419,14 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def read_json(self) -> dict:
+    def read_json(self, limit: int = 16384) -> dict:
         if self.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
             raise ApiError(415, "json_required", "Send a JSON request.")
         try:
             size = int(self.headers.get("Content-Length", ""))
         except ValueError as exc:
             raise ApiError(400, "invalid_body", "Invalid request size.") from exc
-        if size < 2 or size > 16384:
+        if size < 2 or size > limit:
             raise ApiError(413, "invalid_body", "Request is too large or empty.")
         try:
             raw = self.rfile.read(size)
@@ -443,6 +447,10 @@ class ApiHandler(BaseHTTPRequestHandler):
             if self._receive_expired.is_set() or time.monotonic() >= self._receive_deadline:
                 raise ApiError(408, "request_timeout", "The request timed out. Send the complete request again.")
             path = unquote(urlsplit(self.path).path)
+            if path == "/v1/account" or path.startswith("/v1/account/"):
+                body = self.read_json(65536) if method == "POST" else None
+                self.send_json(200, account_request(self.server.state, path, method, body, self.headers.get("Authorization", "")))
+                return
             if path == "/v1/health" and method == "GET":
                 self.send_json(200, {"apiVersion": 1})
                 return
@@ -480,6 +488,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                             if body["mode"] == "ntfy":
                                 self.server.state.value.setdefault("notificationSince", {})[token_id] = time.time()
                             self.server.state.save()
+                    if method == "POST":
+                        sync_owner_notifications(self.server.state, token_id)
                     self.send_json(200, self.server.notifications.settings(token_id))
                     return
                 if path == "/v1/notifications/test" and method == "POST":
@@ -534,7 +544,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self.send_json(200, self.operation_response(record))
                     return
             raise ApiError(404, "not_found", "Endpoint not found.")
-        except ApiError as exc:
+        except (ApiError, AccountError) as exc:
             self.send_json(exc.status, {"error": {"code": exc.code, "message": str(exc)}})
         except ValueError as exc:
             self.send_json(400, {"error": {"code": "invalid_input", "message": str(exc)}})
@@ -670,13 +680,27 @@ class ApiServer(ThreadingHTTPServer):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["serve", "pair", "list-pairings", "revoke"])
+    parser.add_argument("command", choices=["serve", "pair", "list-pairings", "revoke", "reset-owner-password", "retire-owner-sessions"])
     parser.add_argument("value", nargs="?")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
     os.umask(0o077)
     state = ApiState(STATE_PATH)
-    if args.command == "pair":
+    if args.command == "retire-owner-sessions":
+        if os.geteuid() != 0:
+            parser.error("Run session retirement locally with sudo.")
+        retire_owner_sessions(state)
+        print("Account sessions revoked. Owner settings and legacy pairings were preserved.")
+    elif args.command == "reset-owner-password":
+        if os.geteuid() != 0:
+            parser.error("Run password recovery locally with sudo. Never send a password in chat.")
+        import getpass
+        password = getpass.getpass("New owner password (15–128 characters): ")
+        if password != getpass.getpass("Repeat password: "):
+            parser.error("Passwords did not match; no changes made.")
+        reset_owner_password(state, password)
+        print("Password updated and account sessions revoked. Existing legacy pairings remain valid until revoked separately.")
+    elif args.command == "pair":
         print("Pairing code (valid for 2 minutes):", state.issue_pair_code())
     elif args.command == "list-pairings":
         with state.transaction():

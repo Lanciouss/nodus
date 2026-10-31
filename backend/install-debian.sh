@@ -16,7 +16,7 @@ test -f /usr/local/sbin/power_loader.py || {
   exit 1
 }
 
-python3 -m py_compile "$script_dir/api.py" "$script_dir/legacy_v4.py"
+python3 -m py_compile "$script_dir/api.py" "$script_dir/legacy_v4.py" "$script_dir/owner_accounts.py"
 python3 - <<'PY'
 import json
 import subprocess
@@ -34,6 +34,7 @@ PY
 install -d -m 0755 /usr/local/lib/power-control-api
 install -m 0644 "$script_dir/http_security.py" /usr/local/lib/power-control-api/http_security.py
 install -m 0644 "$script_dir/api.py" /usr/local/lib/power-control-api/api.py
+install -m 0644 "$script_dir/owner_accounts.py" /usr/local/lib/power-control-api/owner_accounts.py
 install -m 0644 "$script_dir/legacy_v4.py" /usr/local/lib/power-control-api/legacy_v4.py
 install -d -m 0700 /var/lib/power-control-api
 install -m 0644 "$script_dir/power-control-api.service" /etc/systemd/system/power-control-api.service
