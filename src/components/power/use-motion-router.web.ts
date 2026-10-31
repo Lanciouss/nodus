@@ -7,6 +7,7 @@ import { runMorphNavigation } from './morphing-page-transition';
 
 let active: ViewTransition | undefined;
 let sequence = 0;
+let returnRoute: { from: string; to: string } | null = null;
 export function transitionScene(change: () => void, back = false) {
   const current = ++sequence;
   active?.skipTransition();
@@ -31,16 +32,20 @@ export function useRouter() {
       const tabs = ['/', '/terminal', '/schedules', '/settings'];
       const target = typeof destination === 'string' ? destination.split('?')[0] : destination.pathname;
       const from = tabs.indexOf(window.location.pathname), to = tabs.indexOf(target);
-      navigatePage(change, from >= 0 && to >= 0 && to < from, target);
+      navigatePage(() => { returnRoute = { from: window.location.pathname, to: target }; change(); }, from >= 0 && to >= 0 && to < from, target);
     };
     return {
       ...router,
       push: ((...args: Parameters<typeof router.push>) => navigate(() => router.push(...args), args[0])) as typeof router.push,
       replace: ((...args: Parameters<typeof router.replace>) => {
         const destination = typeof args[0] === 'string' ? args[0].split('?')[0] : args[0].pathname;
-        navigatePage(() => router.replace(...args), true, destination, true);
+        navigatePage(() => {
+          const restore = returnRoute?.from === destination && returnRoute.to === window.location.pathname && router.canGoBack();
+          returnRoute = null;
+          if (restore) router.back(); else router.replace(...args);
+        }, true, destination, true);
       }) as typeof router.replace,
-      back: () => navigatePage(() => router.back(), true, undefined, true),
+      back: () => navigatePage(() => { returnRoute = null; router.back(); }, true, undefined, true),
     };
   }, [router]);
 }

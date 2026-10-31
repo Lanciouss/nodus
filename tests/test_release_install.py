@@ -154,6 +154,10 @@ class ReleaseTests(unittest.TestCase):
         for path in targets.values():
             path.parent.mkdir(exist_ok=True)
             path.write_bytes(b'new source\n')
+        marker = self.root / 'retirement-completed'
+        targets['api.py'].write_text("from owner_accounts import retire\nimport sys\nassert sys.argv[1] == 'retire-owner-sessions'\nretire()\n")
+        targets['owner_accounts.py'].write_text(f"from pathlib import Path\ndef retire(): Path({str(marker)!r}).write_text('retired')\n")
+        new_api = targets['api.py'].read_bytes()
         backups = self.root / 'backups'
         backup = backups / 'nodus-test'
         backup.mkdir(parents=True, mode=0o700)
@@ -168,10 +172,13 @@ class ReleaseTests(unittest.TestCase):
         (backup / 'backup.json').write_text(json.dumps(state))
         order = []
         read, directory = installer.read_file, installer.directory
+        run = installer.subprocess.run
         def retire(args, **kwargs):
-            self.assertEqual(args[-1], 'retire-owner-sessions')
-            self.assertEqual(targets['api.py'].read_bytes(), b'new source\n')
+            self.assertEqual(args[1:3], ['-I', '-c'])
+            self.assertEqual(targets['api.py'].read_bytes(), new_api)
             self.assertEqual(order[-1], ('stop', *installer.SERVICES))
+            run(args, **kwargs)
+            self.assertEqual(marker.read_text(), 'retired')
             order.append('retired')
         with patch.multiple(installer, TARGETS=targets, BACKUPS=backups, DROPIN=self.root / 'missing-dropin'), \
              patch.object(installer, 'directory', side_effect=lambda path, owners: directory(path, {os.getuid()})), \

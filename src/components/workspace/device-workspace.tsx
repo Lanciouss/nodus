@@ -24,6 +24,7 @@ import { HubOrbit } from '@/components/premium/hub-orbit';
 import { clientOperatingSystem } from '@/domain/operating-system';
 import { keyboardFocusVisible } from '@/components/power/focus-visible';
 import { DeviceOverviewCard } from './device-overview-card';
+import { rememberWorkspaceSelection, restoredWorkspaceSelection, workspaceSelectionKey } from './workspace-selection';
 
 type Observation = { status: RemoteStatus | null; error: string | null; loading: boolean; connected: boolean };
 const subscribeClientOs = () => () => {};
@@ -48,9 +49,15 @@ export function DeviceWorkspace({ config }: { config: Configuration }) {
   const [observations, setObservations] = useState<Record<string, Observation>>({});
   const [mapWidth, setMapWidth] = useState(320);
   const [mapHeight, setMapHeight] = useState(340);
-  const [selectedId, setSelectedId] = useState(config.devices[0]?.id);
+  const [selectedId, setSelectedId] = useState(() => restoredWorkspaceSelection(config));
+  const selectionKey = workspaceSelectionKey(config);
   const cards = useRef<ScrollView>(null);
   const scrollSettled = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const active = useRef(false);
+  useFocusEffect(useCallback(() => {
+    active.current = true;
+    return () => { active.current = false; if (scrollSettled.current) clearTimeout(scrollSettled.current); };
+  }, []));
   const reduced = useReducedMotionPreference();
   const selectedIndex = Math.max(0, config.devices.findIndex(device => device.id === selectedId));
   const selectedDevice = config.devices[selectedIndex];
@@ -58,13 +65,19 @@ export function DeviceWorkspace({ config }: { config: Configuration }) {
   const cardStep = cardWidth + t.space.md;
   const [focused, setFocused] = useState<string | null>(null);
   const report = useCallback((id: string, value: Observation) => setObservations(old => ({ ...old, [id]: value })), []);
-  const open = (device: Device) => router.push({ pathname: '/devices/detail', params: { id: device.id } });
+  const open = (device: Device) => {
+    if (scrollSettled.current) clearTimeout(scrollSettled.current);
+    setSelectedId(device.id);
+    rememberWorkspaceSelection(selectionKey, device.id);
+    router.push({ pathname: '/devices/detail', params: { id: device.id } });
+  };
   const select = (device: Device) => {
     if (scrollSettled.current) clearTimeout(scrollSettled.current);
     setSelectedId(device.id);
     cards.current?.scrollTo({ x: config.devices.indexOf(device) * cardStep, animated: !reduced });
   };
   useEffect(() => () => { if (scrollSettled.current) clearTimeout(scrollSettled.current); }, []);
+  useEffect(() => { if (active.current) rememberWorkspaceSelection(selectionKey, selectedId); }, [selectionKey, selectedId]);
   return <View style={s.page}>
     {config.devices.map(device => <StatusSource key={device.id} device={device} config={config} report={report} />)}
     <View role="group" accessibilityLabel="Device view" style={[s.segment, material(theme, 'row')]}>
@@ -96,6 +109,7 @@ export function DeviceWorkspace({ config }: { config: Configuration }) {
           snapToInterval={cardStep} pagingEnabled={Platform.OS === 'web'} decelerationRate="fast" disableIntervalMomentum scrollEventThrottle={32}
           onContentSizeChange={() => cards.current?.scrollTo({ x: selectedIndex * cardStep, animated: false })}
           onScroll={event => {
+            if (!active.current) return;
             const index = Math.max(0, Math.min(config.devices.length - 1, Math.round(event.nativeEvent.contentOffset.x / cardStep)));
             const id = config.devices[index]?.id;
             if (scrollSettled.current) clearTimeout(scrollSettled.current);

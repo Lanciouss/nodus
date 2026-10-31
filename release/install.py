@@ -159,8 +159,13 @@ def restore(backup):
         if data[name] is not None and sha(data[name]) != expected:
             raise ValueError('Backup checksum mismatch')
     if data['owner_accounts.py'] is None and TARGETS['owner_accounts.py'].exists():
+        api = TARGETS['api.py']
+        directory(api.parent, {0})
+        for name in ('api.py', 'http_security.py', 'owner_accounts.py'):
+            read_file(TARGETS[name], {0})
+        retirement = f"import runpy,sys; sys.path.insert(0,{str(api.parent)!r}); sys.argv=[{str(api)!r},'retire-owner-sessions']; runpy.run_path(sys.argv[0],run_name='__main__')"
         systemctl('stop', *SERVICES)
-        subprocess.run(['/usr/bin/python3', '-I', str(TARGETS['api.py']), 'retire-owner-sessions'], check=True)
+        subprocess.run(['/usr/bin/python3', '-I', '-c', retirement], check=True)
     for name, target in TARGETS.items():
         if data[name] is None:
             if name != 'owner_accounts.py':

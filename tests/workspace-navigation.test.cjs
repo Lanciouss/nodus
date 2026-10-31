@@ -4,15 +4,16 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function harness({ reduced = false, supported = true, pathname = '/' } = {}) {
+function harness({ reduced = false, supported = true, pathname = '/', canGoBack = false } = {}) {
   const callbacks = [], calls = [];
-  const router = { push: (...args) => calls.push(['push', ...args]), replace: (...args) => calls.push(['replace', ...args]), back: () => calls.push(['back']) };
+  const router = { canGoBack: () => canGoBack, push: (...args) => { calls.push(['push', ...args]); window.location.pathname = typeof args[0] === 'string' ? args[0].split('?')[0] : args[0].pathname; }, replace: (...args) => calls.push(['replace', ...args]), back: () => calls.push(['back']) };
+  const window = { location: { pathname }, matchMedia: () => ({ matches: reduced }) };
   const document = { documentElement: { dataset: {} } };
   if (supported) document.startViewTransition = callback => {
     callbacks.push(callback);
     return { skipTransition() {}, finished: Promise.resolve() };
   };
-  const context = { exports: {}, document, window: { location: { pathname }, matchMedia: () => ({ matches: reduced }) }, require: name => {
+  const context = { exports: {}, document, window, require: name => {
     if (name === 'expo-router') return { useRouter: () => router };
     if (name === 'react') return { useMemo: fn => fn() };
     if (name === 'react-dom') return { flushSync: fn => fn() };
@@ -68,4 +69,20 @@ test('the app Reduce Motion preference also bypasses browser scene transitions',
   h.api.useRouter().push('/settings');
   assert.deepEqual(h.calls, [['push', '/settings']]);
   assert.equal(h.callbacks.length, 0);
+});
+
+test('returning from Controls restores the existing map route instead of replacing its selection state', () => {
+  for (const reduced of [false, true]) {
+    const h = harness({ canGoBack: true, reduced });
+    const router = h.api.useRouter();
+    router.push('/devices/detail?id=laptop');
+    router.replace('/');
+    assert.deepEqual(h.calls, [['push', '/devices/detail?id=laptop'], ['back']]);
+  }
+});
+
+test('a direct detail link without an opening route uses its normal fallback', () => {
+  const h = harness({ pathname: '/devices/detail', canGoBack: true });
+  h.api.useRouter().replace('/');
+  assert.deepEqual(h.calls, [['replace', '/']]);
 });

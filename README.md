@@ -3,7 +3,7 @@
 <p align="center">Power controls, schedules, and SSH terminals for your private machines.</p>
 
 <p align="center">
-<a href="https://github.com/Lanciouss/nodus/releases/tag/v1.1.0">Download 1.1.0</a> ·
+<a href="https://github.com/Lanciouss/nodus/releases/tag/v1.1.1">Download 1.1.1</a> ·
 <a href="docs/quickstart.md">Install guide</a> ·
 <a href="docs/laptop-terminal.md">Connect a laptop</a>
 </p>
@@ -38,16 +38,16 @@ Create an owner account on the controller, then sign in from your other clients.
 ## Start here
 
 > [!NOTE]
-> Version 1.1.0 upgrades an existing Power Control v4 controller with the terminal gateway installed. A fresh-server installer is not included. Supported targets are the controller and its configured laptop bridge. Check the [requirements](docs/quickstart.md#before-you-start) first.
+> Version 1.1.1 upgrades an existing Power Control v4 controller with the terminal gateway installed. A fresh-server installer is not included. Supported targets are the controller and its configured laptop bridge. Check the [requirements](docs/quickstart.md#before-you-start) first.
 
 ### 1. Upgrade the controller
 
-Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.1.0). Run on the controller:
+Download the controller archive and checksum from [Releases](https://github.com/Lanciouss/nodus/releases/tag/v1.1.1). Run on the controller:
 
 ```sh
-sha256sum -c nodus-controller-1.1.0-linux.tar.gz.sha256
-tar -xzf nodus-controller-1.1.0-linux.tar.gz
-cd nodus-1.1.0
+sha256sum -c nodus-controller-1.1.1-linux.tar.gz.sha256
+tar -xzf nodus-controller-1.1.1-linux.tar.gz
+cd nodus-1.1.1
 python3 -I install.py --check
 sudo python3 -I install.py
 ```
@@ -71,7 +71,7 @@ Download the unsigned IPA from the same release. With [xtool](https://github.com
 
 ```sh
 xtool auth
-xtool install --usb ./Nodus-1.1.0-unsigned.ipa
+xtool install --usb ./Nodus-1.1.1-unsigned.ipa
 ```
 
 Enter Apple credentials locally. Complete the iPhone trust and Developer Mode prompts when needed. Free Apple signing needs renewal every seven days; tapping the IPA in Safari does not install it. [iPhone instructions](docs/quickstart.md#optional-iphone-app).
