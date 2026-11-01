@@ -8,18 +8,36 @@ import { runMorphNavigation } from './morphing-page-transition';
 let active: ViewTransition | undefined;
 let sequence = 0;
 let returnRoute: { from: string; to: string } | null = null;
+if (typeof window !== 'undefined') window.addEventListener?.('popstate', () => {
+  document.documentElement.dataset.routeDirection = 'history';
+});
 export function transitionScene(change: () => void, back = false) {
   const current = ++sequence;
   active?.skipTransition();
   document.documentElement.dataset.navDirection = back ? 'back' : 'forward';
-  if (!document.startViewTransition || document.documentElement.dataset.reduceMotion === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
-  active = document.startViewTransition(() => { if (current === sequence) flushSync(change); });
-  void active.finished.catch(() => {});
+  delete document.documentElement.dataset.snapshotTransition;
+  if (!document.startViewTransition || document.documentElement.dataset.reduceMotion === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { active = undefined; change(); return; }
+  document.documentElement.dataset.snapshotTransition = 'true';
+  let committed = false;
+  const commit = () => { if (current === sequence && !committed) { committed = true; flushSync(change); } };
+  try {
+    const transition = document.startViewTransition(commit);
+    active = transition;
+    void transition.finished.catch(() => {}).then(() => {
+      if (active === transition) { active = undefined; delete document.documentElement.dataset.snapshotTransition; }
+    });
+  } catch {
+    active = undefined;
+    delete document.documentElement.dataset.snapshotTransition;
+    commit();
+  }
 }
 function navigatePage(change: () => void, back: boolean, destination?: string, reverseMorph = false) {
   requestNavigation(() => {
     ++sequence;
     active?.skipTransition();
+    active = undefined;
+    delete document.documentElement.dataset.snapshotTransition;
     document.documentElement.dataset.navDirection = back ? 'back' : 'forward';
     document.documentElement.dataset.routeDirection = back ? 'back' : 'forward';
     runMorphNavigation(change, reverseMorph, destination);

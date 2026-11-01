@@ -1,6 +1,6 @@
 import { tokens as designTokens } from '@/theme/tokens';
 import { PropsWithChildren, type ReactNode, useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useGlobalSearchParams, usePathname } from 'expo-router';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { PageMetadata } from './page-metadata';
 import { SkipToContent } from './skip-to-content';
 import { AmbientField } from '@/components/premium/ambient-field';
 import { focusSceneIfUnclaimed } from './focus-visible';
+import { useContentEntry } from './content-entry';
 
 export function ScreenShell({
   children,
@@ -30,6 +31,10 @@ export function ScreenShell({
   const { theme } = usePowerTheme();
   const { width } = useWindowDimensions();
   const [active, setActive] = useState(true);
+  const path = usePathname();
+  const params = useGlobalSearchParams();
+  const sceneKey = path + JSON.stringify(Object.entries(params).sort(([a], [b]) => a.localeCompare(b)));
+  const scene = useContentEntry(sceneKey, active && showHeader, { kind: 'page' });
   useFocusEffect(useCallback(() => {
     setActive(true);
     const frame = Platform.OS === 'web' ? requestAnimationFrame(() => {
@@ -49,7 +54,7 @@ export function ScreenShell({
           <AmbientField active={active} />
           <SafeAreaView edges={showBottomNav && !desktop ? ['top'] : ['top', 'bottom']} style={{ flex: 1 }}>
           {showHeader ? <PowerHeader title={headerTitle} action={headerAction} hideLogo={hideHeaderLogo} /> : null}
-          <View nativeID={active && showHeader ? 'workspace-scene' : undefined} role="main" tabIndex={-1} style={styles.content}>{children}</View>
+          <View ref={scene} nativeID={active && showHeader ? 'workspace-scene' : undefined} role="main" tabIndex={-1} style={styles.content}>{children}</View>
           {showBottomNav && !desktop ? <BottomNav /> : null}
           </SafeAreaView>
           </View>

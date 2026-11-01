@@ -7,6 +7,7 @@ import { Copy, Heading } from './settings-ui';
 import { material } from '@/components/workspace/material';
 import { tokens as t } from '@/theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useContentEntry } from '@/components/power/content-entry';
 
 export function ConfirmationDialog({ children, onClose, onClosed, busy = false, visible = true, editor = false, compact = false, title, subtitle, footer }: PropsWithChildren<{ onClose: () => void; onClosed?: () => void; busy?: boolean; visible?: boolean; editor?: boolean; compact?: boolean; title?: string; subtitle?: string; footer?: ReactNode }>) {
   const { theme } = usePowerTheme();
@@ -25,6 +26,7 @@ export function ConfirmationDialog({ children, onClose, onClosed, busy = false, 
   const panelTitle = visible ? title : retained.title;
   const panelSubtitle = visible ? subtitle : retained.subtitle;
   const actions = visible ? footer : retained.footer;
+  const entry = useContentEntry(panelTitle ?? '', visible && present, { animateOnActivation: false });
   useEffect(() => {
     if (!visible || Platform.OS !== 'web') return;
     const panel = document.getElementById(editor ? 'editor-panel' : 'confirmation-panel');
@@ -42,7 +44,7 @@ export function ConfirmationDialog({ children, onClose, onClosed, busy = false, 
       <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: t.paint.c000000b3, opacity: progress }} />
       <Animated.View nativeID={editor ? 'editor-panel' : 'confirmation-panel'} tabIndex={-1} role="dialog" accessibilityLabel={panelTitle ?? (editor ? 'Edit device settings' : 'Nodus confirmation')} accessibilityViewIsModal pointerEvents={visible ? 'auto' : 'none'} style={{ width: '100%', maxWidth: editor ? 560 : 460, height: editor && !compact ? '92%' : undefined, maxHeight: '92%', alignSelf: 'center', opacity: progress,
         transform: [{ translateY: reduced ? 0 : progress.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }, { scale: reduced ? 1 : progress.interpolate({ inputRange: [0, 1], outputRange: [.99, 1] }) }] }}>
-        <View style={{ ...material(theme, 'sheet'), flex: editor && !compact ? 1 : undefined, flexShrink: 1, minHeight: 0, maxHeight: '100%', borderWidth: 1, borderRadius: t.radius.sheet, overflow: 'hidden' }}>
+        <View ref={entry} style={{ ...material(theme, 'sheet'), flex: editor && !compact ? 1 : undefined, flexShrink: 1, minHeight: 0, maxHeight: '100%', borderWidth: 1, borderRadius: t.radius.sheet, overflow: 'hidden' }}>
           <DialogClose title={panelTitle} subtitle={panelSubtitle} busy={busy} onClose={onClose} />
           {editor ? content : <ScrollView showsVerticalScrollIndicator={false} style={{ minHeight: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: t.space.lg, gap: t.space.lg }}>{content}</ScrollView>}
           {actions ? <View style={{ padding: t.space.lg, paddingTop: t.space.md, gap: t.space.sm, borderTopWidth: 1, borderColor: theme.border, flexShrink: 0 }}>{actions}</View> : null}
