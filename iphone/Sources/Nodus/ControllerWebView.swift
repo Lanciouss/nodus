@@ -25,6 +25,7 @@ struct ControllerWebView: View {
     var body: some View {
         ZStack {
             PrivateWebView(origin: origin, state: state)
+                .ignoresSafeArea(.container, edges: [.top, .bottom])
             if state.loading { ProgressView().padding(20).background(.ultraThinMaterial, in: Circle()) }
             if let error = state.error {
                 VStack(alignment: .leading, spacing: 18) {
@@ -40,6 +41,7 @@ struct ControllerWebView: View {
                 .padding(24)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -59,8 +61,12 @@ struct PrivateWebView: UIViewRepresentable {
         view.uiDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
+        view.underPageBackgroundColor = .clear
         view.scrollView.backgroundColor = .clear
         view.scrollView.contentInsetAdjustmentBehavior = .never
+        if #available(iOS 26.0, *) {
+            view.scrollView.topEdgeEffect.isHidden = true
+        }
         view.allowsBackForwardNavigationGestures = true
         state.view = view
         let browserState = state
