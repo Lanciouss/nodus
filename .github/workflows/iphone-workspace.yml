@@ -1,0 +1,64 @@
+name: iPhone workspace candidate
+on:
+  push:
+    branches: [work/iphone-workspace-2026-11-02]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-workspace-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      XTL_CI: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download verified xtool 1.22.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 https://github.com/xtool-org/xtool/releases/download/1.22.2/xtool.app.zip -o "$RUNNER_TEMP/xtool.zip"
+          printf '%s  %s\n' '88744b5d9ac79c78c51334d09819e39f677e7cdbcdaac9ba0f72b88eaaec4acf' "$RUNNER_TEMP/xtool.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/xtool.zip" "$RUNNER_TEMP/xtool"
+          printf '%s\n' "$RUNNER_TEMP/xtool/xtool.app/Contents/Resources/bin" >> "$GITHUB_PATH"
+      - name: Test origin restrictions and build unsigned IPA
+        working-directory: iphone
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift --version
+          xcrun -sdk iphoneos -show-sdk-path
+          swift test
+          xtool dev build --configuration release --ipa
+          mkdir -p ../builds/iphone
+          python3 - <<'PY'
+          import hashlib, pathlib, shutil, zipfile, plistlib
+          candidates = list(pathlib.Path('.').rglob('Nodus.ipa'))
+          if len(candidates) != 1:
+              raise SystemExit('Expected exactly one newly built Nodus.ipa')
+          output = pathlib.Path('../builds/iphone/Nodus-1.2.0-build12-candidate.ipa')
+          shutil.copyfile(candidates[0], output)
+          with zipfile.ZipFile(output) as archive:
+              info = [name for name in archive.namelist() if name.count('/') == 2 and name.startswith('Payload/') and name.endswith('/Info.plist')]
+              if len(info) != 1:
+                  raise SystemExit('Invalid IPA app layout')
+              metadata = plistlib.loads(archive.read(info[0]))
+              if metadata['CFBundleIdentifier'] != 'com.lancious.nodus':
+                  raise SystemExit('Unexpected app identifier')
+              policy = metadata.get('NSAppTransportSecurity', {})
+              if policy.get('NSAllowsArbitraryLoads') or policy.get('NSAllowsArbitraryLoadsInWebContent'):
+                  raise SystemExit('The IPA must not bypass HTTPS verification')
+          output.with_suffix('.ipa.sha256').write_text(hashlib.sha256(output.read_bytes()).hexdigest() + '  ' + output.name + '\n')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone-workspace-candidate
+          path: builds/iphone/*
+          if-no-files-found: error
+          retention-days: 14
+

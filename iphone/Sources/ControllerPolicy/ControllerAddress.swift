@@ -20,4 +20,14 @@ public enum ControllerAddress {
             && (destination.port ?? 443) == (origin.port ?? 443)
             && destination.user == nil && destination.password == nil
     }
+
+    public static func permitsWorkspaceFrame(_ destination: URL, for origin: URL) -> Bool {
+        origin.scheme?.lowercased() == "https"
+            && origin.host?.lowercased().hasSuffix(".ts.net") == true
+            && destination.scheme?.lowercased() == "https"
+            && destination.host?.lowercased() == origin.host?.lowercased()
+            && destination.port == 8445 && (origin.port ?? 443) != 8445
+            && destination.user == nil && destination.password == nil
+            && destination.query == nil && (destination.path.isEmpty || destination.path == "/")
+    }
 }

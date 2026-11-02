@@ -16,4 +16,14 @@ final class ControllerAddressTests: XCTestCase {
             XCTAssertFalse(ControllerAddress.permits(try XCTUnwrap(URL(string: blocked)), for: origin), blocked)
         }
     }
+
+    func testWorkspacePermissionIsSeparateFromMainPageAndOnlyAllowsThePrivateViewer() throws {
+        let origin = try XCTUnwrap(ControllerAddress.parse("https://controller.tailfixture.ts.net:8444"))
+        let viewer = try XCTUnwrap(URL(string: "https://controller.tailfixture.ts.net:8445/#temporary-claim"))
+        XCTAssertTrue(ControllerAddress.permitsWorkspaceFrame(viewer, for: origin))
+        XCTAssertFalse(ControllerAddress.permits(viewer, for: origin))
+        for blocked in ["http://controller.tailfixture.ts.net:8445/", "https://other.tailfixture.ts.net:8445/", "https://controller.tailfixture.ts.net:8446/", "https://controller.tailfixture.ts.net:8445/internal/status", "https://user@controller.tailfixture.ts.net:8445/", "https://controller.tailfixture.ts.net:8445/?token=query"] {
+            XCTAssertFalse(ControllerAddress.permitsWorkspaceFrame(try XCTUnwrap(URL(string: blocked)), for: origin), blocked)
+        }
+    }
 }

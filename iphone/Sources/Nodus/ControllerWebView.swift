@@ -109,6 +109,8 @@ struct PrivateWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            if action.targetFrame?.isMainFrame == false, let url = action.request.url,
+               ControllerAddress.permitsWorkspaceFrame(url, for: origin) { return .allow }
             guard let url = action.request.url, ControllerAddress.permits(url, for: origin) else {
                 state.loading = false
                 state.error = "This page tried to open a different address. Choose that controller before connecting to it."
