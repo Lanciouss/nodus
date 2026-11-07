@@ -1,0 +1,44 @@
+{
+  "authorization": "One additional Codex CLI attempt and one Hermes/Astra CLI attempt; 55-second CLI watchdog each",
+  "implementation_commit": "4da037e",
+  "codex": {
+    "result": "failed",
+    "exit_code": 1,
+    "seconds": 4.272,
+    "timed_out": false,
+    "expected_response": false,
+    "parent_received_actual_response": false,
+    "child_parent_link": true,
+    "native_status_states": [],
+    "cli_reported_model": "gpt-6-astra",
+    "error": "Your workspace is out of credits. Ask your workspace owner to refill in order to continue.",
+    "egress_connections": {"chatgpt.com": 7},
+    "egress_connection_attempts": 7,
+    "sandbox_exit": 0,
+    "live_config_and_auth_unchanged": true
+  },
+  "hermes": {
+    "result": "passed",
+    "exit_code": 0,
+    "seconds": 10.713,
+    "timed_out": false,
+    "expected_response": true,
+    "parent_received_actual_response": true,
+    "child_parent_link": true,
+    "native_status_states": [],
+    "model": "gpt-6-astra",
+    "report_transport": "hc send by deterministic wrapper of actual CLI response",
+    "egress_connections": {"agentrouter.org": 3},
+    "egress_connection_attempts": 3,
+    "sandbox_exit": 0,
+    "live_config_and_auth_unchanged": true
+  },
+  "service_verification": {
+    "power-control-api.service": {"active": true, "pid": 1182, "health_apiVersion": 1},
+    "power-control-terminal.service": {"active": true, "pid": 1183, "health_apiVersion": 1}
+  },
+  "gate": "partial: Hermes response and deterministic parent relay passed; Codex credit-blocked; native PSP unreported",
+  "provider_usage_or_cost_report": null,
+  "production_ui_changes": false,
+  "deployed": false
+}

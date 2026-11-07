@@ -105,8 +105,9 @@ Configuration-only Nodus backups; Herdr session state/credentials excluded unles
   differs from the handover. Neither provider configuration was changed.
   Keep compatibility testing isolated. See
   `docs/handoffs/NODUS_HERDR_AGENT_TEST_RESULTS.md` for attempted agent tests and
-  verified bounded diagnostics. Real responses/status/cooperation remain an
-  open gate; additional credentialed inference needs separate owner approval.
+  verified bounded diagnostics. An isolated Hermes/Astra response and deterministic
+  Herdr parent relay are now proven; native status and broader AI cooperation
+  remain unverified. Additional credentialed inference needs owner approval.
 
 ## Maintain this context
 

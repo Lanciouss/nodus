@@ -7,6 +7,12 @@ projection remains in `../001-herdr-readonly/`.
 
 ## Verified results
 
+- Latest authorized retry: **Hermes/Astra returned the expected response and its
+  parent received the deterministic `hc send` relay**. Codex explicitly failed
+  with a workspace-out-of-credits error. Neither reported native PSP status.
+  See `approved-retry-1.json` in the evidence directory below. Full AI cooperation
+  remains unproved; the Nodus UI has not been changed or deployed.
+
 - The initially authorized Codex CLI attempt exited 1; Hermes hit its 55-second
   watchdog. Neither returned a model response or reported a native PSP status.
 - Codex's own `debug models` command subsequently succeeded through the sandbox
@@ -44,8 +50,9 @@ also removes scratch gateways/children. Evidence filenames must be new.
 `codex-catalog` reads the selected account's model catalog without inference.
 It requires explicit owner approval and `--approved-agent-tests`, as do the
 **potentially billed** `codex` and `hermes` modes. The flag is an operator
-acknowledgment, not a substitute for asking the owner. Current authorization is
-for diagnostic edits/checks only: **do not rerun credentialed inference**.
+acknowledgment, not a substitute for asking the owner. The latest one-attempt-per-
+agent retry allowance has been used: **additional credentialed inference needs
+fresh owner approval**. A Codex retry also needs its workspace-credit blocker resolved.
 
 ## Isolation and limitations
 

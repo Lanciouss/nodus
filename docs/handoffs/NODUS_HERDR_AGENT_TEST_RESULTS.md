@@ -1,7 +1,30 @@
-# Authorized agent smoke tests — BLOCKED / NOT PASSED
+# Authorized agent smoke tests — PARTIAL
 
 Diagnostic harness implementation: local commit `4da037e`, independently reviewed.
-This is not an approval or success claim for the real-agent cooperation gate.
+This is not an approval or success claim for the full real-agent cooperation gate.
+
+## Latest approved retry
+
+The owner approved one further bounded CLI attempt per agent. Both ran:
+
+- **Hermes/Astra passed:** exit 0 in 10.713 seconds, expected real response,
+  verified Herdr child/parent relationship and parent receipt via `hc send`.
+  A deterministic wrapper relayed the response; this is not proof that an AI
+  independently chose and completed a delegation workflow.
+- **Codex is credit-blocked:** exit 1 in 4.272 seconds. Its captured diagnostic
+  explicitly says, "Your workspace is out of credits. Ask your workspace owner
+  to refill in order to continue." It produced no answer. No credits were
+  purchased, account switched, or additional retry attempted.
+- Neither program emitted a native PSP state in these attempts. Display status
+  as **Unknown / not reported**, not idle or working inferred from output.
+- Live configuration/auth hashes matched after both attempts. Existing Nodus
+  services retained PIDs 1182/1183 and both health endpoints returned apiVersion 1.
+  Provider usage/cost was not reported. No UI changes were deployed.
+
+Exact evidence: `evidence/herdr-agent-tests/approved-retry-1.json`.
+Further inference requires fresh authorization; the latest retry allowance is used.
+
+## Earlier attempts and diagnostic work (historical)
 
 The owner approved one isolated Codex test and one isolated Hermes/Astra test,
 with a 60-second ceiling per test and no changes to working sessions/settings.
