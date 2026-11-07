@@ -1,0 +1,36 @@
+[
+  {
+    "command": [
+      "python3",
+      "-W",
+      "error::ResourceWarning",
+      "-m",
+      "unittest",
+      "test_projection",
+      "test_sandbox",
+      "-v"
+    ],
+    "exit_code": 0,
+    "tests": 26,
+    "seconds": 5.68,
+    "output": "test_cli_errors_are_generic_without_paths_or_raw_rpc (test_projection.CliTests.test_cli_errors_are_generic_without_paths_or_raw_rpc) ... ok\ntest_disabled_entrypoint_performs_no_application_io (test_projection.CliTests.test_disabled_entrypoint_performs_no_application_io) ... ok\ntest_enabled_cli_prints_one_safe_inventory (test_projection.CliTests.test_enabled_cli_prints_one_safe_inventory) ... ok\ntest_eof_mid_frame_is_generic_offline (test_projection.ClientTests.test_eof_mid_frame_is_generic_offline) ... ok\ntest_exact_frame_limit_includes_newline (test_projection.ClientTests.test_exact_frame_limit_includes_newline) ... ok\ntest_generation_error_is_classified_without_raw_message (test_projection.ClientTests.test_generation_error_is_classified_without_raw_message) ... ok\ntest_incompatible_hello_never_allows_inventory (test_projection.ClientTests.test_incompatible_hello_never_allows_inventory) ... ok\ntest_invalid_inventory_or_subscription_shapes_are_rejected (test_projection.ClientTests.test_invalid_inventory_or_subscription_shapes_are_rejected) ... ok\ntest_local_plain_rpc_handshake_and_inventory (test_projection.ClientTests.test_local_plain_rpc_handshake_and_inventory) ... ok\ntest_peer_credentials_are_checked_before_any_rpc_bytes (test_projection.ClientTests.test_peer_credentials_are_checked_before_any_rpc_bytes) ... ok\ntest_plain_subscription_dedicates_connection_to_notifications (test_projection.ClientTests.test_plain_subscription_dedicates_connection_to_notifications) ... ok\ntest_request_rejects_every_non_fixed_method_or_parameter_before_io (test_projection.ClientTests.test_request_rejects_every_non_fixed_method_or_parameter_before_io) ... ok\ntest_rpc_frames_are_bounded_and_malformed_payloads_are_generic (test_projection.ClientTests.test_rpc_frames_are_bounded_and_malformed_payloads_are_generic) ... ok\ntest_slow_drip_does_not_extend_total_frame_deadline (test_projection.ClientTests.test_slow_drip_does_not_extend_total_frame_deadline) ... ok\ntest_socket_directory_must_be_private_same_nonroot_owner (test_projection.ClientTests.test_socket_directory_must_be_private_same_nonroot_owner) ... ok\ntest_subscription_rejects_non_notifications_without_raw_errors (test_projection.ClientTests.test_subscription_rejects_non_notifications_without_raw_errors) ... ok\ntest_cursor_rejects_duplicates_and_requires_snapshot_after_gaps (test_projection.ProjectionTests.test_cursor_rejects_duplicates_and_requires_snapshot_after_gaps) ... ok\ntest_disabled_projection_does_no_observation_or_entropy_io (test_projection.ProjectionTests.test_disabled_projection_does_no_observation_or_entropy_io) ... ok\ntest_freshness_tracks_valid_observations_not_source_time (test_projection.ProjectionTests.test_freshness_tracks_valid_observations_not_source_time) ... ok\ntest_hostile_notifications_are_dropped_without_refresh_or_retention (test_projection.ProjectionTests.test_hostile_notifications_are_dropped_without_refresh_or_retention) ... ok\ntest_notifications_apply_safe_lifecycle_without_inference (test_projection.ProjectionTests.test_notifications_apply_safe_lifecycle_without_inference) ... ok\ntest_retention_caps_and_counts_describe_only_retained_sessions (test_projection.ProjectionTests.test_retention_caps_and_counts_describe_only_retained_sessions) ... ok\ntest_snapshot_retains_only_safe_metadata (test_projection.ProjectionTests.test_snapshot_retains_only_safe_metadata) ... ok\ntest_snapshot_validates_local_addresses_and_explicit_status (test_projection.ProjectionTests.test_snapshot_validates_local_addresses_and_explicit_status) ... ok\ntest_cli_describes_explicit_binary_paths (test_sandbox.SandboxCommand.test_cli_describes_explicit_binary_paths) ... ok\ntest_command_hides_host_home_and_network_and_uses_fresh_state (test_sandbox.SandboxCommand.test_command_hides_host_home_and_network_and_uses_fresh_state) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 5.606s\n\nOK\n",
+    "log_sha256": "84d78d502da4b19fa918e13095b283b08d3961ba49dd426add211a9a0a3b6350"
+  },
+  {
+    "command": [
+      "python3",
+      "run_sandbox.py",
+      "--bwrap",
+      "/home/your-user/.hermes/cache/scratch/nodus-isolation/package/usr/bin/bwrap",
+      "--hc",
+      "/home/your-user/.local/bin/herdr-core",
+      "--output",
+      "/home/your-user/.hermes/cache/scratch/nodus-reviewed-live.json"
+    ],
+    "exit_code": 0,
+    "tests": 8,
+    "seconds": 14.088,
+    "output": "test_01_handshake_inventory_permissions_unknown (__main__.LiveHerdr.test_01_handshake_inventory_permissions_unknown) ... ok\ntest_02_explicit_status_events (__main__.LiveHerdr.test_02_explicit_status_events) ... ok\ntest_03_viewer_disconnect_and_core_restart_preserve_pid (__main__.LiveHerdr.test_03_viewer_disconnect_and_core_restart_preserve_pid) ... ok\ntest_04_native_child_report_and_bounded_wait (__main__.LiveHerdr.test_04_native_child_report_and_bounded_wait) ... ok\ntest_05_nonzero_exit_and_stop_do_not_mean_task_success (__main__.LiveHerdr.test_05_nonzero_exit_and_stop_do_not_mean_task_success) ... ok\ntest_06_measured_resources (__main__.LiveHerdr.test_06_measured_resources) ... ok\ntest_07_real_core_to_safe_projection (__main__.LiveHerdr.test_07_real_core_to_safe_projection) ... ok\ntest_08_absent_core_does_not_autostart (__main__.LiveHerdr.test_08_absent_core_does_not_autostart) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 13.969s\n\nOK\n",
+    "log_sha256": "047d8a64564dd3a642b88a4ece36e03511c089605ad63fb4facc6f79b711022e"
+  }
+]

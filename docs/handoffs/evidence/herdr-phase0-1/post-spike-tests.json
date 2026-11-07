@@ -1,0 +1,62 @@
+{
+  "umask": "0022",
+  "checks": [
+    {
+      "name": "prototype-unit",
+      "command": [
+        "python3",
+        "-W",
+        "error::ResourceWarning",
+        "-m",
+        "unittest",
+        "test_projection",
+        "test_sandbox",
+        "-v"
+      ],
+      "cwd": "/home/your-user/hermes-workspace/nodus-herdr-spike/spikes/001-herdr-readonly",
+      "exit_code": 0,
+      "seconds": 0.66,
+      "tests": 23,
+      "log_sha256": "f5edf3cbf3b68f1f1e6993234e32bc20b852b208af455dffe637c17bf307b225",
+      "summary": "_describe_only_retained_sessions (test_projection.ProjectionTests.test_retention_caps_and_counts_describe_only_retained_sessions) ... ok\ntest_snapshot_retains_only_safe_metadata (test_projection.ProjectionTests.test_snapshot_retains_only_safe_metadata) ... ok\ntest_snapshot_validates_local_addresses_and_explicit_status (test_projection.ProjectionTests.test_snapshot_validates_local_addresses_and_explicit_status) ... ok\ntest_cli_describes_explicit_binary_paths (test_sandbox.SandboxCommand.test_cli_describes_explicit_binary_paths) ... ok\ntest_command_hides_host_home_and_network_and_uses_fresh_state (test_sandbox.SandboxCommand.test_command_hides_host_home_and_network_and_uses_fresh_state) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 0.595s\n\nOK\n"
+    },
+    {
+      "name": "backend",
+      "command": [
+        "/home/your-user/.hermes/cache/scratch/nodus-baseline/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "backend",
+        "-p",
+        "test*.py"
+      ],
+      "cwd": "/home/your-user/hermes-workspace/nodus-herdr-spike",
+      "exit_code": 0,
+      "seconds": 24.143,
+      "tests": 85,
+      "log_sha256": "21dcbdbbf3e9bef187763f14a042741a74441becd5c34f32f85df7677b1fdb37",
+      "summary": "site-packages/aiohttp/web_urldispatcher.py:193: DeprecationWarning: Bare functions are deprecated, use async ones\n  warnings.warn(\n/home/your-user/hermes-workspace/nodus-herdr-spike/backend/terminal_gateway.py:224: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.\nhttps://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config\n  app['config'], app['upstream'], app['sessions'] = config, upstream, set()\n/home/your-user/hermes-workspace/nodus-herdr-spike/backend/terminal_gateway.py:217: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.\nhttps://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config\n  app['client'] = client\n......\n----------------------------------------------------------------------\nRan 85 tests in 23.939s\n\nOK\n"
+    },
+    {
+      "name": "release",
+      "command": [
+        "/home/your-user/.hermes/cache/scratch/nodus-baseline/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release_install.py"
+      ],
+      "cwd": "/home/your-user/hermes-workspace/nodus-herdr-spike",
+      "exit_code": 0,
+      "seconds": 0.228,
+      "tests": 7,
+      "log_sha256": "d9fbc44b3f1494dc11c29b41c624b7d4a3e89a92536c307f7258476661be9705",
+      "summary": "acy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.\nPrevious code and web selection restored. Legacy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.\nBackup: /home/your-user/.hermes/cache/scratch/tmp_zm9pj89/backups/nodus-1sunypyb\nInstalling Nodus 1.0.0. API connections and terminal shells will briefly disconnect.\nInstalled and healthy: https://controller.example:8444\n...\n----------------------------------------------------------------------\nRan 7 tests in 0.140s\n\nOK\nPair a new app: sudo python3 /usr/local/lib/power-control-api/api.py pair\nPrevious code and web selection restored. Legacy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.\n"
+    }
+  ]
+}

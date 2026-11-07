@@ -1,0 +1,100 @@
+{
+  "commit": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+  "environment": {
+    "node": "24.22.2",
+    "python": "3.13.5",
+    "aiohttp": "3.14.5",
+    "umask": "0022"
+  },
+  "test_counts": [
+    63,
+    85,
+    7
+  ],
+  "total_passing_tests": 155,
+  "checks": [
+    {
+      "name": "node-tests",
+      "command": "node --test --test-concurrency=1 tests/*.test.cjs",
+      "exit_code": 0,
+      "duration_seconds": 5.023,
+      "log_sha256": "0506bb4951cfc38911e8a0dea3a300c61ebe561330fd870662c2bafa67fe37e8",
+      "output_tail": "\u2714 empty topology creates no placeholder devices or connections (0.123904ms)\n\u2714 expanded maps retain every device and leave space between multiple child rows (32.030809ms)\n\u2714 live compact maps cap the phone-to-hub gap and preserve every branch on short and tall screens (16.994991ms)\n\u2714 every theme keeps body, error and primary-action text above 4.5:1 contrast (18.243181ms)\n\u2714 page navigation is immediate and cancels an older pending visual callback (55.143753ms)\n\u2714 tab transitions follow dock order and device details move forward (25.806956ms)\n\u2714 reduced motion and unsupported browsers navigate immediately (11.434161ms)\n\u2714 terminal close state does not wait for the visual exit to finish (5.716605ms)\n\u2714 the app Reduce Motion preference also bypasses browser scene transitions (5.498422ms)\n\u2714 returning from Controls restores the existing map route instead of replacing its selection state (12.233311ms)\n\u2714 a direct detail link without an opening route uses its normal fallback (4.875395ms)\n\u2714 map selection survives remounts, stays profile scoped and falls back when a device is removed (40.489847ms)\n\u2139 tests 63\n\u2139 suites 0\n\u2139 pass 63\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 4941.487059\n"
+    },
+    {
+      "name": "python-backend-umask022",
+      "command": "umask 0022; /home/your-user/.hermes/cache/scratch/nodus-baseline/venv/bin/python -m unittest discover -s backend -p 'test*.py'",
+      "exit_code": 0,
+      "duration_seconds": 29.477,
+      "log_sha256": "b414036c5c4d487788ed13b12dfc66cb0825477aed8996da9372855a7e9bfb1c",
+      "output_tail": "nced.html#application-s-config\n  app['config'], app['upstream'], app['sessions'] = config, upstream, set()\n/home/your-user/hermes-workspace/nodus/backend/terminal_gateway.py:217: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.\nhttps://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config\n  app['client'] = client\n./home/your-user/.hermes/cache/scratch/nodus-baseline/venv/lib/python3.13/site-packages/aiohttp/web_urldispatcher.py:193: DeprecationWarning: Bare functions are deprecated, use async ones\n  warnings.warn(\n/home/your-user/hermes-workspace/nodus/backend/terminal_gateway.py:224: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.\nhttps://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config\n  app['config'], app['upstream'], app['sessions'] = config, upstream, set()\n/home/your-user/hermes-workspace/nodus/backend/terminal_gateway.py:217: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.\nhttps://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config\n  app['client'] = client\n......\n----------------------------------------------------------------------\nRan 85 tests in 29.248s\n\nOK\n"
+    },
+    {
+      "name": "python-release-umask022",
+      "command": "umask 0022; /home/your-user/.hermes/cache/scratch/nodus-baseline/venv/bin/python -m unittest discover -s tests -p 'test_release_install.py'",
+      "exit_code": 0,
+      "duration_seconds": 0.214,
+      "log_sha256": "80881c8b5bd84201b2769a1b76409b371efb8541f45afd22ce6f5899971bed2b",
+      "output_tail": "Backup: /home/your-user/.hermes/cache/scratch/nodus-baseline/tmp/tmp9v0og79c/backups/nodus-fn0yexgk\nInstalling Nodus 1.0.0. API connections and terminal shells will briefly disconnect.\n....Previous code and web selection restored. Legacy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.\nPrevious code and web selection restored. Legacy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.\nBackup: /home/your-user/.hermes/cache/scratch/nodus-baseline/tmp/tmpgdj18h0a/backups/nodus-4u7f83zz\nInstalling Nodus 1.0.0. API connections and terminal shells will briefly disconnect.\nInstalled and healthy: https://controller.example:8444\n...\n----------------------------------------------------------------------\nRan 7 tests in 0.120s\n\nOK\nPair a new app: sudo python3 /usr/local/lib/power-control-api/api.py pair\nPrevious code and web selection restored. Legacy pairings and schedules were kept; account sessions are revoked when restoring a pre-account release.\n"
+    },
+    {
+      "name": "typescript",
+      "command": "npx --no-install tsc --noEmit",
+      "exit_code": 0,
+      "duration_seconds": 3.573,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_tail": ""
+    },
+    {
+      "name": "typescript-after-export",
+      "command": "npx --no-install tsc --noEmit",
+      "exit_code": 0,
+      "duration_seconds": 3.42,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_tail": ""
+    },
+    {
+      "name": "eslint-scope-1",
+      "command": "npx --no-install eslint src/components/settings/ntfy-setup.tsx src/components/power/bottom-nav.tsx src/components/power/screen-shell.tsx src/data/controller-api.ts src/data/notifications.ts src/app/settings.tsx src/app/_layout.tsx src/app/+not-found.tsx src/components/settings/notification-center.tsx src/components/settings/notification-settings.tsx src/components/settings/controller-addresses.tsx src/components/power/workspace-sidebar.tsx src/components/terminal/terminal-session-panel.tsx src/components/workspace/device-lens.tsx scripts/patch-query-string.cjs tests/dependency-security.test.cjs tests/notifications.test.cjs src/components/power/navigation-guard.ts src/components/power/use-motion-router.ts src/components/power/use-motion-router.web.ts src/components/terminal/use-terminal-exit.ts src/components/terminal/terminal-workspace.tsx src/app/schedules/edit.tsx src/components/devices/summary-row.tsx src/components/devices/schedule-summary.tsx src/components/premium/map-layout.ts tests/terminal-exit.test.cjs",
+      "exit_code": 0,
+      "duration_seconds": 3.52,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_tail": ""
+    },
+    {
+      "name": "eslint-scope-2",
+      "command": "npx --no-install eslint src/app/account.tsx src/app/connect.tsx src/app/welcome.tsx src/components/devices/profile-gate.tsx src/components/settings/account-presentation-bridge.tsx src/components/power/morphing-page-transition*.tsx src/components/power/os-*.ts* src/components/power/page-metadata.tsx src/components/workspace/device-overview-card.tsx src/data/owner-*.ts src/data/owner-context.tsx src/data/configuration-context.tsx tests/account-presentation.test.cjs tests/morph-and-brand.test.cjs tests/owner-session.test.cjs tests/profile-gate.test.cjs tests/workspace-navigation.test.cjs src/components/workspace/device-workspace.tsx src/components/workspace/workspace-selection.ts tests/workspace-selection.test.cjs",
+      "exit_code": 0,
+      "duration_seconds": 2.719,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_tail": ""
+    },
+    {
+      "name": "expo-export",
+      "command": "npx --no-install expo export --platform web --output-dir dist --max-workers 2",
+      "exit_code": 0,
+      "duration_seconds": 37.38,
+      "log_sha256": "6a0adadd86e0b7100e00fea3936eeb645d998f748836ee2aef8ec6ed4369ed2a",
+      "output_tail": "ompiler enabled\nStarting Metro Bundler\n\nStatic rendering is enabled. Learn more: https://docs.expo.dev/router/web/static-rendering/\n\u03bb Bundled 35794ms node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js (1443 modules)\nWeb Bundled 36032ms node_modules/expo-router/entry.js (1410 modules)\n\n\u203a web bundles (7):\n_expo/static/css/morphing-page-transition-d202ab3a24af6540a95771bb5595c75d.css (899B)\n_expo/static/css/tokens-c8f9a9e8505260c5bc33e6a487b39ca6.css (395B)\n_expo/static/css/workspace-motion-a2a156b673c8422a4fe61c107e65140f.css (6.3KB)\n_expo/static/css/xterm-8a7c4e0dca731c11dbe6bdff98fb667c.css (3.9KB)\n_expo/static/js/web/addon-fit-c03dea9bbfe270452c3a016adbb8de90.js (1.7KB)\n_expo/static/js/web/entry-5376b575e39c1eb2458565498d857c78.js (2.6MB)\n_expo/static/js/web/xterm-b304ff106e83ab35ef636148b5b6344c.js (339KB)\n\n\u203a Static routes (16):\n/ (index) (22KB)\n/account (22KB)\n/connect (22KB)\n/welcome (22KB)\n/profiles (22KB)\n/settings (22KB)\n/terminal (22KB)\n/_sitemap (20KB)\n/+not-found (22KB)\n/devices/add (22KB)\n/devices/edit (22KB)\n/devices/pair (22KB)\n/devices/detail (22KB)\n/schedules/edit (22KB)\n/schedules (22KB)\n/devices/terminal (22KB)\n\nExported: dist\n"
+    }
+  ],
+  "initial_umask_0002": "backend 5 failure entries and 3 errors across 6 methods; release 1 error; fixtures rejected as group writable; no source changes",
+  "verification": {
+    "head": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+    "expected_head": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+    "tracked_files_verified": 272,
+    "changed_tracked_files": [],
+    "git_status_porcelain": "",
+    "index_diff": "",
+    "dist_file_count": 53,
+    "dist_total_bytes": 3886447,
+    "html_file_count": 16,
+    "local_resource_references_checked": 282,
+    "missing_resources": [],
+    "output_paths_present": [
+      "node_modules",
+      "dist",
+      ".expo"
+    ]
+  }
+}

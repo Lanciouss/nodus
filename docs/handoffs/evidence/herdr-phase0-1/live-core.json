@@ -1,0 +1,87 @@
+{
+  "kind": "real-herdr-synthetic-program-tests",
+  "version": "0.1.18",
+  "uid": 1000,
+  "schema": {
+    "description": "Terminal runtime for coding agents. JSON-RPC 2.0, one message per line on the hc socket (or framed after `hello`). Protocol generation 1. Errors carry a stable `data.kind`.",
+    "license": {
+      "name": "Apache-2.0"
+    },
+    "title": "herdr-core",
+    "version": "0.1.18"
+  },
+  "credential_paths_hidden": true,
+  "network_routes": 0,
+  "unreported_status_is_null": true,
+  "socket_parent_mode": "0700",
+  "hello_generation": 1,
+  "explicit_status_events": [
+    "idle",
+    "working",
+    "blocked",
+    "error",
+    "done"
+  ],
+  "continuity": {
+    "same_terminal": true,
+    "same_program_pid": true,
+    "core_pid_changed": true,
+    "framed_observer_disconnect": true,
+    "windows_client": "not-tested",
+    "host_reboot": "not-performed"
+  },
+  "delegation": {
+    "actual_hc_child_relation": true,
+    "hc_send_received_by_parent": true,
+    "hc_wait_children": {
+      "children": [
+        {
+          "children": [],
+          "ended": false,
+          "exit_code": null,
+          "reason": "running",
+          "signal": null,
+          "status": "working",
+          "terminal": "t5",
+          "turn": 0
+        }
+      ],
+      "ended": false,
+      "exit_code": null,
+      "reason": "timeout",
+      "signal": null,
+      "status": null,
+      "terminal": "t4",
+      "turn": 0
+    },
+    "programs": "deterministic Python fixtures, not AI agents"
+  },
+  "failure_exit_code": 7,
+  "explicit_stop": true,
+  "resources": {
+    "idle": {
+      "sample_seconds": 3.001,
+      "rss_kib": 12892,
+      "cpu_percent_one_core": 0.0,
+      "process_count": 2,
+      "scope": "core and reported holders; excludes workload"
+    },
+    "active": {
+      "sample_seconds": 3.0,
+      "rss_kib": 12892,
+      "cpu_percent_one_core": 0.0,
+      "process_count": 2,
+      "scope": "core and reported holders; excludes workload"
+    },
+    "limitations": "short synthetic samples, not production overhead or peak measurements"
+  },
+  "cleanup": {
+    "stopped": true
+  },
+  "tests": {
+    "run": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

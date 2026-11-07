@@ -90,6 +90,21 @@ Configuration-only Nodus backups; Herdr session state/credentials excluded unles
 5. Run existing and new regression tests. Do not run physical power commands.
 6. Report changed files, test evidence, benchmark results, known limitations, and exact safe deployment steps.
 
+## Verified isolated proof — not deployed
+
+- See `docs/handoffs/NODUS_HERDR_PHASE0_1_AUDIT.md` and
+  `spikes/001-herdr-readonly/README.md` for reproducible evidence and open gates.
+- The disposable non-root proof validates hc 0.1.18 / protocol generation 1,
+  explicit OSC status, native fixture child messaging/wait, and same-program
+  continuity across a local viewer disconnect/core restart. It does **not**
+  establish Windows client or host-reboot continuity, or real AI cooperation.
+- The bounded read-only projection is default-disabled and has no Nodus runtime
+  imports, owner-auth endpoint, UI, notification bridge or service installation.
+  Missing-core reads do not autostart Herdr. Do not deploy the spike directly.
+- Installed Codex rejects hc's documented `--no-daemon`; the active Hermes model
+  differs from the handover. Neither provider configuration was changed.
+  Resolve compatibility separately before controlled authenticated-agent tests.
+
 ## Maintain this context
 
 Keep it short, high signal, and updated only when an architecture decision is actually confirmed or a tested capability is proven. Distinguish **implemented / verified** from **planned**. An agent must be explicitly told to read this file or have project-instruction loading configured; a Markdown file does not magically become model memory. Never include secrets.
