@@ -1,10 +1,10 @@
 # Codex Master Handover — Nodus × Herdr Agent Hub
 **Version:** 1.0 — 2026-11-07  
-**Target repository:** \`Lanciouss/nodus\`  
+**Target repository:** `Lanciouss/nodus`  
 **Deliverable:** Working, lightweight, additive Nodus–Herdr integration on the user's existing headless Debian system.  
 **Status:** Design handover; implementation and testing have **not** been completed by this document.
 
-> **MANDATORY FIRST ACTION:** Read \`AGENTS.md\`, \`NODUS_AGENT_CONTEXT.md\`, \`CONTRIBUTING.md\`, \`README.md\`, and relevant backend/terminal/install/release documents in the **current checkout**. Inspect current Git status and any in-progress work before changing anything. Preserve all working Nodus behavior. Use the current working checkout and installed services as source of truth, not stale \`main\` documentation.
+> **MANDATORY FIRST ACTION:** Read `AGENTS.md`, `NODUS_AGENT_CONTEXT.md`, `CONTRIBUTING.md`, `README.md`, and relevant backend/terminal/install/release documents in the **current checkout**. Inspect current Git status and any in-progress work before changing anything. Preserve all working Nodus behavior. Use the current working checkout and installed services as source of truth, not stale `main` documentation.
 
 ## Your role and execution contract
 
@@ -22,9 +22,9 @@ The project must remain useful with Herdr uninstalled, stopped, disconnected or 
 
 ## Existing architecture: preserve, don't replace
 
-Based on the repository docs, Nodus has an Expo 57 / React Native Web / Expo Router frontend, Python device-control API, unprivileged \`aiohttp\` SSH terminal gateway, existing Power Control v4 bridge, owner account/pairing, Tailscale private HTTPS (web route typically port 8444 via gateway loopback 8767; API loopback 8766), current terminal safeguards, and notification/ntfy support. These are **historical descriptions**, not a mandate to use stale paths if the user's active tree has changed.
+Based on the repository docs, Nodus has an Expo 57 / React Native Web / Expo Router frontend, Python device-control API, unprivileged `aiohttp` SSH terminal gateway, existing Power Control v4 bridge, owner account/pairing, Tailscale private HTTPS (web route typically port 8444 via gateway loopback 8767; API loopback 8766), current terminal safeguards, and notification/ntfy support. These are **historical descriptions**, not a mandate to use stale paths if the user's active tree has changed.
 
-The current \`AGENTS.md\` requires reading exact versioned Expo docs before frontend code edits. Preserve all its instructions. Verify current installers, upgrades, deployment topology, and release acceptance. Existing Power Control versions may not support fresh arbitrary-device installs; do not claim such support is delivered just by adding Herdr.
+The current `AGENTS.md` requires reading exact versioned Expo docs before frontend code edits. Preserve all its instructions. Verify current installers, upgrades, deployment topology, and release acceptance. Existing Power Control versions may not support fresh arbitrary-device installs; do not claim such support is delivered just by adding Herdr.
 
 Nodus's terminal gateway has a catch-all reverse proxy. If integration requires new routes, register them safely before catch-all or add a separate narrow adapter route; preserve terminal WebSocket origin/auth/expiry behavior and same-origin private HTTPS. Do not expose raw Herdr sockets or arbitrary new host ports to the public internet.
 
@@ -54,7 +54,7 @@ Herdr's Unix socket is local to the account and has **no separate per-client aut
 Use:
 1. A dedicated **non-root, least-privilege** Herdr execution identity on Debian, or a carefully verified existing non-root identity that owns the necessary agent sessions. Do not mutate the owner's working Herdr instance merely to force a new identity.
 2. A narrow backend Nodus–Herdr adapter with **explicit allowlisted read-only operations** in the first iteration. It authenticates using Nodus's existing owner session, authorizes target and action, and communicates only over protected local IPC/stdio/SSH as appropriate. If a separate user/account boundary is required, use a minimally privileged, auditable helper interface; never grant the Nodus web API blanket shell permissions.
-3. No arbitrary \`exec\`, \`send\`, \`kill\`, \`attach\`, file reads, or command strings from untrusted clients. Mutating actions require separate capability review, CSRF/origin checks, rate limiting, and explicit confirmation. Don't infer approval from terminal text.
+3. No arbitrary `exec`, `send`, `kill`, `attach`, file reads, or command strings from untrusted clients. Mutating actions require separate capability review, CSRF/origin checks, rate limiting, and explicit confirmation. Don't infer approval from terminal text.
 4. No access from streamed AI browsers to Nodus power-controller credentials, root services, SSH private keys, Docker socket, or arbitrary host directories.
 5. Keep Nodus owner sessions and Herdr agent/provider secrets separate. Never echo secrets in logs, API payloads, screenshots, generated Markdown, or Git.
 
@@ -68,9 +68,9 @@ Herdr Core is documented at:
 - https://github.com/herdrdev/herdr-core/blob/master/docs/security.md
 - https://github.com/herdrdev/herdr-core/blob/master/CHANGELOG.md
 
-At the target installation, inspect \`hc --version\`, \`hc --help\`, \`hc schema\`, \`hc ls --json\` (when supported), \`hc get\`, \`hc events\`, \`hc machine\`, \`hc --skill\` and documented \`hc connect\`. Validate live API transport/version with a scratch session before writing an adapter. Avoid assuming the older Herdr TUI shares the new desktop app/core's sessions.
+At the target installation, inspect `hc --version`, `hc --help`, `hc schema`, `hc ls --json` (when supported), `hc get`, `hc events`, `hc machine`, `hc --skill` and documented `hc connect`. Validate live API transport/version with a scratch session before writing an adapter. Avoid assuming the older Herdr TUI shares the new desktop app/core's sessions.
 
-Herdr Core supports persistent terminals, \`hc run --bg\`, \`hc send\`, child helpers, \`hc wait --children\`, remote SSH machines, and terminal events. Native status is based on OSC 7501 **Program Status Protocol** reporting from the underlying program. Some agents will not report status; show **Unknown / status not reported** rather than scraping strings from terminal screens or pretending that idle/blocked/done has been proved.
+Herdr Core supports persistent terminals, `hc run --bg`, `hc send`, child helpers, `hc wait --children`, remote SSH machines, and terminal events. Native status is based on OSC 7501 **Program Status Protocol** reporting from the underlying program. Some agents will not report status; show **Unknown / status not reported** rather than scraping strings from terminal screens or pretending that idle/blocked/done has been proved.
 
 Closing a Herdr window or Nodus page should not stop a holder-owned live terminal process. A reboot **does** stop running processes. A restored terminal shell or screen does not mean the previous model task continued automatically. Communicate these semantics clearly.
 
@@ -116,7 +116,7 @@ Keep Herdr the primary operational surface for prompts, terminals, collaboration
 
 **Hermes:** reasoning/planning/tool-based tasks, via AgentRouter's GPT Astra endpoint. Preserve the previously verified provider configuration exactly:
 
-\`\`\`yaml
+```yaml
 providers:
   agentrouter:
     base_url: https://agentrouter.org/v1
@@ -125,9 +125,9 @@ providers:
 model:
   provider: agentrouter
   default: gpt-6-astra
-\`\`\`
+```
 
-The real \`AGENTROUTER_API_KEY\` must stay only in the authorized private \`~/.hermes/.env\`; never copy into this repository, Nodus API response, frontend state, terminal logs or shared task messages. Previous known-bad configuration used the \`co.agentrouter.org\` URL, \`chat_completions\` transport, \`custom:agentrouter\` provider or stale \`model.base_url\`/\`model.api_mode\`. Do **not** revert to these.
+The real `AGENTROUTER_API_KEY` must stay only in the authorized private `~/.hermes/.env`; never copy into this repository, Nodus API response, frontend state, terminal logs or shared task messages. Previous known-bad configuration used the `co.agentrouter.org` URL, `chat_completions` transport, `custom:agentrouter` provider or stale `model.base_url`/`model.api_mode`. Do **not** revert to these.
 
 Before moving Hermes to Debian, inspect the working instance on Arch and test a **separate** controlled Debian installation if needed. Never claim migration succeeded from a config file alone. Users might have AgentRouter quota/charges; never describe it as automatically free or interchangeable with a ChatGPT subscription.
 
@@ -144,7 +144,7 @@ Model/provider adapters must never require ordinary Nodus users to supply API ke
 Herdr-native agent-to-agent messaging is the primary collaboration path. Use it to delegate bounded tasks to Codex, Hermes, and future workers where the tools actually support the workflow. **Do not presume every CLI automatically honors Herdr's status/delegation conventions.** Test prompts, child lifecycle, message receipt, and status independently.
 
 Design task handoffs around minimal structured references:
-\`\`\`json
+```json
 {
   "task_id": "example-001",
   "objective": "Review authentication changes for regressions",
@@ -155,13 +155,13 @@ Design task handoffs around minimal structured references:
   "done_when": ["severity-ranked findings with file references"],
   "max_review_rounds": 2
 }
-\`\`\`
+```
 
 - Send objective, relevant decisions, files or diffs, explicit completion criteria, and a small checkpoint summary. Do **not** send everyone's full conversation or giant logs.
 - Use Git commits/worktrees for project handoffs; separate writable worktrees per collaborating engineer.
 - Use deterministic routing when possible. Do not call Astra just to choose the obvious next agent.
 - Run agents on-demand, with time/turn/usage limits and clear stop/error states. Prefer one worker for simple tasks, reviewer for risky changes, escalation when needed.
-- Store stable project decisions in \`NODUS_AGENT_CONTEXT.md\`; keep volatile task logs out of prompts unless requested.
+- Store stable project decisions in `NODUS_AGENT_CONTEXT.md`; keep volatile task logs out of prompts unless requested.
 - Record model usage only from supported reports; never invent token savings or prices.
 - Parallel agents do not make work automatically cheaper. Benchmark output quality, actual usage, failure retries, and elapsed time.
 
@@ -234,7 +234,7 @@ Only after Phase 2/3 is stable and owner authorizes scope:
 1. Test install, update, repair, disable, uninstall and rollback of the **optional** Herdr adapter independently of existing Nodus.
 2. Preserve Tailscale config, owner accounts, pairings, SSH keys, power schedules, existing device inventory, terminal gateway, notifications, frontend behavior, and all in-progress AI sessions.
 3. Document runbooks for safe setup, Herdr remote client attachment, troubleshooting, secret storage, resource budgets, and complete rollback.
-4. Update \`NODUS_AGENT_CONTEXT.md\` with genuinely verified facts and open questions—do not rewrite it as marketing copy.
+4. Update `NODUS_AGENT_CONTEXT.md` with genuinely verified facts and open questions—do not rewrite it as marketing copy.
 
 ## Acceptance gates — must be evidenced
 
@@ -243,7 +243,7 @@ Only after Phase 2/3 is stable and owner authorizes scope:
 3. **Fail-safe:** With Herdr stopped/uninstalled/incompatible, Nodus and existing device controls remain usable and responsive.
 4. **Accurate monitoring:** Herdr statuses map correctly; unsupported states show Unknown; offline and stale are differentiated; events are bounded and safely sanitized.
 5. **Session continuity:** A Windows Herdr client accesses the SAME Debian Core session created from Linux; viewer disconnect doesn't kill active process. Reboot is correctly described/tested.
-6. **Agent cooperation:** A small controlled example demonstrates helper launch, message/report, parent receipt and bounded task exit through actual \`hc\` behavior, without rewriting Herdr delegation.
+6. **Agent cooperation:** A small controlled example demonstrates helper launch, message/report, parent receipt and bounded task exit through actual `hc` behavior, without rewriting Herdr delegation.
 7. **User experience:** Agent Hub fits existing navigation near bottom, works on narrow screens, empty states and slow/failed connections, and provides safe Herdr handoff.
 8. **Notifications:** Validated events only, deduplicated, optional; no fabricated response-finished signal.
 9. **Performance:** Baseline vs adapter-disabled/idle/active measurements recorded; no significant unintended overhead and no interruption to device-control services.
@@ -253,7 +253,7 @@ Do not mark a gate passed without commands, logs (redacted), test output, or dir
 
 ## Existing repository test commands (verify against checkout)
 
-\`\`\`sh
+```sh
 # Nodus documentation currently lists these checks for its Expo 57 / Python tree:
 npm ci --ignore-scripts --no-audit --no-fund
 node scripts/patch-query-string.cjs
@@ -262,9 +262,9 @@ node --test --test-concurrency=1 tests/*.test.cjs
 python3 -m unittest discover -s backend -p 'test*.py'
 python3 -m unittest discover -s tests -p 'test_release_install.py'
 npx --no-install expo export --platform web --output-dir dist
-\`\`\`
+```
 
-Follow actual checkout CI/release scripts and \`AGENTS.md\`. Avoid running installers or real hardware power actions as unit tests. Add simulation tests for agent events and IPC errors.
+Follow actual checkout CI/release scripts and `AGENTS.md`. Avoid running installers or real hardware power actions as unit tests. Add simulation tests for agent events and IPC errors.
 
 ## Report to owner at each milestone
 
