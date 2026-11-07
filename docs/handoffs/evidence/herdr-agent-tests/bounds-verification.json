@@ -1,0 +1,44 @@
+{
+  "status": "bounds-fixes-exercised; final acceptance in review-final.json",
+  "regression_tests": {"egress": 15, "launcher": 5, "output_limits": 7, "failures": 0},
+  "existing_prototype_tests": {"tests": 26, "failures": 0},
+  "limits": {
+    "combined_capture_bytes": 65536,
+    "catalog_capture_bytes": 262144,
+    "worker_and_sandbox_json_read_bytes": 262144,
+    "namespace_regular_file_bytes": 8388608,
+    "offline_log_tail_bytes_each": 3000
+  },
+  "offline_hermes": {
+    "cli_seconds": 20.034,
+    "cli_exit": -9,
+    "timed_out": true,
+    "output_truncated": false,
+    "result_file_truncated": false,
+    "bootstrap_output_truncated": false,
+    "bootstrap_timed_out": false,
+    "file_limit_bytes": 8388608,
+    "egress_connection_attempts": 10,
+    "egress_connections": {},
+    "truncated_log_tails": ["agent.log", "errors.log"],
+    "sandbox_exit": 0,
+    "live_config_and_auth_unchanged": true
+  },
+  "offline_codex": {
+    "cli_seconds": 20.032,
+    "cli_exit": -9,
+    "timed_out": true,
+    "output_truncated": false,
+    "result_file_truncated": false,
+    "bootstrap_output_truncated": false,
+    "bootstrap_timed_out": false,
+    "file_limit_bytes": 8388608,
+    "egress_connection_attempts": 37,
+    "egress_connections": {},
+    "sandbox_exit": 0,
+    "live_config_and_auth_unchanged": true
+  },
+  "real_agent_cooperation_gate": "not_passed",
+  "additional_credentialed_inference": false,
+  "production_changes": false
+}

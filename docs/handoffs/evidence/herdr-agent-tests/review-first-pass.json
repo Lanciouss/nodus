@@ -1,0 +1,12 @@
+{
+  "status": "failed-and-incomplete",
+  "commit_allowed": false,
+  "reviewed_scope": ["spikes/002-agent-smoke/run_agents.py", "spikes/002-agent-smoke/inside.py"],
+  "findings": [
+    {"category": "security", "location": "run_agents.py bootstrap diagnostics", "issue": "Truncation precedes credential redaction, allowing a token suffix at the cutoff to survive exact replacement."},
+    {"category": "output-bounds", "location": "run_agents.py and inside.py subprocess/file capture", "issue": "capture_output and whole-file reads are not byte-bounded by a later diagnostic slice."}
+  ],
+  "independently_reported_tests": {"command": "python3 -W error::ResourceWarning -m unittest test_egress test_launcher", "passed": 20},
+  "review_incomplete_reason": "A grouped read of README.md, egress.py, test_egress.py and test_launcher.py was blocked when execute_code approval was withdrawn before an answer. That read was not retried.",
+  "next": "Fix the two findings within approved diagnostic-edit scope; obtain renewed approval before resuming the blocked review reads. No additional credentialed inference."
+}

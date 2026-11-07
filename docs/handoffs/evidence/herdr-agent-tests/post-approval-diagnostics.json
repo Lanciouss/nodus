@@ -1,0 +1,61 @@
+{
+  "codex_catalog": {
+    "mode": "codex-catalog",
+    "result": "catalog-diagnostic",
+    "exit_code": 0,
+    "namespace_isolation": true,
+    "native_status_states": [],
+    "sandbox_exit": 0,
+    "egress_connections": {
+      "chatgpt.com": 1
+    },
+    "live_config_and_auth_unchanged": true,
+    "catalog_json_received": true,
+    "catalog_shape": "dict"
+  },
+  "offline_hermes": {
+    "mode": "offline-hermes",
+    "result": "failed",
+    "exit_code": -9,
+    "seconds": 20.032,
+    "timed_out": true,
+    "namespace_isolation": true,
+    "native_status_states": [],
+    "expected_response": false,
+    "parent_received_actual_response": false,
+    "child_parent_link": true,
+    "sandbox_exit": 0,
+    "egress_connections": {},
+    "egress_connection_attempts": 10,
+    "live_config_and_auth_unchanged": true,
+    "log_names_captured": [
+      "agent.log",
+      "errors.log",
+      "gateway-exit-diag.log",
+      "gateway-stdio.log",
+      "gateway.log",
+      "gateway_faulthandler.log"
+    ],
+    "proxy_error_in_agent_log": true,
+    "configured_model_seen": true
+  },
+  "offline_codex": {
+    "mode": "offline-codex",
+    "result": "failed",
+    "exit_code": -9,
+    "seconds": 20.064,
+    "timed_out": true,
+    "namespace_isolation": true,
+    "native_status_states": [],
+    "expected_response": false,
+    "parent_received_actual_response": false,
+    "child_parent_link": true,
+    "sandbox_exit": 0,
+    "egress_connections": {},
+    "egress_connection_attempts": 37,
+    "live_config_and_auth_unchanged": true,
+    "captured_diagnostic_characters": 3538,
+    "proxy_connect_403_seen": true
+  },
+  "real_agent_gate": "not_passed"
+}

@@ -1,0 +1,58 @@
+{
+  "gate": "real-agent-cooperation-not-passed",
+  "codex": {
+    "mode": "codex",
+    "namespace_isolation": true,
+    "native_status_states": [],
+    "expected_response": false,
+    "timed_out": false,
+    "cli_pid": 27,
+    "exit_code": 1,
+    "seconds": 4.373,
+    "parent_received_actual_response": false,
+    "child_parent_link": true,
+    "result": "failed",
+    "model": "Codex CLI default; not overridden",
+    "sandbox_exit": 0,
+    "egress_connections": {"chatgpt.com": 7},
+    "live_config_and_auth_unchanged": true
+  },
+  "hermes": {
+    "mode": "hermes",
+    "namespace_isolation": true,
+    "native_status_states": [],
+    "expected_response": false,
+    "timed_out": true,
+    "cli_pid": 32,
+    "exit_code": -9,
+    "seconds": 55.008,
+    "parent_received_actual_response": false,
+    "child_parent_link": true,
+    "result": "failed",
+    "model": "gpt-6-astra",
+    "sandbox_exit": 0,
+    "egress_connections": {},
+    "live_config_and_auth_unchanged": true
+  },
+  "offline_hermes_diagnosis": [
+    {"attempt": 1, "seconds": 20.017, "timed_out": true, "finding": "first-run setup guard awaiting TTY input", "egress_connections": {}},
+    {"attempt": 2, "seconds": 3.37, "timed_out": false, "exit_code": 1, "finding": "unknown toolset no_tools; message was not sent", "egress_connections": {}},
+    {"attempt": 3, "seconds": 20.032, "timed_out": true, "finding": "gateway conversation pump while all egress was denied", "egress_connections": {}}
+  ],
+  "read_only_codex_catalog_diagnostic": {
+    "inference": false,
+    "http_status": 200,
+    "content_type": "application/json",
+    "challenge": null,
+    "html_response": false
+  },
+  "preflight": {
+    "codex_exit": 0,
+    "hermes_exit": 0,
+    "tls_head_status": {"agentrouter.org": 200, "chatgpt.com": 403},
+    "egress_connections": {"agentrouter.org": 1, "chatgpt.com": 1},
+    "live_config_and_auth_unchanged": true
+  },
+  "offline_tests": {"egress": 15, "launcher": 1, "failures": 0},
+  "additional_diagnostic_edits": "not executed: tool approval timed out"
+}

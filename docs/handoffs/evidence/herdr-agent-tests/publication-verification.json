@@ -1,0 +1,19 @@
+{
+  "publication_tests": {"passed": 5, "failures": 0},
+  "all_harness_tests": {"passed": 32, "failures": 0, "verified_from_spike_and_repository_root": true},
+  "post_fix_offline_probe": {
+    "mode": "offline-hermes",
+    "result": "failed",
+    "sandbox_exit": 0,
+    "seconds": 20.033,
+    "timed_out": true,
+    "file_limit_bytes": 8388608,
+    "egress_connections": {},
+    "egress_connection_attempts": 8,
+    "child_parent_link": true,
+    "result_file_truncated": false,
+    "bootstrap_output_truncated": false,
+    "live_config_and_auth_unchanged": true
+  },
+  "interpretation": "Atomic result was published and parsed successfully after the intentional offline timeout. No remote inference or real-agent success is established."
+}

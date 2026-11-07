@@ -103,7 +103,10 @@ Configuration-only Nodus backups; Herdr session state/credentials excluded unles
   Missing-core reads do not autostart Herdr. Do not deploy the spike directly.
 - Installed Codex rejects hc's documented `--no-daemon`; the active Hermes model
   differs from the handover. Neither provider configuration was changed.
-  Resolve compatibility separately before controlled authenticated-agent tests.
+  Keep compatibility testing isolated. See
+  `docs/handoffs/NODUS_HERDR_AGENT_TEST_RESULTS.md` for attempted agent tests and
+  verified bounded diagnostics. Real responses/status/cooperation remain an
+  open gate; additional credentialed inference needs separate owner approval.
 
 ## Maintain this context
 
