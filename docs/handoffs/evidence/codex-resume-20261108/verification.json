@@ -1,0 +1,71 @@
+{
+  "kind": "codex-resumption-verification",
+  "date": "2026-11-08",
+  "sourceCheckpoint": "91564a4d53cfeabebeb218e345e3f7e59f283f4d",
+  "productionChanged": false,
+  "frontendChanged": false,
+  "inferenceCalls": 0,
+  "environment": {
+    "python": "3.11.16",
+    "aiohttp": "3.14.3",
+    "jsonschema": "4.26.0",
+    "node": "24.21.0",
+    "kernel": "7.2.11-arch1-1"
+  },
+  "checks": {
+    "backend": {
+      "tests": 148,
+      "failures": 1,
+      "seconds": 44.659,
+      "blockingFailure": "Inherited Lifecycle.run stub, test_install_stages_separated_code_preserves_original_and_is_repeatable"
+    },
+    "contract": {
+      "tests": 3,
+      "result": "PASS"
+    },
+    "httpRegressions": {
+      "tests": 12,
+      "result": "PASS",
+      "resourceWarnings": "error"
+    },
+    "workerRegressions": {
+      "tests": 12,
+      "result": "PASS",
+      "resourceWarnings": "error"
+    },
+    "node": {
+      "tests": 63,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typescript": {
+      "exit": 0
+    },
+    "existingInstallerFixtures": {
+      "tests": 7,
+      "result": "PASS",
+      "productionInstall": false
+    },
+    "packageFixture": {
+      "tests": 1,
+      "result": "PASS"
+    },
+    "isolatedRunnerUnits": {
+      "tests": 3,
+      "result": "PASS"
+    },
+    "realCoreComponent": {
+      "tests": 1,
+      "seconds": 10.095,
+      "result": "PASS",
+      "productionCliAccepted": false
+    },
+    "unitOfflineValidation": {
+      "exit": 0,
+      "unitStarted": false
+    }
+  },
+  "independentFinalReview": "PENDING",
+  "rawLogsCommitted": false,
+  "initialEnvironmentFailure": "Public /tmp ancestry correctly refused; private TMPDIR rerun performed without weakening validators"
+}

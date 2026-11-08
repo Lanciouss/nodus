@@ -1,0 +1,31 @@
+{
+  "kind": "parent-executed-postfix-verification",
+  "independent_rereview": "pending",
+  "production_deployment": false,
+  "checks": [
+    {
+      "name": "backend",
+      "tests": 143,
+      "seconds": 45.457,
+      "result": "OK"
+    },
+    {
+      "name": "strict-hub",
+      "tests": 34,
+      "seconds": 15.919,
+      "result": "OK"
+    },
+    {
+      "name": "installer",
+      "tests": 7,
+      "seconds": 0.137,
+      "result": "OK"
+    },
+    {
+      "name": "real-core-component",
+      "tests": 1,
+      "seconds": 9.889,
+      "result": "OK"
+    }
+  ]
+}

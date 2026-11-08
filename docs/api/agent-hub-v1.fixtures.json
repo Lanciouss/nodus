@@ -1,0 +1,5145 @@
+{
+  "fixtureOnly": true,
+  "description": "Synthetic metadata and frozen time; no Herdr socket, provider, installed state or credentials.",
+  "cases": {
+    "disabled": {
+      "now": 1700000000.25,
+      "scenario": "disabled",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": null,
+        "connection": "disabled",
+        "publishedAt": null,
+        "observedAt": null,
+        "cursor": 0,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [],
+        "events": []
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": null,
+        "connection": "disabled",
+        "publishedAt": null,
+        "observedAt": null,
+        "cursor": 0,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [],
+        "counts": {
+          "total": 0,
+          "live": 0,
+          "finished": 0,
+          "idle": 0,
+          "working": 0,
+          "done": 0,
+          "blocked": 0,
+          "error": 0,
+          "unknown": 0
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": true,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": null,
+        "connection": "disabled",
+        "stale": true,
+        "cursor": 0,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": []
+      }
+    },
+    "unconfigured": {
+      "now": 1700000000.25,
+      "scenario": "unconfigured",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": null,
+        "connection": "unconfigured",
+        "publishedAt": null,
+        "observedAt": null,
+        "cursor": 0,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [],
+        "events": []
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": null,
+        "connection": "unconfigured",
+        "publishedAt": null,
+        "observedAt": null,
+        "cursor": 0,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [],
+        "counts": {
+          "total": 0,
+          "live": 0,
+          "finished": 0,
+          "idle": 0,
+          "working": 0,
+          "done": 0,
+          "blocked": 0,
+          "error": 0,
+          "unknown": 0
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": true,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": null,
+        "connection": "unconfigured",
+        "stale": true,
+        "cursor": 0,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": []
+      }
+    },
+    "incompatible": {
+      "now": 1700000000.25,
+      "scenario": "incompatible",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "incompatible",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "incompatible",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "incompatible",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "offline": {
+      "now": 1700000000.25,
+      "scenario": "offline",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "offline",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "offline",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "offline",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "offline-stale": {
+      "now": 1700000000.25,
+      "scenario": "offline-stale",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "offline",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1699999940.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ]
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "offline",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1699999940.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": true,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "offline",
+        "stale": true,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ]
+      }
+    },
+    "stale": {
+      "now": 1700000000.25,
+      "scenario": "stale",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1699999940.25,
+        "observedAt": 1699999940.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ]
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "stale",
+        "publishedAt": 1699999940.25,
+        "observedAt": 1699999940.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": true,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "stale",
+        "stale": true,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1699999940.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1699999940.25
+          }
+        ]
+      }
+    },
+    "online-empty": {
+      "now": 1700000000.25,
+      "scenario": "online-empty",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 0,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [],
+        "events": []
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 0,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [],
+        "counts": {
+          "total": 0,
+          "live": 0,
+          "finished": 0,
+          "idle": 0,
+          "working": 0,
+          "done": 0,
+          "blocked": 0,
+          "error": 0,
+          "unknown": 0
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 0,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": []
+      }
+    },
+    "all-statuses": {
+      "now": 1700000000.25,
+      "scenario": "all-statuses",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "truncated": {
+      "now": 1700000000.25,
+      "scenario": "truncated",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 40,
+        "floor": 8,
+        "sessionsTruncated": true,
+        "eventsTruncated": true,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a89a0a8ea9f2d68d05f64af4d3ecadf48f77c1e907490fd5ccdb28aee06491c0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "67c12b908454f7c307d308e6d57174c843cd8c763f546ec1c6313c4efe20599a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a9a5f4d6dc5febd82a429c3d49d5dc956bc83e4e8de826e6c1dea8b5cef8ce83",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "cea5c0000ebed9df9df0c1cce3a81ef980a67d8436cd42d304c67137b603e3df",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c23c0a5492b12d1e15e3dc29dff48e96ed46c43c3bd9369d478b8a9722cddf5d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8aec8baf00c6b77b20c22a432bbcdd97f305c7e8cee8004a40f4c9833dbc8ee9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "761bdfc0969b4412d1e224b5a01dfd12611621e652566edee771a853ff05c3de",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45a08fc6879f90772586221230a9dafb83ec2d48226b2c3202a1c58f90fb7aac",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3b0b98446b436c8232f0978fbb5b43451ee27e83d06edf79b55ab2151d402c89",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "63ce2e316f4c4761d6f9ddccf361a30e4f947d40331f4e4c52d987e7cc689679",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7f6c40340378e2d0aed7926c5cf0cd370a429fa76a9b9c435dc4cb659b1ee607",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b1bec9f0530fbecb2bd2ae170c2330a27eb6924f7d52af52229d14a295e0c7b1",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "995007a3d42ab84c7ded0a4d6697dbf35a221dca601250ddb22c000a7b20e136",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "469515e4c0f1b4ebccf179347fb4b97119a7998eb4f4848b9a7980b1ff494467",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c76525017eca425552db8fdc052e9d467bc6e697c225f6e095ed165e85872b79",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d2af755ba36cb6cbb0b8bc203000b08880dc42c77161fd1d71b671ef4028177e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6201c8c48ebfbf93f68e142a486224c642e5fbea5eebc0bfd8f7b8486166b9e3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c5e9f3b6c8d1f9c6099facb550762eb82d82f12802707b11630e030ad10000a8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c1ad5bc3889b60e276c95b26c34c12ae1a4aa79c6c7d31c0a2c853f82d19da92",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6bcc8541c897c273d732feb2b8b18f3b1cc8e446b9a291fa687107c1c21d46e7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4935c0045d739e7d571c26e23e02c0381e350151d57d546409a402b9aa84762e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5786943fa954f44caf12d425c77a6ea4c68a0d3a956b9e754388dd8e1ad03f85",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "44b65c27d3b417b2e85b2c680f1b061caaf4eb00112bdd86a2d7d8b952dbaa17",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "e8bc9c0ab9baceddb5b18c9c1fa3f2f4760512485e815b70deb2936f17ad8d72",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "26bd87f3f6e79a2510f85447f77f2153daff45877475309bced101dd6a6ccd49",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a1cdc8cfd9cd844ccc921a7ce8793aabea7d007d75b3b3acc9621b8fd2632b68",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ad1b6094a73a01d756bc437d57a945a4c9316ff3d0d451dff3c87eb93ca29b4d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ccd5b23d640d39c7271f8d26a5710366ed6ca4f0012fe8f363b3e2ee4cd52d09",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f474ffb21d84cd5fb95738a1b54597fcc03db3c2a64cdf625e59649c5fe1ed21",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "71197b8518f3ff2d53e5b595c4d8f188da291b4f34274b883c173edbb891ba97",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1559acafc95b6837da83ac9f0b034446eee7ef71dad3fdd93f9bd0c0882a3668",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3d6e4e403785ba7e0a00cb1f042d49a4fa2bcc7edec3a058eacd3f5d6a64397c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "12b2474c513e4af109e96bcc178d56d80ca6873bb3c1e2a017d6312576022fb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "df1ad2730fc05fe636411aac419fd39d4e225e3dd69a40254cd6c52528f68b84",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5490309bd215012a5cbce0f5006df0f7201313c29f20a518943123855393a7ba",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "448a29dfdc4706eefa6343ce9a5fd9b0864b8050808091a2d5b82c40eb349ade",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9ecedc797c80c65a5557def46ffe21720f395fc8074ed2aa1d83b703596d3a27",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "db6514b9fcee71964f74360e028aab88ecfce40d1f666ebc8661bf2fefc587ea",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4ab3a9b9b8e97714b25878c21bf10476090796f736f396e823ef8d86c7e15919",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7337a98072fef1424433a1f0e894a4cfecb4788a50eb4bc01833919e05a9d9ff",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9c4cfa2632f4d7a0fe6a2d5bfc6870a71f44eb2e03318365aec64de68eadb3d8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ce453436b45008dca4fc43c31d94a2011c685ac8128b033813bf86bba1d8f117",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "84014e25877cb89df1cc236c873d344550a4dfafd383d55a0cadf4eedf4242a4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "338a0fb6670b9e44d1ecacc6fbb38135b8bb01fb4f033cd450d934cc09f763e2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "974eb0b343649ccb2c667100a05e909c2691e396bbcb8d3e61eb98941684629c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d0320fc5edb34f063a07cf956eea188bc705d9e90f91f5ae3d81e121156e24bd",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1c679a7cc0dcddd68f6715f766128a837225ec0eced56bc090a55102c71ce912",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8792f5e45f77efe2d8e6db7bc81893646db1ec17fb280e3b5b75b764cfff03f7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d9c410fe40357fdca2adc7c18316d2a9d1ac238448a986261fd6287a7c391641",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "0f89697adec5bfef7b2e908d6cf2ebf7239fefe928cfe8d21520a4d55c73d1c9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "19804ba2c8f383d1b81d2647209f06c8ff56eadcf4339f36f7de990a1062edb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f2c93bc25daa48dcb9189083edc86c592092047d2d70ef6e08e0da6391db262f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "dd56c10d0bdd61eab1f66d22eda043151f8e7a47ca2045173a144e79c0c7976a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "639a6b0c66f3ebb9647f6d62ab2ee11ef230ee6feb9716a85d78fe050b2a335d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a381a216c35185508812ed489ae81d90583c2602a939a6c51521034c807d4989",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "95e707c83699e9fc7a0dbb8049cd31da91503c89c9dfbb8e6675e9186e9c71a2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "daed1c31f7f628e072debbc6c32c4c86f6097c6c9263fda2d55e2133521b9033",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f8985c2369889f081e6422fe09426c34f82c9ac3c87ae2dae5a1b52983620bc0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 9,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 10,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 11,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 12,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 13,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 14,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 15,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 16,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 17,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 18,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 19,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 20,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 21,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 22,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 23,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 24,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 25,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 26,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 27,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 28,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 29,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 30,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 31,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 32,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 33,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 34,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 35,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 36,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 37,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 38,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 39,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 40,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 40,
+        "floor": 8,
+        "sessionsTruncated": true,
+        "eventsTruncated": true,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a89a0a8ea9f2d68d05f64af4d3ecadf48f77c1e907490fd5ccdb28aee06491c0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "67c12b908454f7c307d308e6d57174c843cd8c763f546ec1c6313c4efe20599a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a9a5f4d6dc5febd82a429c3d49d5dc956bc83e4e8de826e6c1dea8b5cef8ce83",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "cea5c0000ebed9df9df0c1cce3a81ef980a67d8436cd42d304c67137b603e3df",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c23c0a5492b12d1e15e3dc29dff48e96ed46c43c3bd9369d478b8a9722cddf5d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8aec8baf00c6b77b20c22a432bbcdd97f305c7e8cee8004a40f4c9833dbc8ee9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "761bdfc0969b4412d1e224b5a01dfd12611621e652566edee771a853ff05c3de",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45a08fc6879f90772586221230a9dafb83ec2d48226b2c3202a1c58f90fb7aac",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3b0b98446b436c8232f0978fbb5b43451ee27e83d06edf79b55ab2151d402c89",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "63ce2e316f4c4761d6f9ddccf361a30e4f947d40331f4e4c52d987e7cc689679",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7f6c40340378e2d0aed7926c5cf0cd370a429fa76a9b9c435dc4cb659b1ee607",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b1bec9f0530fbecb2bd2ae170c2330a27eb6924f7d52af52229d14a295e0c7b1",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "995007a3d42ab84c7ded0a4d6697dbf35a221dca601250ddb22c000a7b20e136",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "469515e4c0f1b4ebccf179347fb4b97119a7998eb4f4848b9a7980b1ff494467",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c76525017eca425552db8fdc052e9d467bc6e697c225f6e095ed165e85872b79",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d2af755ba36cb6cbb0b8bc203000b08880dc42c77161fd1d71b671ef4028177e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6201c8c48ebfbf93f68e142a486224c642e5fbea5eebc0bfd8f7b8486166b9e3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c5e9f3b6c8d1f9c6099facb550762eb82d82f12802707b11630e030ad10000a8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c1ad5bc3889b60e276c95b26c34c12ae1a4aa79c6c7d31c0a2c853f82d19da92",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6bcc8541c897c273d732feb2b8b18f3b1cc8e446b9a291fa687107c1c21d46e7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4935c0045d739e7d571c26e23e02c0381e350151d57d546409a402b9aa84762e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5786943fa954f44caf12d425c77a6ea4c68a0d3a956b9e754388dd8e1ad03f85",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "44b65c27d3b417b2e85b2c680f1b061caaf4eb00112bdd86a2d7d8b952dbaa17",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "e8bc9c0ab9baceddb5b18c9c1fa3f2f4760512485e815b70deb2936f17ad8d72",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "26bd87f3f6e79a2510f85447f77f2153daff45877475309bced101dd6a6ccd49",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a1cdc8cfd9cd844ccc921a7ce8793aabea7d007d75b3b3acc9621b8fd2632b68",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ad1b6094a73a01d756bc437d57a945a4c9316ff3d0d451dff3c87eb93ca29b4d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ccd5b23d640d39c7271f8d26a5710366ed6ca4f0012fe8f363b3e2ee4cd52d09",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f474ffb21d84cd5fb95738a1b54597fcc03db3c2a64cdf625e59649c5fe1ed21",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "71197b8518f3ff2d53e5b595c4d8f188da291b4f34274b883c173edbb891ba97",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1559acafc95b6837da83ac9f0b034446eee7ef71dad3fdd93f9bd0c0882a3668",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3d6e4e403785ba7e0a00cb1f042d49a4fa2bcc7edec3a058eacd3f5d6a64397c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "12b2474c513e4af109e96bcc178d56d80ca6873bb3c1e2a017d6312576022fb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "df1ad2730fc05fe636411aac419fd39d4e225e3dd69a40254cd6c52528f68b84",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5490309bd215012a5cbce0f5006df0f7201313c29f20a518943123855393a7ba",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "448a29dfdc4706eefa6343ce9a5fd9b0864b8050808091a2d5b82c40eb349ade",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9ecedc797c80c65a5557def46ffe21720f395fc8074ed2aa1d83b703596d3a27",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "db6514b9fcee71964f74360e028aab88ecfce40d1f666ebc8661bf2fefc587ea",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4ab3a9b9b8e97714b25878c21bf10476090796f736f396e823ef8d86c7e15919",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7337a98072fef1424433a1f0e894a4cfecb4788a50eb4bc01833919e05a9d9ff",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9c4cfa2632f4d7a0fe6a2d5bfc6870a71f44eb2e03318365aec64de68eadb3d8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ce453436b45008dca4fc43c31d94a2011c685ac8128b033813bf86bba1d8f117",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "84014e25877cb89df1cc236c873d344550a4dfafd383d55a0cadf4eedf4242a4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "338a0fb6670b9e44d1ecacc6fbb38135b8bb01fb4f033cd450d934cc09f763e2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "974eb0b343649ccb2c667100a05e909c2691e396bbcb8d3e61eb98941684629c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d0320fc5edb34f063a07cf956eea188bc705d9e90f91f5ae3d81e121156e24bd",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1c679a7cc0dcddd68f6715f766128a837225ec0eced56bc090a55102c71ce912",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8792f5e45f77efe2d8e6db7bc81893646db1ec17fb280e3b5b75b764cfff03f7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d9c410fe40357fdca2adc7c18316d2a9d1ac238448a986261fd6287a7c391641",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "0f89697adec5bfef7b2e908d6cf2ebf7239fefe928cfe8d21520a4d55c73d1c9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "19804ba2c8f383d1b81d2647209f06c8ff56eadcf4339f36f7de990a1062edb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f2c93bc25daa48dcb9189083edc86c592092047d2d70ef6e08e0da6391db262f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "dd56c10d0bdd61eab1f66d22eda043151f8e7a47ca2045173a144e79c0c7976a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "639a6b0c66f3ebb9647f6d62ab2ee11ef230ee6feb9716a85d78fe050b2a335d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a381a216c35185508812ed489ae81d90583c2602a939a6c51521034c807d4989",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "95e707c83699e9fc7a0dbb8049cd31da91503c89c9dfbb8e6675e9186e9c71a2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "daed1c31f7f628e072debbc6c32c4c86f6097c6c9263fda2d55e2133521b9033",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f8985c2369889f081e6422fe09426c34f82c9ac3c87ae2dae5a1b52983620bc0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 64,
+          "live": 64,
+          "finished": 0,
+          "idle": 0,
+          "working": 1,
+          "done": 0,
+          "blocked": 0,
+          "error": 0,
+          "unknown": 63
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 40,
+        "floor": 8,
+        "eventsTruncated": true,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 9,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 10,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 11,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 12,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 13,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 14,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 15,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 16,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 17,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 18,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 19,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 20,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 21,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 22,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 23,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 24,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 25,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 26,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 27,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 28,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 29,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 30,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 31,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 32,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 33,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 34,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 35,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 36,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 37,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 38,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 39,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 40,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "reset-generation": {
+      "now": 1700000000.25,
+      "scenario": "all-statuses",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "generation=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&cursor=0",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "reset-ahead": {
+      "now": 1700000000.25,
+      "scenario": "all-statuses",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "generation=ffffffffffffffffffffffffffffffff&cursor=7",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "reset-below-floor": {
+      "now": 1700000000.25,
+      "scenario": "truncated",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 40,
+        "floor": 8,
+        "sessionsTruncated": true,
+        "eventsTruncated": true,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a89a0a8ea9f2d68d05f64af4d3ecadf48f77c1e907490fd5ccdb28aee06491c0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "67c12b908454f7c307d308e6d57174c843cd8c763f546ec1c6313c4efe20599a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a9a5f4d6dc5febd82a429c3d49d5dc956bc83e4e8de826e6c1dea8b5cef8ce83",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "cea5c0000ebed9df9df0c1cce3a81ef980a67d8436cd42d304c67137b603e3df",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c23c0a5492b12d1e15e3dc29dff48e96ed46c43c3bd9369d478b8a9722cddf5d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8aec8baf00c6b77b20c22a432bbcdd97f305c7e8cee8004a40f4c9833dbc8ee9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "761bdfc0969b4412d1e224b5a01dfd12611621e652566edee771a853ff05c3de",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45a08fc6879f90772586221230a9dafb83ec2d48226b2c3202a1c58f90fb7aac",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3b0b98446b436c8232f0978fbb5b43451ee27e83d06edf79b55ab2151d402c89",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "63ce2e316f4c4761d6f9ddccf361a30e4f947d40331f4e4c52d987e7cc689679",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7f6c40340378e2d0aed7926c5cf0cd370a429fa76a9b9c435dc4cb659b1ee607",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b1bec9f0530fbecb2bd2ae170c2330a27eb6924f7d52af52229d14a295e0c7b1",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "995007a3d42ab84c7ded0a4d6697dbf35a221dca601250ddb22c000a7b20e136",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "469515e4c0f1b4ebccf179347fb4b97119a7998eb4f4848b9a7980b1ff494467",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c76525017eca425552db8fdc052e9d467bc6e697c225f6e095ed165e85872b79",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d2af755ba36cb6cbb0b8bc203000b08880dc42c77161fd1d71b671ef4028177e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6201c8c48ebfbf93f68e142a486224c642e5fbea5eebc0bfd8f7b8486166b9e3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c5e9f3b6c8d1f9c6099facb550762eb82d82f12802707b11630e030ad10000a8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c1ad5bc3889b60e276c95b26c34c12ae1a4aa79c6c7d31c0a2c853f82d19da92",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6bcc8541c897c273d732feb2b8b18f3b1cc8e446b9a291fa687107c1c21d46e7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4935c0045d739e7d571c26e23e02c0381e350151d57d546409a402b9aa84762e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5786943fa954f44caf12d425c77a6ea4c68a0d3a956b9e754388dd8e1ad03f85",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "44b65c27d3b417b2e85b2c680f1b061caaf4eb00112bdd86a2d7d8b952dbaa17",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "e8bc9c0ab9baceddb5b18c9c1fa3f2f4760512485e815b70deb2936f17ad8d72",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "26bd87f3f6e79a2510f85447f77f2153daff45877475309bced101dd6a6ccd49",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a1cdc8cfd9cd844ccc921a7ce8793aabea7d007d75b3b3acc9621b8fd2632b68",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ad1b6094a73a01d756bc437d57a945a4c9316ff3d0d451dff3c87eb93ca29b4d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ccd5b23d640d39c7271f8d26a5710366ed6ca4f0012fe8f363b3e2ee4cd52d09",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f474ffb21d84cd5fb95738a1b54597fcc03db3c2a64cdf625e59649c5fe1ed21",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "71197b8518f3ff2d53e5b595c4d8f188da291b4f34274b883c173edbb891ba97",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1559acafc95b6837da83ac9f0b034446eee7ef71dad3fdd93f9bd0c0882a3668",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3d6e4e403785ba7e0a00cb1f042d49a4fa2bcc7edec3a058eacd3f5d6a64397c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "12b2474c513e4af109e96bcc178d56d80ca6873bb3c1e2a017d6312576022fb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "df1ad2730fc05fe636411aac419fd39d4e225e3dd69a40254cd6c52528f68b84",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5490309bd215012a5cbce0f5006df0f7201313c29f20a518943123855393a7ba",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "448a29dfdc4706eefa6343ce9a5fd9b0864b8050808091a2d5b82c40eb349ade",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9ecedc797c80c65a5557def46ffe21720f395fc8074ed2aa1d83b703596d3a27",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "db6514b9fcee71964f74360e028aab88ecfce40d1f666ebc8661bf2fefc587ea",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4ab3a9b9b8e97714b25878c21bf10476090796f736f396e823ef8d86c7e15919",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7337a98072fef1424433a1f0e894a4cfecb4788a50eb4bc01833919e05a9d9ff",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9c4cfa2632f4d7a0fe6a2d5bfc6870a71f44eb2e03318365aec64de68eadb3d8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ce453436b45008dca4fc43c31d94a2011c685ac8128b033813bf86bba1d8f117",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "84014e25877cb89df1cc236c873d344550a4dfafd383d55a0cadf4eedf4242a4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "338a0fb6670b9e44d1ecacc6fbb38135b8bb01fb4f033cd450d934cc09f763e2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "974eb0b343649ccb2c667100a05e909c2691e396bbcb8d3e61eb98941684629c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d0320fc5edb34f063a07cf956eea188bc705d9e90f91f5ae3d81e121156e24bd",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1c679a7cc0dcddd68f6715f766128a837225ec0eced56bc090a55102c71ce912",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8792f5e45f77efe2d8e6db7bc81893646db1ec17fb280e3b5b75b764cfff03f7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d9c410fe40357fdca2adc7c18316d2a9d1ac238448a986261fd6287a7c391641",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "0f89697adec5bfef7b2e908d6cf2ebf7239fefe928cfe8d21520a4d55c73d1c9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "19804ba2c8f383d1b81d2647209f06c8ff56eadcf4339f36f7de990a1062edb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f2c93bc25daa48dcb9189083edc86c592092047d2d70ef6e08e0da6391db262f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "dd56c10d0bdd61eab1f66d22eda043151f8e7a47ca2045173a144e79c0c7976a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "639a6b0c66f3ebb9647f6d62ab2ee11ef230ee6feb9716a85d78fe050b2a335d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a381a216c35185508812ed489ae81d90583c2602a939a6c51521034c807d4989",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "95e707c83699e9fc7a0dbb8049cd31da91503c89c9dfbb8e6675e9186e9c71a2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "daed1c31f7f628e072debbc6c32c4c86f6097c6c9263fda2d55e2133521b9033",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f8985c2369889f081e6422fe09426c34f82c9ac3c87ae2dae5a1b52983620bc0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 9,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 10,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 11,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 12,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 13,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 14,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 15,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 16,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 17,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 18,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 19,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 20,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 21,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 22,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 23,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 24,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 25,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 26,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 27,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 28,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 29,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 30,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 31,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 32,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 33,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 34,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 35,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 36,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 37,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 38,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 39,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 40,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "generation=ffffffffffffffffffffffffffffffff&cursor=0",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 40,
+        "floor": 8,
+        "sessionsTruncated": true,
+        "eventsTruncated": true,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a89a0a8ea9f2d68d05f64af4d3ecadf48f77c1e907490fd5ccdb28aee06491c0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "67c12b908454f7c307d308e6d57174c843cd8c763f546ec1c6313c4efe20599a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a9a5f4d6dc5febd82a429c3d49d5dc956bc83e4e8de826e6c1dea8b5cef8ce83",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "cea5c0000ebed9df9df0c1cce3a81ef980a67d8436cd42d304c67137b603e3df",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c23c0a5492b12d1e15e3dc29dff48e96ed46c43c3bd9369d478b8a9722cddf5d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8aec8baf00c6b77b20c22a432bbcdd97f305c7e8cee8004a40f4c9833dbc8ee9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "761bdfc0969b4412d1e224b5a01dfd12611621e652566edee771a853ff05c3de",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45a08fc6879f90772586221230a9dafb83ec2d48226b2c3202a1c58f90fb7aac",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3b0b98446b436c8232f0978fbb5b43451ee27e83d06edf79b55ab2151d402c89",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "63ce2e316f4c4761d6f9ddccf361a30e4f947d40331f4e4c52d987e7cc689679",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7f6c40340378e2d0aed7926c5cf0cd370a429fa76a9b9c435dc4cb659b1ee607",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b1bec9f0530fbecb2bd2ae170c2330a27eb6924f7d52af52229d14a295e0c7b1",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "995007a3d42ab84c7ded0a4d6697dbf35a221dca601250ddb22c000a7b20e136",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "469515e4c0f1b4ebccf179347fb4b97119a7998eb4f4848b9a7980b1ff494467",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c76525017eca425552db8fdc052e9d467bc6e697c225f6e095ed165e85872b79",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d2af755ba36cb6cbb0b8bc203000b08880dc42c77161fd1d71b671ef4028177e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6201c8c48ebfbf93f68e142a486224c642e5fbea5eebc0bfd8f7b8486166b9e3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c5e9f3b6c8d1f9c6099facb550762eb82d82f12802707b11630e030ad10000a8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "c1ad5bc3889b60e276c95b26c34c12ae1a4aa79c6c7d31c0a2c853f82d19da92",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "6bcc8541c897c273d732feb2b8b18f3b1cc8e446b9a291fa687107c1c21d46e7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4935c0045d739e7d571c26e23e02c0381e350151d57d546409a402b9aa84762e",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5786943fa954f44caf12d425c77a6ea4c68a0d3a956b9e754388dd8e1ad03f85",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "44b65c27d3b417b2e85b2c680f1b061caaf4eb00112bdd86a2d7d8b952dbaa17",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "e8bc9c0ab9baceddb5b18c9c1fa3f2f4760512485e815b70deb2936f17ad8d72",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "26bd87f3f6e79a2510f85447f77f2153daff45877475309bced101dd6a6ccd49",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a1cdc8cfd9cd844ccc921a7ce8793aabea7d007d75b3b3acc9621b8fd2632b68",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ad1b6094a73a01d756bc437d57a945a4c9316ff3d0d451dff3c87eb93ca29b4d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ccd5b23d640d39c7271f8d26a5710366ed6ca4f0012fe8f363b3e2ee4cd52d09",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f474ffb21d84cd5fb95738a1b54597fcc03db3c2a64cdf625e59649c5fe1ed21",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "71197b8518f3ff2d53e5b595c4d8f188da291b4f34274b883c173edbb891ba97",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1559acafc95b6837da83ac9f0b034446eee7ef71dad3fdd93f9bd0c0882a3668",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "3d6e4e403785ba7e0a00cb1f042d49a4fa2bcc7edec3a058eacd3f5d6a64397c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "12b2474c513e4af109e96bcc178d56d80ca6873bb3c1e2a017d6312576022fb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "df1ad2730fc05fe636411aac419fd39d4e225e3dd69a40254cd6c52528f68b84",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5490309bd215012a5cbce0f5006df0f7201313c29f20a518943123855393a7ba",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "448a29dfdc4706eefa6343ce9a5fd9b0864b8050808091a2d5b82c40eb349ade",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9ecedc797c80c65a5557def46ffe21720f395fc8074ed2aa1d83b703596d3a27",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "db6514b9fcee71964f74360e028aab88ecfce40d1f666ebc8661bf2fefc587ea",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "4ab3a9b9b8e97714b25878c21bf10476090796f736f396e823ef8d86c7e15919",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "7337a98072fef1424433a1f0e894a4cfecb4788a50eb4bc01833919e05a9d9ff",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "9c4cfa2632f4d7a0fe6a2d5bfc6870a71f44eb2e03318365aec64de68eadb3d8",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ce453436b45008dca4fc43c31d94a2011c685ac8128b033813bf86bba1d8f117",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "84014e25877cb89df1cc236c873d344550a4dfafd383d55a0cadf4eedf4242a4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "338a0fb6670b9e44d1ecacc6fbb38135b8bb01fb4f033cd450d934cc09f763e2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "974eb0b343649ccb2c667100a05e909c2691e396bbcb8d3e61eb98941684629c",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d0320fc5edb34f063a07cf956eea188bc705d9e90f91f5ae3d81e121156e24bd",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "1c679a7cc0dcddd68f6715f766128a837225ec0eced56bc090a55102c71ce912",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "8792f5e45f77efe2d8e6db7bc81893646db1ec17fb280e3b5b75b764cfff03f7",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "d9c410fe40357fdca2adc7c18316d2a9d1ac238448a986261fd6287a7c391641",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "0f89697adec5bfef7b2e908d6cf2ebf7239fefe928cfe8d21520a4d55c73d1c9",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "19804ba2c8f383d1b81d2647209f06c8ff56eadcf4339f36f7de990a1062edb3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f2c93bc25daa48dcb9189083edc86c592092047d2d70ef6e08e0da6391db262f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "dd56c10d0bdd61eab1f66d22eda043151f8e7a47ca2045173a144e79c0c7976a",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "639a6b0c66f3ebb9647f6d62ab2ee11ef230ee6feb9716a85d78fe050b2a335d",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "a381a216c35185508812ed489ae81d90583c2602a939a6c51521034c807d4989",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "95e707c83699e9fc7a0dbb8049cd31da91503c89c9dfbb8e6675e9186e9c71a2",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "daed1c31f7f628e072debbc6c32c4c86f6097c6c9263fda2d55e2133521b9033",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "f8985c2369889f081e6422fe09426c34f82c9ac3c87ae2dae5a1b52983620bc0",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 64,
+          "live": 64,
+          "finished": 0,
+          "idle": 0,
+          "working": 1,
+          "done": 0,
+          "blocked": 0,
+          "error": 0,
+          "unknown": 63
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 40,
+        "floor": 8,
+        "eventsTruncated": true,
+        "reset": true,
+        "events": [
+          {
+            "cursor": 9,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 10,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 11,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 12,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 13,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 14,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 15,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 16,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 17,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 18,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 19,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 20,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 21,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 22,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 23,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 24,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 25,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 26,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 27,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 28,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 29,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 30,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 31,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 32,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 33,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 34,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 35,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 36,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 37,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 38,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 39,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 40,
+            "type": "status",
+            "sessionId": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "status": "working",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    },
+    "caught-up": {
+      "now": 1700000000.25,
+      "scenario": "all-statuses",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "generation=ffffffffffffffffffffffffffffffff&cursor=6",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": false,
+        "events": []
+      }
+    },
+    "delta": {
+      "now": 1700000000.25,
+      "scenario": "all-statuses",
+      "snapshot": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "events": [
+          {
+            "cursor": 1,
+            "type": "created",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 2,
+            "type": "restarted",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 3,
+            "type": "status",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 4,
+            "type": "finished",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      },
+      "query": "generation=ffffffffffffffffffffffffffffffff&cursor=4",
+      "overview": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "publishedAt": 1700000000.25,
+        "observedAt": 1700000000.25,
+        "cursor": 6,
+        "floor": 0,
+        "sessionsTruncated": false,
+        "eventsTruncated": false,
+        "sessions": [
+          {
+            "id": "938da99923b0cf5e32797dd7ba0f3e9de519435d00621601adbb1136d33cc7e4",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "idle",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "5499e43c7812fa637c1c6ece4967f396db789d10439b82d9e7b826c878a9f644",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "working",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "39cb73d633f0231bc4d27f23f2491a7df96e8d0854ea9e2e1021742f09f5c593",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "done",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "ea000b614e807765b9c8dc7fa56dda05b379f549b6ac1c5ad2df02cdb31c01b3",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "651b018e7da278caf2da181b5c1ce84d132a9b89abdda6b1945dcb97fce0592f",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "error",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "45764fd5a90a09818b0f0f2a442d40ee5d97c8a8ab2e42403cdc844ab9a31827",
+            "label": "Session",
+            "lifecycle": "live",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          },
+          {
+            "id": "b9e5370ebeb8e174f1cedc5c3705307674869eb35ad2bc06b45dda17c13a5b7a",
+            "label": "Session",
+            "lifecycle": "finished",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ],
+        "counts": {
+          "total": 7,
+          "live": 6,
+          "finished": 1,
+          "idle": 1,
+          "working": 1,
+          "done": 1,
+          "blocked": 1,
+          "error": 1,
+          "unknown": 2
+        },
+        "hostLabel": "Fixture agent host",
+        "stale": false,
+        "capabilities": {
+          "start": false,
+          "send": false,
+          "stop": false,
+          "approve": false
+        }
+      },
+      "events": {
+        "schemaVersion": 1,
+        "generation": "ffffffffffffffffffffffffffffffff",
+        "connection": "online",
+        "stale": false,
+        "cursor": 6,
+        "floor": 0,
+        "eventsTruncated": false,
+        "reset": false,
+        "events": [
+          {
+            "cursor": 5,
+            "type": "lost",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "blocked",
+            "observedAt": 1700000000.25
+          },
+          {
+            "cursor": 6,
+            "type": "removed",
+            "sessionId": "76d2bf56aab5c7a00bf36fec8e68a6f442fac12b2db8ed129c9351623ed917da",
+            "status": "unknown",
+            "observedAt": 1700000000.25
+          }
+        ]
+      }
+    }
+  }
+}

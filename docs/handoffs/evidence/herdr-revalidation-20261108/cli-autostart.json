@@ -1,0 +1,34 @@
+[
+  {
+    "command": "--version",
+    "returncode": 0,
+    "socket_before": false,
+    "socket_after": false,
+    "stdout_sha256": "c036648d2f721f960a4977b7548ea18dadd5d778e1278044ebb6099e3c158c81",
+    "stderr_bytes": 0
+  },
+  {
+    "command": "--help",
+    "returncode": 0,
+    "socket_before": false,
+    "socket_after": false,
+    "stdout_sha256": "dc1e6bddedf916c37660b5cf4216ec2564396c5fddec40f15311379fd4536948",
+    "stderr_bytes": 0
+  },
+  {
+    "command": "schema",
+    "returncode": 0,
+    "socket_before": false,
+    "socket_after": true,
+    "stdout_sha256": "769dd0cf6ddf39200d53a15f6eaccf1f2c6469f30c2ce25e3cc6f08dfbe6004b",
+    "stderr_bytes": 0
+  },
+  {
+    "command": "--skill",
+    "returncode": 0,
+    "socket_before": false,
+    "socket_after": false,
+    "stdout_sha256": "41d690137d3104ef362e2f149fc18789bab4e4929642ce75ee12c58eb2d43391",
+    "stderr_bytes": 0
+  }
+]

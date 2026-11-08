@@ -1,7 +1,3 @@
-> **Archival checkpoint:** This describes the separate, unmerged backend draft.
-> Read [CURRENT_CONTEXT.md](handoffs/CURRENT_CONTEXT.md) for current scope and open review findings.
-> Backend code is preserved as a non-applied patch, not installed runtime code on this branch.
-
 # Agent Hub HTTP contract — v1
 
 Backend implementation contract for the separate frontend work. No frontend is
@@ -150,5 +146,10 @@ controls work; authenticated Hub GET requests return **503 module_unavailable**.
 No Agent Hub events are inserted into `/v1/notifications`, stored in owner account
 state or forwarded to ntfy/any external publisher.
 
-See [backend implementation handoff](handoffs/AGENT_HUB_BACKEND_IMPLEMENTATION.md)
+See [historical backend implementation handoff](handoffs/history/backend-draft/AGENT_HUB_BACKEND_IMPLEMENTATION.md)
 for setup, trust boundary, verification and remaining release gates.
+
+Current machine-readable schemas, OpenAPI and synthetic cases:
+[wire-contract artifacts](api/README.md). Resume work from
+[the current handoff](handoffs/CURRENT_CONTEXT.md); the inherited lifecycle tool
+is unfinished and no production integration is enabled.

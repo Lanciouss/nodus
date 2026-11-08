@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nodus Agent Hub v1 read-only responses",
+  "$defs": {
+    "Status": {
+      "enum": [
+        "idle",
+        "working",
+        "done",
+        "blocked",
+        "error",
+        "unknown"
+      ]
+    },
+    "Session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "lifecycle",
+        "status",
+        "observedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "label": {
+          "const": "Session"
+        },
+        "lifecycle": {
+          "enum": [
+            "live",
+            "finished"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "observedAt": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cursor",
+        "type",
+        "sessionId",
+        "status",
+        "observedAt"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        },
+        "type": {
+          "enum": [
+            "created",
+            "restarted",
+            "status",
+            "finished",
+            "lost",
+            "removed"
+          ]
+        },
+        "sessionId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "observedAt": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        }
+      }
+    },
+    "Counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "live",
+        "finished",
+        "idle",
+        "working",
+        "done",
+        "blocked",
+        "error",
+        "unknown"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "live": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "finished": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "idle": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "working": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "error": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "send",
+        "stop",
+        "approve"
+      ],
+      "properties": {
+        "start": {
+          "type": "boolean",
+          "const": false
+        },
+        "send": {
+          "type": "boolean",
+          "const": false
+        },
+        "stop": {
+          "type": "boolean",
+          "const": false
+        },
+        "approve": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "Overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "generation",
+        "connection",
+        "stale",
+        "cursor",
+        "floor",
+        "eventsTruncated",
+        "publishedAt",
+        "observedAt",
+        "sessionsTruncated",
+        "sessions",
+        "counts",
+        "hostLabel",
+        "capabilities"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1,
+          "type": "integer"
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "connection": {
+          "enum": [
+            "disabled",
+            "unconfigured",
+            "incompatible",
+            "offline",
+            "stale",
+            "online"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        },
+        "eventsTruncated": {
+          "type": "boolean"
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 9007199254740992
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observedAt": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 9007199254740992
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionsTruncated": {
+          "type": "boolean"
+        },
+        "sessions": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Session"
+          }
+        },
+        "counts": {
+          "$ref": "#/$defs/Counts"
+        },
+        "hostLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]{0,31}$"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/Capabilities"
+        }
+      }
+    },
+    "Events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "generation",
+        "connection",
+        "stale",
+        "cursor",
+        "floor",
+        "eventsTruncated",
+        "reset",
+        "events"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1,
+          "type": "integer"
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "connection": {
+          "enum": [
+            "disabled",
+            "unconfigured",
+            "incompatible",
+            "offline",
+            "stale",
+            "online"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMaximum": 9007199254740992
+        },
+        "eventsTruncated": {
+          "type": "boolean"
+        },
+        "reset": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Event"
+          }
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Overview"
+    },
+    {
+      "$ref": "#/$defs/Events"
+    },
+    {
+      "$ref": "#/$defs/Error"
+    }
+  ]
+}

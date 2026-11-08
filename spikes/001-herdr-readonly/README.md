@@ -7,6 +7,12 @@ runtime lifecycle are validated on **hc 0.1.18 / protocol generation 1**.
 This is not the Nodus Agent Hub release and must not be installed as a service.
 No Nodus frontend/backend runtime imports this directory.
 
+Latest fresh audit: [2026-11-08 revalidation](../../docs/handoffs/NODUS_HERDR_REVALIDATION_20261108.md).
+All 26 unit and 8 real-core tests passed again. **Do not run `hc schema` against
+host/default state:** hc 0.1.18 autostarts core. The audit caught that side effect,
+and the owner chose to leave the recovered shell running. Schema inspection must
+remain in disposable isolation. Existing Nodus files/services/routes were preserved.
+
 | Question | Given / when / then | Evidence |
 |---|---|---|
 | Can metadata be observed without exposing a terminal? | Given a private scratch core, when a fixed read-only request runs, then only opaque IDs, generic labels, lifecycle and reported states are printed. | `test_projection.py`; real `test_07` |
@@ -125,10 +131,12 @@ the CLI uses 0 as a one-shot baseline, never as a subscription resume cursor.
 
 ## What remains unverified
 
-- Authenticated Codex/Hermes sessions and real model cooperation. Installed
-  Codex rejects the `--no-daemon` flag documented by installed hc, and its PSP
-  feature is disabled. Current Hermes model differs from the handover. No
-  credentials/configuration were moved to resolve these differences.
+- Full real-agent cooperation. Later [authorized agent tests](../../docs/handoffs/NODUS_HERDR_AGENT_TEST_RESULTS.md)
+  proved a Hermes/Astra response and deterministic parent relay; Codex failed for
+  credits. Neither emitted native PSP status. This revalidation used no provider
+  credentials or new inference. Further inference needs fresh bounded approval.
+  Installed Codex rejects hc's documented `--no-daemon` flag; do not infer supported
+  interactive ownership from the narrower one-shot response proof.
 - Windows/Linux desktop client continuity over SSH, phone UI, deep links and
   host-reboot behavior. Core restart is not host reboot; saved layout is not
   automatic task resumption.

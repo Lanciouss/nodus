@@ -1,0 +1,252 @@
+{
+  "scope": "Read-only snapshot comparison, before test execution and after export; host Herdr autostart exception is NOT hidden",
+  "before": "2026-11-08T12:12:31+0800",
+  "after": "2026-11-08T12:15:10+0800",
+  "checks": {
+    "worktrees": true,
+    "services": true,
+    "installed": true,
+    "routes": true,
+    "selected_web": true,
+    "health": true,
+    "permissions_only": false,
+    "herdr_processes": false
+  },
+  "worktrees": {
+    "/home/your-user/hermes-workspace/nodus": {
+      "head": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+      "status": "",
+      "file_count": 272,
+      "manifest_sha256": "f1063a132e89c6d3d4a34a74ee641c40b05ddcc7280b2a69058fc0434c60e89f"
+    },
+    "/home/your-user/.hermes/cache/scratch/nodus-projection": {
+      "head": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+      "status": "?? spikes/",
+      "file_count": 274,
+      "manifest_sha256": "1567d896049101a62bbe29f8e9fc549637cb44bc8b8d335e5bd08a07498a83ed"
+    },
+    "/home/your-user/hermes-workspace/nodus-agent-hub": {
+      "head": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+      "status": "M backend/api.py\n?? backend/agent_hub.py\n?? backend/agent_hub_worker.py\n?? backend/herdr_readonly.py\n?? backend/nodus-agent-hub-worker.service\n?? backend/test_agent_hub.py\n?? backend/test_agent_hub_gateway.py\n?? backend/test_agent_hub_http.py\n?? backend/test_agent_hub_worker.py\n?? backend/test_herdr_readonly.py\n?? docs/AGENT_HANDOFF_POLICY.md\n?? docs/agent-hub-api.md\n?? docs/handoffs/AGENT_HUB_BACKEND_IMPLEMENTATION.md\n?? docs/handoffs/AGENT_HUB_PARENT_VERIFICATION.md\n?? docs/handoffs/AGENT_HUB_SOURCE_SHA256SUMS\n?? docs/handoffs/evidence/",
+      "file_count": 289,
+      "manifest_sha256": "85341cc717bb84ae574d6ed4c0536cd31a67b2b114b16ec11ef781c573fabdc5"
+    },
+    "/home/your-user/hermes-workspace/nodus-agent-hub-ui": {
+      "head": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+      "status": "?? node_modules\n?? src/data/agent-hub-api.ts\n?? src/domain/agent-hub.ts\n?? tests/agent-hub.test.cjs",
+      "file_count": 276,
+      "manifest_sha256": "af2193d5f4536df2f6eef3767e3c50e8d319bb4317aeb84e5e434bd15e76e76c"
+    },
+    "/home/your-user/hermes-workspace/nodus-context-handoff": {
+      "head": "697c0c4766765df3a4cdffbb4716118141c26f48",
+      "status": "",
+      "file_count": 317,
+      "manifest_sha256": "1bcb2ac0484d7bbd137599bbcde6ed999409a54e88f3738466b5d771c41842d4"
+    },
+    "/home/your-user/hermes-workspace/nodus-herdr-spike": {
+      "head": "af311d4a191bdddeb73a1751d036065fc3fa3dac",
+      "status": "",
+      "file_count": 304,
+      "manifest_sha256": "5cef07e6d6128497e5ec43904a5f20e6387aa5c5378cb51eb5a06fd0a02eb677"
+    }
+  },
+  "services": {
+    "power-control-api.service": {
+      "MainPID": "1120",
+      "User": "",
+      "Group": "",
+      "ActiveState": "active",
+      "FragmentPath": "/etc/systemd/system/power-control-api.service",
+      "DropInPaths": "/etc/systemd/system/power-control-api.service.d/20-web.conf /etc/systemd/system/power-control-api.service.d/30-nodus-release.conf",
+      "identity": {
+        "pid": 1120,
+        "start_ticks": 1077,
+        "cgroup": "0::/system.slice/power-control-api.service"
+      },
+      "file_hashes": {
+        "/etc/systemd/system/power-control-api.service": "e819a35358f47367ed16547d8d3baba01443a9a133cab64c841ea7fea49a6f6c",
+        "/etc/systemd/system/power-control-api.service.d/20-web.conf": "aaf46024fa32ea42a85f0563531e5664bf0fc0392f96df75e1b816962d120f4c",
+        "/etc/systemd/system/power-control-api.service.d/30-nodus-release.conf": "6d9a73a1b9b2f14b7c63b837c2653127c10f5ef14cad4892304de01d47e05fc1"
+      }
+    },
+    "power-control-terminal.service": {
+      "MainPID": "1121",
+      "User": "power-terminal",
+      "Group": "power-terminal",
+      "ActiveState": "active",
+      "FragmentPath": "/etc/systemd/system/power-control-terminal.service",
+      "DropInPaths": "",
+      "identity": {
+        "pid": 1121,
+        "start_ticks": 1077,
+        "cgroup": "0::/system.slice/power-control-terminal.service"
+      },
+      "file_hashes": {
+        "/etc/systemd/system/power-control-terminal.service": "7c7da141b8b6eaeda3c202023d8135c7779fc33e89f19bd3c4229d83ddba3813"
+      }
+    },
+    "laptop-power-bridge.service": {
+      "MainPID": "1119",
+      "User": "",
+      "Group": "",
+      "ActiveState": "active",
+      "FragmentPath": "/etc/systemd/system/laptop-power-bridge.service",
+      "DropInPaths": "",
+      "identity": {
+        "pid": 1119,
+        "start_ticks": 1077,
+        "cgroup": "0::/system.slice/laptop-power-bridge.service"
+      },
+      "file_hashes": {
+        "/etc/systemd/system/laptop-power-bridge.service": "4f114d35b4839e9391976782967799ff45311eadc6f870ce330ae38350827916"
+      }
+    }
+  },
+  "installed": {
+    "/usr/local/lib/power-control-api/api.py": {
+      "sha256": "3d03aadb98258d2ee623a2061f1102d698c819bbbe578a5e91ee93dd27a78041",
+      "equals_main": true
+    },
+    "/usr/local/lib/power-control-api/owner_accounts.py": {
+      "sha256": "38e09c4b7ce18a2d6b7a4e1952c0503c23d47b81c3b52abf59103e08e8c45a0f",
+      "equals_main": true
+    },
+    "/usr/local/lib/power-control-api/http_security.py": {
+      "sha256": "8903ffb8fd6326443e673ebd90103538afd0fb0bff42ac5638554966ccd75e04",
+      "equals_main": true
+    },
+    "/usr/local/lib/power-control-api/legacy_v4.py": {
+      "sha256": "68d77a2eeadf47dba069f83cd1097598eae25d2f7c41db440fdc6bb5f9f21bff",
+      "equals_main": true
+    },
+    "/usr/local/lib/power-control-terminal/terminal_gateway.py": {
+      "sha256": "498aed77600ad544354262aa82cf63652cb7ddfee70418dd6da54b167d2e6362",
+      "equals_main": true
+    }
+  },
+  "routes": {
+    "sha256": "99bf68666537eada4a39e1be13983652ec57eff665d73e804d6e80d077dc84d2",
+    "allow_funnel": {},
+    "proxies": [
+      {
+        "port": "443",
+        "path": "/",
+        "proxy": "http://127.0.0.1:9120"
+      },
+      {
+        "port": "8443",
+        "path": "/",
+        "proxy": "http://127.0.0.1:8766"
+      },
+      {
+        "port": "8444",
+        "path": "/",
+        "proxy": "http://127.0.0.1:8767"
+      },
+      {
+        "port": "8445",
+        "path": "/",
+        "proxy": "http://127.0.0.1:4098"
+      }
+    ]
+  },
+  "selected_web": {
+    "path": "/usr/local/share/nodus/releases/1.1.3-motion.1",
+    "directory_readable": false
+  },
+  "health": {
+    "8766": {
+      "http": 200,
+      "body": {
+        "apiVersion": 1
+      }
+    },
+    "8767": {
+      "http": 200,
+      "body": {
+        "apiVersion": 1
+      }
+    }
+  },
+  "host": {
+    "kernel": "6.12.90+deb13.1-amd64",
+    "cpu_count": 12,
+    "memory": {
+      "MemTotal": "16309768 kB",
+      "MemAvailable": "11731032 kB",
+      "SwapTotal": "12092412 kB",
+      "SwapFree": "12092412 kB"
+    }
+  },
+  "resource_before": {
+    "sample_seconds": 3.000057964000007,
+    "scope": "Existing Nodus API, gateway, laptop bridge; not model workloads",
+    "processes": {
+      "1120": {
+        "start_ticks": 1077,
+        "cpu_ticks": 513,
+        "rss_kib": 28624,
+        "cpu_percent_one_core": 0.0
+      },
+      "1121": {
+        "start_ticks": 1077,
+        "cpu_ticks": 27,
+        "rss_kib": 40560,
+        "cpu_percent_one_core": 0.0
+      },
+      "1119": {
+        "start_ticks": 1077,
+        "cpu_ticks": 449,
+        "rss_kib": 23892,
+        "cpu_percent_one_core": 0.0
+      }
+    }
+  },
+  "resource_after": {
+    "sample_seconds": 3.000109471999167,
+    "scope": "Existing Nodus API, gateway, laptop bridge; not model workloads",
+    "processes": {
+      "1120": {
+        "start_ticks": 1077,
+        "cpu_ticks": 518,
+        "rss_kib": 28624,
+        "cpu_percent_one_core": 0.0
+      },
+      "1121": {
+        "start_ticks": 1077,
+        "cpu_ticks": 27,
+        "rss_kib": 40560,
+        "cpu_percent_one_core": 0.0
+      },
+      "1119": {
+        "start_ticks": 1077,
+        "cpu_ticks": 457,
+        "rss_kib": 23892,
+        "cpu_percent_one_core": 0.0
+      }
+    }
+  },
+  "host_herdr_exception": {
+    "cause": "Host hc schema autostarts core in 0.1.18; independently reproduced in isolated namespace",
+    "before": [],
+    "after": [
+      {
+        "pid": 122386,
+        "uid": 1000,
+        "start_ticks": 2052913
+      },
+      {
+        "pid": 122411,
+        "uid": 1000,
+        "start_ticks": 2053017
+      }
+    ],
+    "runtime_directory_created": true,
+    "metadata_read_authorized": true,
+    "observed_live_bash_shells": 1,
+    "native_status": "unreported",
+    "owner_decision": "Leave the recovered shell and core running",
+    "stopped": false,
+    "transcript_read": false
+  }
+}

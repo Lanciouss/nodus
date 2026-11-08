@@ -1,0 +1,30 @@
+{
+  "kind": "isolated-backend-acceptance",
+  "providerCalls": false,
+  "productionAccess": false,
+  "checks": {
+    "ownerHttp": true,
+    "legacyDenied": true,
+    "metadataOnly": true,
+    "reportedStatuses": [
+      "blocked",
+      "done",
+      "working"
+    ],
+    "unknownPreserved": true,
+    "idleIntervalSurvived": true,
+    "finalSessionCount": 2,
+    "directCollectorComponent": true,
+    "cleanCollectorStop": true,
+    "offlineInventoryRetained": true,
+    "originalDeviceRoute": true,
+    "scratchCoreStopped": true
+  },
+  "workerCliAccepted": false,
+  "coreVersion": "0.1.18",
+  "hostPathsHidden": true,
+  "networkRoutes": 0,
+  "productionIdentityGuard": "rejected-current-sandbox-groups",
+  "passed": true,
+  "test_exit_code": 0
+}

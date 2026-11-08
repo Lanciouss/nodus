@@ -1,0 +1,50 @@
+{
+  "captured_at": "2026-11-08T12:20:23+0800",
+  "checks": {
+    "worktrees": true,
+    "services": true,
+    "installed": true,
+    "routes": true,
+    "selected_web": true,
+    "health": true
+  },
+  "new_worktree_dependency_symlink_removed": true,
+  "host_core_exception_unchanged_since_detection": true,
+  "host_core_processes": [
+    {
+      "pid": 122386,
+      "uid": 1000,
+      "start_ticks": 2052913
+    },
+    {
+      "pid": 122411,
+      "uid": 1000,
+      "start_ticks": 2053017
+    }
+  ],
+  "resource_sample": {
+    "sample_seconds": 3.000097262000054,
+    "scope": "Existing Nodus API, gateway, laptop bridge; not model workloads",
+    "processes": {
+      "1120": {
+        "start_ticks": 1077,
+        "cpu_ticks": 525,
+        "rss_kib": 28752,
+        "cpu_percent_one_core": 0.0
+      },
+      "1121": {
+        "start_ticks": 1077,
+        "cpu_ticks": 28,
+        "rss_kib": 40560,
+        "cpu_percent_one_core": 0.0
+      },
+      "1119": {
+        "start_ticks": 1077,
+        "cpu_ticks": 471,
+        "rss_kib": 23764,
+        "cpu_percent_one_core": 0.0
+      }
+    }
+  },
+  "scope": "Final metadata/hash/health recheck after documentation and temporary symlink cleanup; no core socket inspection or stop"
+}

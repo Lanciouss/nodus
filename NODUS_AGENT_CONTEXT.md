@@ -2,10 +2,10 @@
 
 > Living, concise project memory for Codex, Hermes/Astra, and other authorized coding agents.
 > Updated: 2026-11-08. **Architecture target, not proof of implementation.**
-> **Latest handoff:** [CURRENT_CONTEXT.md](docs/handoffs/CURRENT_CONTEXT.md).
-> The proposed redesign was rejected; backend work is isolated and not deployed.
-> This context branch includes reviewed experiments and an unreviewed recovery
-> patch, not an accepted production Agent Hub. Preserve the existing interface.
+> **Resume here:** [CURRENT_CONTEXT.md](docs/handoffs/CURRENT_CONTEXT.md).
+> The owner renewed backend work after the stopped checkpoint. The rejected UI
+> and dropped ChatGPT streaming roadmap remain out of scope. Backend is WIP,
+> default-disabled and not deployed; see the dated continuation for fresh results.
 > Read alongside `AGENTS.md`, `CONTRIBUTING.md`, and the actual working checkout.
 > Detailed handover: `docs/handoffs/NODUS_HERDR_AGENT_HUB_MASTER_PROMPT.md`.
 
@@ -89,7 +89,7 @@ Configuration-only Nodus backups; Herdr session state/credentials excluded unles
 
 1. Read this file, `AGENTS.md`, `CONTRIBUTING.md`, then inspect **current branch, dirty files, relevant APIs, tests, and deployed services**. Assume agents may be working concurrently; never overwrite their edits.
 2. Consult `docs/handoffs/NODUS_HERDR_AGENT_HUB_MASTER_PROMPT.md` for deliverables and acceptance checks.
-3. Verify installed Herdr version, `hc schema`, available status events, and Herdr remote attach; check actual provider licenses/auth rules. Avoid relying on remembered or guessed endpoints.
+3. Verify installed Herdr version and schema **inside disposable isolation**. `hc schema` in 0.1.18 autostarts the selected core and may recover kept shells; it is not safe offline introspection against the host default session. Check actual events, remote attach and provider rules without guessing interfaces.
 4. Audit risks; implement smallest additive increment behind a feature flag in a dedicated branch/worktree, with isolated mocks and rollback.
 5. Run existing and new regression tests. Do not run physical power commands.
 6. Report changed files, test evidence, benchmark results, known limitations, and exact safe deployment steps.

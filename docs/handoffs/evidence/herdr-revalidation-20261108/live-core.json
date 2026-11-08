@@ -1,0 +1,140 @@
+{
+  "kind": "real-herdr-synthetic-program-tests",
+  "version": "0.1.18",
+  "uid": 1000,
+  "schema": {
+    "description": "Terminal runtime for coding agents. JSON-RPC 2.0, one message per line on the hc socket (or framed after `hello`). Protocol generation 1. Errors carry a stable `data.kind`.",
+    "license": {
+      "name": "Apache-2.0"
+    },
+    "title": "herdr-core",
+    "version": "0.1.18"
+  },
+  "credential_paths_hidden": true,
+  "network_routes": 0,
+  "unreported_status_is_null": true,
+  "socket_parent_mode": "0700",
+  "hello_generation": 1,
+  "explicit_status_events": [
+    "idle",
+    "working",
+    "blocked",
+    "error",
+    "done"
+  ],
+  "continuity": {
+    "same_terminal": true,
+    "same_program_pid": true,
+    "core_pid_changed": true,
+    "framed_observer_disconnect": true,
+    "windows_client": "not-tested",
+    "host_reboot": "not-performed"
+  },
+  "delegation": {
+    "actual_hc_child_relation": true,
+    "hc_send_received_by_parent": true,
+    "hc_wait_children": {
+      "children": [
+        {
+          "children": [],
+          "ended": true,
+          "exit_code": null,
+          "reason": "status",
+          "signal": null,
+          "status": "done",
+          "terminal": "t5",
+          "turn": 1
+        }
+      ],
+      "ended": true,
+      "exit_code": null,
+      "reason": "children",
+      "signal": null,
+      "status": null,
+      "terminal": "t4",
+      "turn": 0
+    },
+    "programs": "deterministic Python fixtures, not AI agents"
+  },
+  "failure_exit_code": 7,
+  "explicit_stop": true,
+  "resources": {
+    "idle": {
+      "sample_seconds": 3.0,
+      "rss_kib": 12796,
+      "cpu_percent_one_core": 0.0,
+      "process_count": 2,
+      "scope": "core and reported holders; excludes workload"
+    },
+    "active": {
+      "sample_seconds": 3.0,
+      "rss_kib": 12796,
+      "cpu_percent_one_core": 0.0,
+      "process_count": 2,
+      "scope": "core and reported holders; excludes workload"
+    },
+    "limitations": "short synthetic samples, not production overhead or peak measurements"
+  },
+  "projection": {
+    "cli_disabled_no_output": true,
+    "real_inventory": true,
+    "real_status_events": true,
+    "offline_and_resnapshot": true,
+    "private_name_and_path_omitted": true,
+    "snapshot": {
+      "sessions": [
+        {
+          "id": "4758254757bccf926cd453ed674298a6da451bf43d2b83b6252f9e3dcb0c3ec6",
+          "display_name": "Session",
+          "project": "Unknown project",
+          "host": "Local host",
+          "lifecycle": "live",
+          "status": "unknown",
+          "observed_at": 20607.07614826
+        },
+        {
+          "id": "def4faac53a29ac8e7fb5d1f94344f6bce00bfe2f8c90c780e71038fb398b3cd",
+          "display_name": "Session",
+          "project": "Unknown project",
+          "host": "Local host",
+          "lifecycle": "live",
+          "status": "done",
+          "observed_at": 20607.07614826
+        }
+      ],
+      "counts": {
+        "total": 2,
+        "live": 2,
+        "finished": 0,
+        "idle": 0,
+        "working": 0,
+        "done": 1,
+        "blocked": 0,
+        "error": 0,
+        "unknown": 1
+      },
+      "truncated": false,
+      "sessions_truncated": false,
+      "events_truncated": false,
+      "seq": 40,
+      "events": [],
+      "needs_snapshot": false,
+      "connection": "online",
+      "offline": false,
+      "observed_at": 20607.07614826,
+      "last_event_at": null,
+      "last_event_age": null,
+      "stale": false
+    }
+  },
+  "absent_core_no_autostart": true,
+  "cleanup": {
+    "stopped": true
+  },
+  "tests": {
+    "run": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

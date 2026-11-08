@@ -414,6 +414,17 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.send_header(name, value)
         super().end_headers()
 
+    def log_request(self, code='-', size='-'):
+        try:
+            path = unquote(urlsplit(self.path).path)
+        except (AttributeError, ValueError):
+            self.log_message('Invalid request target %s', code)
+            return
+        if path.startswith('/v1/agent-hub'):
+            self.log_message('Agent Hub request %s', code)
+        else:
+            super().log_request(code, size)
+
     def log_message(self, format: str, *args: object) -> None:
         print("power-control-api:", format % args, flush=True)
 
@@ -425,7 +436,8 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != 'HEAD':
+            self.wfile.write(body)
 
     def read_json(self, limit: int = 16384) -> dict:
         if self.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
@@ -454,7 +466,13 @@ class ApiHandler(BaseHTTPRequestHandler):
         try:
             if self._receive_expired.is_set() or time.monotonic() >= self._receive_deadline:
                 raise ApiError(408, "request_timeout", "The request timed out. Send the complete request again.")
-            path = unquote(urlsplit(self.path).path)
+            try:
+                path = unquote(urlsplit(self.path).path)
+            except ValueError:
+                raise ApiError(400, "invalid_input", "Invalid request target.") from None
+            if path == "/v1/agent-hub" or path.startswith("/v1/agent-hub/"):
+                self.agent_hub_request(path, method)
+                return
             if path == "/v1/account" or path.startswith("/v1/account/"):
                 body = self.read_json(65536) if method == "POST" else None
                 self.send_json(200, account_request(self.server.state, path, method, body, self.headers.get("Authorization", "")))
@@ -560,6 +578,32 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.log_error("Internal failure: %s", type(exc).__name__)
             self.send_json(500, {"error": {"code": "internal", "message": "Controller error. Refresh before retrying."}})
 
+    def agent_hub_request(self, path, method):
+        # No file I/O while holding the controller lock; authorize again before reply.
+        def authorize():
+            identifier = self.server.state.authenticate(self.headers.get("Authorization", ""))
+            if identifier not in self.server.state.value.get("ownerSessions", {}):
+                raise ApiError(403, "owner_required", "Sign in to the owner account.")
+        with self.server.state.transaction():
+            authorize()
+        if path not in ("/v1/agent-hub", "/v1/agent-hub/events"):
+            raise ApiError(404, "not_found", "Endpoint not found.")
+        if method != "GET":
+            raise ApiError(405, "read_only", "Agent Hub is read-only.")
+        try:
+            from agent_hub import SnapshotReader
+        except ImportError:
+            raise ApiError(503, "module_unavailable", "Agent Hub module is unavailable.") from None
+        reader = getattr(self.server, 'agent_hub', None) or SnapshotReader(None, 0)
+        events = path.endswith('/events')
+        try:
+            prepared = reader.prepare_response(events=events, query=urlsplit(self.path).query)
+        except ValueError:
+            raise ApiError(400, "invalid_input", "Invalid Agent Hub query.") from None
+        with self.server.state.transaction():
+            authorize()
+            self.send_json(200, reader.project_response(prepared, events=events))
+
     def prepare(self, token_id: str, body: dict) -> None:
         if set(body) != {"deviceId", "action", "params"} or not isinstance(body["params"], dict):
             raise ApiError(400, "invalid_body", "Invalid operation request.")
@@ -647,18 +691,38 @@ class ApiHandler(BaseHTTPRequestHandler):
             while chunk := handle.read(64 * 1024):
                 self.wfile.write(chunk)
 
+    def do_unsupported(self):
+        try:
+            path = unquote(urlsplit(self.path).path)
+        except ValueError:
+            self.send_json(400, {'error': {'code': 'invalid_input', 'message': 'Invalid request target.'}})
+            return
+        if path.startswith('/v1/agent-hub'):
+            self.handle_request(self.command)
+        else:
+            self.send_error(501, "Unsupported method")
+
+    do_HEAD = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = do_unsupported
+
     def do_POST(self) -> None:
         self.handle_request("POST")
 
 
 class ApiServer(ThreadingHTTPServer):
-    def __init__(self, address: tuple[str, int], adapter, state: ApiState, *, max_workers: int = 32, request_timeout: float = 10):
+    def __init__(self, address: tuple[str, int], adapter, state: ApiState, *, max_workers: int = 32, request_timeout: float = 10, agent_hub_config=None):
         self._request_slots = threading.BoundedSemaphore(max_workers)
         self.request_timeout = request_timeout
         super().__init__(address, ApiHandler)
         self.adapter = adapter
         self.state = state
         self.notifications = NotificationRelay(state, adapter)
+        self.agent_hub = None
+        if agent_hub_config is not None:
+            try:
+                from agent_hub import load_api_config
+                self.agent_hub = load_api_config(agent_hub_config)
+            except ImportError:
+                pass  # Optional code absence must not break device controls.
 
     def process_request(self, request, client_address) -> None:
         if not self._request_slots.acquire(blocking=False):
@@ -723,7 +787,8 @@ def main() -> None:
             state.save()
     else:
         from legacy_v4 import LegacyV4Adapter
-        server = ApiServer(("127.0.0.1", args.port), LegacyV4Adapter(), state)
+        server = ApiServer(("127.0.0.1", args.port), LegacyV4Adapter(), state,
+                           agent_hub_config=os.environ.get("NODUS_AGENT_HUB_CONFIG"))
         stop = threading.Event()
         threading.Thread(target=server.notifications.run, args=(stop,), daemon=True).start()
         try:

@@ -1,5 +1,16 @@
 # Nodus — current project context and resume point
 
+> **Latest resume point: [Codex continuation, 2026-11-08](CONTINUATION_2026-11-08_CODEX.md).**
+> The owner renewed backend source work. Newer checkpoint `91564a4` was recovered
+> without overwriting other worktrees. Machine-readable contracts and the isolated
+> real-core component runner now pass; the inherited lifecycle stub still fails.
+> Backend remains WIP, default-disabled and not deployed. No UI redesign is approved.
+> Follow the linked report for fresh tests, source locations and exact next steps.
+>
+> **Historical checkpoint below:** retained unchanged for recovery. Pending review
+> and component-test statements below describe its earlier capture, not today's
+> complete state. Do not apply its older recovery patch over the newer candidate.
+
 **Checkpoint: 2026-11-08. This is a context/backup branch, not a release.**
 
 Read this first, then [NODUS_AGENT_CONTEXT.md](../../NODUS_AGENT_CONTEXT.md),
