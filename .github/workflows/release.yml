@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -33,9 +34,12 @@ jobs:
           python-version: '3.12'
       - name: Install locked build dependencies
         run: |
+          umask 0022
+          mkdir -m 700 "$HOME/.nodus-release-tests"
+          printf 'TMPDIR=%s\n' "$HOME/.nodus-release-tests" >> "$GITHUB_ENV"
           npm ci --ignore-scripts --no-audit --no-fund
           node scripts/patch-query-string.cjs
-          python -m pip install 'aiohttp==3.14.5'
+          python -m pip install 'aiohttp==3.14.5' 'jsonschema==4.26.0'
       - name: Verify source and installer
         run: |
           node --test --test-concurrency=1 tests/*.test.cjs

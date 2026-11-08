@@ -1,6 +1,14 @@
 # Nodus — current project context and resume point
 
-> **Latest resume point: [Codex continuation, 2026-11-08](CONTINUATION_2026-11-08_CODEX.md).**
+> **Latest progress: [Implementation, 2026-11-09](IMPLEMENTATION_PROGRESS_2026-11-09.md).**
+> The owner directed work to completion and explicitly authorized additive UI.
+> Lifecycle source is implemented and independently reviewed; 161 backend tests
+> pass. Desktop popup sizing and Agent Hub UI are in progress. Nothing is deployed.
+> Full recovery background: [Codex continuation](CONTINUATION_2026-11-08_CODEX.md).
+>
+> **Earlier checkpoint below:** its lifecycle-stub/UI-approval statements are historical.
+>
+> **Previous resume point: [Codex continuation, 2026-11-08](CONTINUATION_2026-11-08_CODEX.md).**
 > The owner renewed backend source work. Newer checkpoint `91564a4` was recovered
 > without overwriting other worktrees. Machine-readable contracts and the isolated
 > real-core component runner now pass; the inherited lifecycle stub still fails.

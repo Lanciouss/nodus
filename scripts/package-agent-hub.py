@@ -12,6 +12,7 @@ import tempfile
 
 BASELINE_API = '3d03aadb98258d2ee623a2061f1102d698c819bbbe578a5e91ee93dd27a78041'
 PAYLOADS = {
+    'install.py': 'backend/agent_hub_install.py',
     'controller/api.py': 'backend/api.py',
     'controller/agent_hub.py': 'backend/agent_hub.py',
     'worker/agent_hub.py': 'backend/agent_hub.py',
@@ -22,7 +23,7 @@ PAYLOADS = {
 
 
 def build(source, output, version):
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', version):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', version) or version.lower() == 'current':
         raise ValueError('Invalid version.')
     if output.exists() or output.is_symlink():
         raise ValueError('Output already exists.')

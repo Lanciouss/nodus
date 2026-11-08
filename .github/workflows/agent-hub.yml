@@ -1,0 +1,43 @@
+name: Agent Hub backend checks
+on:
+  push:
+    branches: [work/agent-hub-contract-2026-11-08]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-hub-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Prepare private fixtures and approved test dependencies
+        run: |
+          umask 0022
+          mkdir -m 700 "$HOME/.nodus-agent-hub-tests"
+          printf 'TMPDIR=%s\n' "$HOME/.nodus-agent-hub-tests" >> "$GITHUB_ENV"
+          python -m pip install 'aiohttp==3.14.5' 'jsonschema==4.26.0'
+      - name: Test controller and optional backend
+        run: |
+          umask 0022
+          python -m unittest discover -s backend -p 'test*.py'
+          python -W error::ResourceWarning -m unittest discover -s backend -p 'test_agent_hub*.py'
+          python -m unittest discover -s tests -p 'test_release_install.py'
+          python -m unittest discover -s tests -p 'test_agent_hub_package.py'
+          python -m unittest discover -s tests -p 'test_herdr_backend_runner.py'
+          python docs/api/generate_agent_hub_contract.py --check
+          systemd-analyze verify backend/nodus-agent-hub-worker.service
