@@ -1,0 +1,2670 @@
+diff --git a/backend/agent_hub.py b/backend/agent_hub.py
+new file mode 100644
+--- /dev/null
++++ b/backend/agent_hub.py
+@@ -0,0 +1,229 @@
++"""Root-side Agent Hub file projection. No core transport or process execution."""
++import json
++import math
++import os
++import stat
++from contextlib import contextmanager
++import re
++import time
++from urllib.parse import parse_qsl
++from typing import Any
++
++STATES = ('idle', 'working', 'done', 'blocked', 'error', 'unknown')
++CAPABILITIES = dict.fromkeys(('start', 'send', 'stop', 'approve'), False)
++
++
++MAX_SNAPSHOT = 65536
++EVENT_TYPES = ('created', 'restarted', 'status', 'finished', 'lost', 'removed')
++
++
++def require(condition):
++    if not condition:
++        raise ValueError('Invalid Agent Hub metadata.')
++
++
++def fields(value, names):
++    require(type(value) is dict and set(value) == set(names.split()))
++
++
++def integer(value):
++    return type(value) is int and 0 <= value < 2**53
++
++
++def timestamp(value):
++    return type(value) in (int, float) and 0 <= value < 2**53 and math.isfinite(value)
++
++
++def opaque(value, length):
++    return type(value) is str and re.fullmatch('[a-f0-9]{' + str(length) + '}', value) is not None
++
++
++def unique_object(pairs):
++    value = {}
++    for key, item in pairs:
++        require(key not in value)
++        value[key] = item
++    return value
++
++
++def decode(raw):
++    require(len(raw) <= MAX_SNAPSHOT)
++    return json.loads(raw, object_pairs_hook=unique_object,
++                      parse_constant=lambda _: require(False))
++
++
++def validate_snapshot(value):
++    fields(value, 'schemaVersion generation connection publishedAt observedAt cursor floor sessionsTruncated eventsTruncated sessions events')
++    require(type(value['schemaVersion']) is int and value['schemaVersion'] == 1)
++    require(opaque(value['generation'], 32))
++    require(value['connection'] in ('online', 'offline', 'incompatible', 'unconfigured'))
++    require(timestamp(value['publishedAt']))
++    require(value['observedAt'] is None or timestamp(value['observedAt']))
++    require(value['connection'] != 'online' or value['observedAt'] is not None)
++    require(integer(value['cursor']) and integer(value['floor']) and value['floor'] <= value['cursor'])
++    require(type(value['sessionsTruncated']) is bool and type(value['eventsTruncated']) is bool)
++    require(type(value['sessions']) is list and len(value['sessions']) <= 64)
++    require(type(value['events']) is list and len(value['events']) <= 32)
++    identities = set()
++    for session in value['sessions']:
++        fields(session, 'id label lifecycle status observedAt')
++        require(opaque(session['id'], 64) and session['id'] not in identities)
++        identities.add(session['id'])
++        require(session['label'] == 'Session' and session['lifecycle'] in ('live', 'finished'))
++        require(session['status'] in STATES and timestamp(session['observedAt']))
++    previous = value['floor']
++    for event in value['events']:
++        fields(event, 'cursor type sessionId status observedAt')
++        require(integer(event['cursor']) and event['cursor'] == previous + 1)
++        previous = event['cursor']
++        require(event['type'] in EVENT_TYPES and opaque(event['sessionId'], 64))
++        require(event['status'] in STATES and timestamp(event['observedAt']))
++    require(previous == value['cursor'])
++    observations = [item['observedAt'] for item in value['sessions'] + value['events']]
++    if value['observedAt'] is not None:
++        observations.append(value['observedAt'])
++    require(all(observed <= value['publishedAt'] + 5 for observed in observations))
++    return value
++
++
++def empty_snapshot(connection):
++    return {'schemaVersion': 1, 'generation': None, 'connection': connection,
++            'publishedAt': None, 'observedAt': None, 'cursor': 0, 'floor': 0,
++            'sessionsTruncated': False, 'eventsTruncated': False, 'sessions': [], 'events': []}
++
++
++@contextmanager
++def protected_parent(path, uid, private=True):
++    """Walk every directory without following symlinks; pin via descriptors."""
++    require(type(path) is str and path.startswith('/') and len(path) <= 4096)
++    parts = path.split('/')[1:]
++    require(bool(parts) and all(p not in ('', '.', '..') for p in parts))
++    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++    try:
++        private_ancestor = False
++        for part in parts[:-1]:
++            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
++            os.close(fd)
++            fd = child
++            info = os.fstat(fd)
++            require(info.st_uid in (0, uid))
++            # A same-owner 0700 ancestor already excludes every other account.
++            require(private_ancestor or not info.st_mode & 0o022)
++            private_ancestor |= info.st_uid == uid and stat.S_IMODE(info.st_mode) == 0o700
++        info = os.fstat(fd)
++        require(info.st_uid == uid)
++        if private:
++            require(stat.S_IMODE(info.st_mode) == 0o700)
++        yield fd, parts[-1]
++    finally:
++        os.close(fd)
++
++
++def fingerprint(info):
++    return (info.st_dev, info.st_ino, info.st_uid, info.st_mode,
++            info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
++
++
++def read_protected(path, uid, limit=MAX_SNAPSHOT, private=True):
++    with protected_parent(path, uid, private) as (directory, name):
++        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
++        try:
++            before = os.fstat(fd)
++            require(stat.S_ISREG(before.st_mode) and before.st_uid == uid and before.st_nlink == 1)
++            require(stat.S_IMODE(before.st_mode) == 0o600 and before.st_size <= limit)
++            raw = b''
++            while len(raw) <= limit:
++                chunk = os.read(fd, min(8192, limit + 1 - len(raw)))
++                if not chunk:
++                    break
++                raw += chunk
++            require(len(raw) <= limit and len(raw) == before.st_size)
++            require(fingerprint(before) == fingerprint(os.fstat(fd)))
++            require(fingerprint(before) == fingerprint(os.stat(name, dir_fd=directory, follow_symlinks=False)))
++            return raw
++        finally:
++            os.close(fd)
++
++
++def valid_path(path):
++    return (type(path) is str and path.startswith('/') and len(path) <= 4096 and
++            all(part not in ('', '.', '..') for part in path.split('/')[1:]) and '\x00' not in path)
++
++
++def load_api_config(path, owner_uid=0):
++    if path is None:
++        return SnapshotReader(None, 0)
++    try:
++        value: Any = decode(read_protected(path, owner_uid, limit=4096))
++        require(type(value) is dict and type(value.get('enabled')) is bool)
++        if value['enabled'] is False:
++            fields(value, 'enabled')
++            return SnapshotReader(None, 0)
++        fields(value, 'enabled snapshotPath workerUid hostLabel')
++        require(valid_path(value['snapshotPath']))
++        require(type(value['workerUid']) is int and 0 < value['workerUid'] < 2**31)
++        require(type(value['hostLabel']) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 -]{0,31}', value['hostLabel']) is not None)
++        return SnapshotReader(value['snapshotPath'], value['workerUid'], value['hostLabel'])
++    except (OSError, ValueError, TypeError, RecursionError):
++        return SnapshotReader('', 0)
++
++
++class SnapshotReader:
++    def __init__(self, path, worker_uid, host_label='Agent host'):
++        self.path, self.worker_uid, self.host_label = path, worker_uid, host_label
++
++    def read(self):
++        if self.path is None:
++            return empty_snapshot('disabled')
++        try:
++            value = validate_snapshot(decode(read_protected(self.path, self.worker_uid)))
++            require(value['publishedAt'] <= time.time() + 5)
++            return value
++        except FileNotFoundError:
++            return empty_snapshot('offline')
++        except (OSError, ValueError, TypeError, RecursionError):
++            return empty_snapshot('unconfigured')
++
++    def response(self, events=False, query=''):
++        return self.project_response(self.prepare_response(events, query), events)
++
++    def prepare_response(self, events=False, query=''):
++        """Parse the query and read once, outside the controller state lock."""
++        require(len(query) <= 160)
++        pairs = parse_qsl(query, keep_blank_values=True, strict_parsing=True, max_num_fields=2)
++        generation, cursor = None, None
++        if pairs:
++            require(events and len(pairs) == 2)
++            params = dict(pairs)
++            fields(params, 'generation cursor')
++            generation, number = params['generation'], params['cursor']
++            require(opaque(generation, 32) and re.fullmatch(r'0|[1-9][0-9]{0,15}', number) is not None)
++            cursor = int(number)
++            require(integer(cursor))
++        return self.read(), generation, cursor
++
++    def project_response(self, prepared, events=False):
++        """Project captured metadata with current freshness; no filesystem I/O."""
++        value, generation, cursor = prepared
++        view = self.view(value)
++        if not events:
++            return view
++        reset = (generation is None or generation != value['generation'] or
++                 cursor < value['floor'] or cursor > value['cursor'])
++        return {key: view[key] for key in ('schemaVersion', 'generation', 'connection', 'stale', 'cursor', 'floor', 'eventsTruncated')} | {
++            'reset': reset, 'events': [event for event in value['events'] if reset or event['cursor'] > cursor]}
++
++    def view(self, value=None):
++        value = self.read() if value is None else value
++        now = time.time()
++        stale = (value['publishedAt'] is None or value['observedAt'] is None or
++                 now - value['publishedAt'] > 30 or now - value['observedAt'] > 45)
++        connection = 'stale' if stale and value['connection'] == 'online' else value['connection']
++        counts = dict.fromkeys(('total', 'live', 'finished') + STATES, 0)
++        for session in value['sessions']:
++            counts['total'] += 1
++            counts[session['lifecycle']] += 1
++            counts[session['status']] += 1
++        return {key: item for key, item in value.items() if key != 'events'} | {
++            'counts': counts, 'hostLabel': self.host_label, 'stale': stale, 'connection': connection,
++            'capabilities': dict(CAPABILITIES)}
+diff --git a/backend/agent_hub_worker.py b/backend/agent_hub_worker.py
+new file mode 100644
+--- /dev/null
++++ b/backend/agent_hub_worker.py
+@@ -0,0 +1,229 @@
++"""Optional unprivileged metadata collector; never imported by the root API."""
++import json
++import fcntl
++import stat
++from contextlib import contextmanager
++import os
++import secrets
++import time
++import signal
++import sys
++import threading
++from typing import Any
++from herdr_readonly import Projection, ReadOnlyClient, SpikeError
++from agent_hub import (MAX_SNAPSHOT, decode, fields, protected_parent, read_protected,
++                       require, valid_path, validate_snapshot)
++
++
++class _SignalStop:
++    """Signal-safe flag; only normal execution touches the waiter's lock."""
++
++    def __init__(self):
++        self._stopped = False
++        self._waiter = threading.Event()
++
++    def set(self):
++        # A handler can interrupt Event.wait while its non-reentrant lock is held.
++        self._stopped = True
++
++    def is_set(self):
++        return self._stopped
++
++    def wait(self, timeout):
++        deadline = time.monotonic() + timeout
++        while not self._stopped:
++            remaining = deadline - time.monotonic()
++            if remaining <= 0:
++                break
++            self._waiter.wait(min(0.25, remaining))
++        return self._stopped
++
++
++class Collector:
++    def __init__(self, socket_path, snapshot_path):
++        self.client = ReadOnlyClient(socket_path)
++        self.snapshot_path = snapshot_path
++        self.projection = Projection(clock=time.time)
++        self.generation = secrets.token_hex(16)
++        self.events = []
++        self.cursor = 0
++        self.connection = 'offline'
++
++    def resnapshot(self, seq, terminals):
++        projection = Projection(clock=time.time)
++        if not projection.snapshot(seq, terminals):
++            raise SpikeError('offline')
++        self.projection = projection
++        self.generation = secrets.token_hex(16)
++        self.events = []
++        self.cursor = 0
++        self.connection = 'online'
++
++    def connect(self):
++        self.close()
++        self.client.request('hello')
++        initial = self.client.request('events.subscribe')
++        self.resnapshot(initial['seq'], initial['terminals'])
++        publish(self.snapshot_path, self.snapshot())
++
++    def step(self):
++        return self.observe(self.client.read_notification())
++
++    def observe(self, message):
++        before = self.projection.view()
++        if not self.projection.consume(message):
++            after = self.projection.view()
++            if after['needs_snapshot']:
++                self.connection = 'offline'
++                raise SpikeError('offline')
++            return False
++        if message['method'] == 'missed':
++            self.resnapshot(message['params']['seq'], message['params']['terminals'])
++            return True
++        view = self.projection.view()
++        if message['method'] == 'event' and view['events'] and view['events'][-1]['seq'] == message['params']['seq']:
++            event = view['events'][-1]
++            session = next((s for s in view['sessions'] if s['id'] == event['session_id']), None)
++            previous = next((s for s in before['sessions'] if s['id'] == event['session_id']), None)
++            if event['type'] == 'status' and (session is None or previous and previous['status'] == session['status']):
++                return True
++            self.cursor += 1
++            self.events.append({'cursor': self.cursor, 'type': event['type'],
++                                'sessionId': event['session_id'],
++                                'status': session['status'] if session else 'unknown',
++                                'observedAt': event['observed_at']})
++            self.events = self.events[-32:]
++        return True
++
++    def snapshot(self):
++        view = self.projection.view()
++        return {'schemaVersion': 1, 'generation': self.generation, 'connection': self.connection,
++                'publishedAt': time.time(), 'observedAt': view['observed_at'],
++                'cursor': self.cursor, 'floor': self.cursor - len(self.events),
++                'sessionsTruncated': view['sessions_truncated'], 'eventsTruncated': self.cursor > len(self.events),
++                'sessions': [{'id': s['id'], 'label': 'Session', 'lifecycle': s['lifecycle'],
++                              'status': s['status'], 'observedAt': s['observed_at']} for s in view['sessions']],
++                'events': [dict(e) for e in self.events]}
++
++    def run(self, stop):
++        retry_delay = 1
++        try:
++            while not stop.is_set():
++                try:
++                    self.connect()
++                    connected_at = last_publish = time.monotonic()
++                    while self.client.wait_ready(stop):
++                        self.step()
++                        now = time.monotonic()
++                        if now - last_publish >= 1:
++                            publish(self.snapshot_path, self.snapshot())
++                            last_publish = now
++                        if now - connected_at >= 30:
++                            retry_delay = 1
++                        if stop.wait(0.05):  # Bound processing even under a hostile event flood.
++                            break
++                except SpikeError as exc:
++                    self.connection = str(exc) if str(exc) in ('offline', 'unconfigured', 'incompatible') else 'offline'
++                finally:
++                    self.close()
++                    self.projection.offline()
++                    if self.connection == 'online':
++                        self.connection = 'offline'
++                    publish(self.snapshot_path, self.snapshot())
++                if stop.is_set() or stop.wait(retry_delay):
++                    break
++                retry_delay = min(30, retry_delay * 2)
++        finally:
++            self.close()
++
++    def close(self):
++        self.client.close()
++
++
++def publish(path, value):
++    """Publish complete validated JSON by same-directory atomic replacement."""
++    raw = json.dumps(validate_snapshot(value), separators=(',', ':'), allow_nan=False).encode()
++    require(len(raw) <= MAX_SNAPSHOT)
++    with protected_parent(path, os.geteuid()) as (directory, name):
++        temporary = '.snapshot-' + secrets.token_hex(16)
++        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
++                     0o600, dir_fd=directory)
++        try:
++            with os.fdopen(fd, 'wb') as output:
++                output.write(raw)
++                output.flush()
++                os.fsync(output.fileno())
++            os.replace(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
++            os.fsync(directory)
++        finally:
++            try:
++                os.unlink(temporary, dir_fd=directory)
++            except FileNotFoundError:
++                pass
++
++
++@contextmanager
++def worker_lock(path):
++    with protected_parent(path + '.lock', os.geteuid()) as (directory, name):
++        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=directory)
++        try:
++            info = os.fstat(fd)
++            require(stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600)
++            require(info.st_uid == os.geteuid() and info.st_nlink == 1)
++            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            yield
++        finally:
++            os.close(fd)
++
++
++def validate_identity():
++    uid, gid = os.geteuid(), os.getegid()
++    require(uid > 0 and gid > 0 and os.getuid() == uid and os.getgid() == gid)
++    # Refuse supplementary access, including sudo/docker; operator must also audit sudoers/ACLs.
++    require(set(os.getgroups()) <= {gid})
++
++
++def load_worker_config(path):
++    value: Any = decode(read_protected(path, os.geteuid(), limit=4096))
++    require(type(value) is dict and type(value.get('enabled')) is bool)
++    if not value['enabled']:
++        fields(value, 'enabled')
++        return None
++    fields(value, 'enabled socketPath snapshotPath')
++    require(valid_path(value['socketPath']) and valid_path(value['snapshotPath']))
++    require(value['socketPath'] != value['snapshotPath'] and len(value['socketPath']) <= 100)
++    require(path not in (value['socketPath'], value['snapshotPath']))
++    with protected_parent(value['snapshotPath'], os.geteuid()):
++        pass
++    return value
++
++
++def main(argv=None):
++    args = sys.argv[1:] if argv is None else argv
++    if not args:
++        return 0
++    try:
++        require(len(args) in (2, 3) and args[0] == '--config')
++        require(len(args) == 2 or args[2] == '--check')
++        config = load_worker_config(args[1])
++        if config is None:
++            return 0
++        validate_identity()
++        if len(args) == 3:
++            return 0
++        stop = _SignalStop()
++        previous = {sig: signal.signal(sig, lambda *_: stop.set()) for sig in (signal.SIGINT, signal.SIGTERM)}
++        try:
++            with worker_lock(config['snapshotPath']):
++                Collector(config['socketPath'], config['snapshotPath']).run(stop)
++        finally:
++            for sig, handler in previous.items():
++                signal.signal(sig, handler)
++        return 0
++    except (OSError, ValueError, TypeError, RecursionError, SpikeError):
++        print('Agent Hub worker unavailable.', file=sys.stderr)
++        return 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/backend/api.py b/backend/api.py
+--- a/backend/api.py
++++ b/backend/api.py
+@@ -414,6 +414,17 @@
+             self.send_header(name, value)
+         super().end_headers()
+ 
++    def log_request(self, code='-', size='-'):
++        try:
++            path = unquote(urlsplit(self.path).path)
++        except (AttributeError, ValueError):
++            self.log_message('Invalid request target %s', code)
++            return
++        if path.startswith('/v1/agent-hub'):
++            self.log_message('Agent Hub request %s', code)
++        else:
++            super().log_request(code, size)
++
+     def log_message(self, format: str, *args: object) -> None:
+         print("power-control-api:", format % args, flush=True)
+ 
+@@ -425,7 +436,8 @@
+         self.send_header("Cache-Control", "no-store")
+         self.send_header("X-Content-Type-Options", "nosniff")
+         self.end_headers()
+-        self.wfile.write(body)
++        if self.command != 'HEAD':
++            self.wfile.write(body)
+ 
+     def read_json(self, limit: int = 16384) -> dict:
+         if self.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
+@@ -455,6 +467,9 @@
+             if self._receive_expired.is_set() or time.monotonic() >= self._receive_deadline:
+                 raise ApiError(408, "request_timeout", "The request timed out. Send the complete request again.")
+             path = unquote(urlsplit(self.path).path)
++            if path == "/v1/agent-hub" or path.startswith("/v1/agent-hub/"):
++                self.agent_hub_request(path, method)
++                return
+             if path == "/v1/account" or path.startswith("/v1/account/"):
+                 body = self.read_json(65536) if method == "POST" else None
+                 self.send_json(200, account_request(self.server.state, path, method, body, self.headers.get("Authorization", "")))
+@@ -560,6 +575,32 @@
+             self.log_error("Internal failure: %s", type(exc).__name__)
+             self.send_json(500, {"error": {"code": "internal", "message": "Controller error. Refresh before retrying."}})
+ 
++    def agent_hub_request(self, path, method):
++        # No file I/O while holding the controller lock; authorize again before reply.
++        def authorize():
++            identifier = self.server.state.authenticate(self.headers.get("Authorization", ""))
++            if identifier not in self.server.state.value.get("ownerSessions", {}):
++                raise ApiError(403, "owner_required", "Sign in to the owner account.")
++        with self.server.state.transaction():
++            authorize()
++        if path not in ("/v1/agent-hub", "/v1/agent-hub/events"):
++            raise ApiError(404, "not_found", "Endpoint not found.")
++        if method != "GET":
++            raise ApiError(405, "read_only", "Agent Hub is read-only.")
++        try:
++            from agent_hub import SnapshotReader
++        except ImportError:
++            raise ApiError(503, "module_unavailable", "Agent Hub module is unavailable.") from None
++        reader = getattr(self.server, 'agent_hub', None) or SnapshotReader(None, 0)
++        events = path.endswith('/events')
++        try:
++            prepared = reader.prepare_response(events=events, query=urlsplit(self.path).query)
++        except ValueError:
++            raise ApiError(400, "invalid_input", "Invalid Agent Hub query.") from None
++        with self.server.state.transaction():
++            authorize()
++            self.send_json(200, reader.project_response(prepared, events=events))
++
+     def prepare(self, token_id: str, body: dict) -> None:
+         if set(body) != {"deviceId", "action", "params"} or not isinstance(body["params"], dict):
+             raise ApiError(400, "invalid_body", "Invalid operation request.")
+@@ -647,18 +688,38 @@
+             while chunk := handle.read(64 * 1024):
+                 self.wfile.write(chunk)
+ 
++    def do_unsupported(self):
++        try:
++            path = unquote(urlsplit(self.path).path)
++        except ValueError:
++            self.send_json(400, {'error': {'code': 'invalid_input', 'message': 'Invalid request target.'}})
++            return
++        if path.startswith('/v1/agent-hub'):
++            self.handle_request(self.command)
++        else:
++            self.send_error(501, "Unsupported method")
++
++    do_HEAD = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = do_unsupported
++
+     def do_POST(self) -> None:
+         self.handle_request("POST")
+ 
+ 
+ class ApiServer(ThreadingHTTPServer):
+-    def __init__(self, address: tuple[str, int], adapter, state: ApiState, *, max_workers: int = 32, request_timeout: float = 10):
++    def __init__(self, address: tuple[str, int], adapter, state: ApiState, *, max_workers: int = 32, request_timeout: float = 10, agent_hub_config=None):
+         self._request_slots = threading.BoundedSemaphore(max_workers)
+         self.request_timeout = request_timeout
+         super().__init__(address, ApiHandler)
+         self.adapter = adapter
+         self.state = state
+         self.notifications = NotificationRelay(state, adapter)
++        self.agent_hub = None
++        if agent_hub_config is not None:
++            try:
++                from agent_hub import load_api_config
++                self.agent_hub = load_api_config(agent_hub_config)
++            except ImportError:
++                pass  # Optional code absence must not break device controls.
+ 
+     def process_request(self, request, client_address) -> None:
+         if not self._request_slots.acquire(blocking=False):
+@@ -723,7 +784,8 @@
+             state.save()
+     else:
+         from legacy_v4 import LegacyV4Adapter
+-        server = ApiServer(("127.0.0.1", args.port), LegacyV4Adapter(), state)
++        server = ApiServer(("127.0.0.1", args.port), LegacyV4Adapter(), state,
++                           agent_hub_config=os.environ.get("NODUS_AGENT_HUB_CONFIG"))
+         stop = threading.Event()
+         threading.Thread(target=server.notifications.run, args=(stop,), daemon=True).start()
+         try:
+diff --git a/backend/herdr_readonly.py b/backend/herdr_readonly.py
+new file mode 100644
+--- /dev/null
++++ b/backend/herdr_readonly.py
+@@ -0,0 +1,445 @@
++"""Reviewed metadata transport/projection, reused from phase-1 spike.
++
++Only agent_hub_worker imports this module in production. Never import it into
++the root API. wait_ready() adds a cancellable 30-second idle allowance before
++the original five-second frame deadline; the worker owns reconnect/resnapshot.
++The standalone CLI remains a bounded one-shot diagnostic, not the service.
++
++No Nodus owner authentication or privileged-helper boundary is provided here.
++Project/host display labels remain generic until an approved catalog exists.
++
++CLI: python projection.py --socket /absolute/private/core.sock --enabled
++Without the exact --enabled flag: no application I/O (including stdout), no
++socket/config lookup, and no worker. Python's own import/startup I/O is excluded.
++Only a one-shot inventory is implemented; --follow/--seconds are not supported.
++Never starts hc/core or agents. Enabled failures print only a generic connection
++state and exit 1; success prints one bounded JSON projection and exits 0.
++
++Projection API:
++    p = Projection(enabled=True, clock=time.monotonic)
++    p.snapshot(seq, terminals)       # bool; authoritative new baseline/epoch
++    p.consume(json_rpc_notification) # bool; accepted observation, not display event
++    p.offline()                     # retain data, require a NEW snapshot
++    safe_json = p.view()             # independent copies; no source strings
++
++Snapshot/consume accept decoded JSON, not strings. Invalid records are omitted.
++Only t[a-z0-9]+ records enter the view. Known remote/doc events advance the
++global cursor but retain no metadata. Duplicates/out-of-order messages do not
++refresh freshness. Gaps require a missed/direct snapshot; reconnections require
++a direct snapshot, even if the new seq is lower. Call offline() on disconnect.
++All observed_at/last_event_at values are local monotonic seconds, NOT wall time.
++last_event_age covers retained safe local event kinds only; heartbeat/snapshot
++refresh connection freshness. Stale is independent of offline and needs_snapshot.
++First 64 distinct local sessions are retained; last 32 safe events are retained.
++Truncation flags persist until the next authoritative snapshot. Counts describe
++only retained sessions. No exit-code, text, title, or record-based status inference.
++
++ReadOnlyClient API (Linux, /proc, same nonroot real/effective uid required):
++    with ReadOnlyClient(path) as c:
++        c.request("hello")         # MUST come first; generation 1 / 0.1.18 only
++        inventory = c.request("terminal.list")
++    p.snapshot(0, inventory["terminals"])
++terminal.list has NO sequence in hc 0.1.18; 0 above is only a one-shot baseline,
++not an event-stream cursor. For events use a separate connection, hello, then
++request("events.subscribe"), p.snapshot(result["seq"], result["terminals"]),
++and p.consume(c.read_notification()). A subscribed connection rejects ALL further
++requests. Returned transport objects remain untrusted/raw: project immediately;
++NEVER log or expose them. Only view()/CLI output is safe for display.
++
++request permits ONLY exact fixed params (or None to insert those fixed params):
++hello {generation: 1, framed: false}; terminal.list {all: true, labels: {}};
++events.subscribe {labels: {}}. No exec/read/get/send/attach or arbitrary filters.
++Connect/send timeout <=5s; each complete line has an absolute 5s read deadline,
++including slow-drip traffic, and a 256KiB cap including newline. A quiet event
++stream can therefore time out before hc's 15s heartbeat: this bounded spike is
++not a durable follower. Errors close the transport; reconnect and resnapshot.
++No retries, autostart, browser auth, privileged helper, routes, or deployment.
++"""
++import hashlib
++import json
++import os
++import re
++import secrets
++import select
++import socket
++import stat
++import struct
++import sys
++import time
++
++STATES = ("idle", "working", "done", "blocked", "error", "unknown")
++SAFE_EVENTS = ("created", "restarted", "status", "finished", "lost", "removed")
++IGNORED_EVENTS = ("title", "labels", "foreground", "size", "turn", "keep", "doc")
++MAX_FRAME = 256 * 1024  # Includes the newline; plain mode only.
++
++
++def _sequence(value):
++    return type(value) is int and 0 <= value < 2**64
++
++
++def _status(value):
++    word = value.get("state") if type(value) is dict else None
++    return word if type(word) is str and word in STATES else "unknown"
++
++
++class Projection:
++    """Retain only a safe, ephemeral projection; never retain source records."""
++
++    def __init__(self, enabled=True, clock=time.monotonic):
++        self.enabled = enabled is True
++        self._clock = clock
++        self._salt = secrets.token_bytes(32) if self.enabled else b""
++        self._sessions = {}
++        self._seq = None
++        self._events = []
++        self._needs_snapshot = True
++        self._offline = False
++        self._observed_at = None
++        self._last_event_at = None
++        self._sessions_truncated = False
++        self._events_truncated = False
++
++    def _identity(self, address):
++        if type(address) is not str or not re.fullmatch(r"t[a-z0-9]+", address):
++            return None
++        return hashlib.sha256(self._salt + address.encode()).hexdigest()
++
++    def _session(self, terminal, now):
++        if type(terminal) is not dict or terminal.get("state") not in ("live", "finished"):
++            return None
++        identity = self._identity(terminal.get("address"))
++        if identity is None:
++            return None
++        return {
++            "id": identity, "display_name": "Session",
++            "project": "Unknown project", "host": "Local host",
++            "lifecycle": terminal["state"],
++            "status": _status(terminal.get("status")), "observed_at": now,
++        }
++
++    def snapshot(self, seq, terminals):
++        if not self.enabled or not _sequence(seq) or type(terminals) is not list:
++            return False
++        now = self._clock()
++        self._sessions = {}
++        self._seq = seq
++        self._events = []
++        self._observed_at = now
++        self._last_event_at = None
++        self._needs_snapshot = False
++        self._offline = False
++        self._sessions_truncated = False
++        self._events_truncated = False
++        for terminal in terminals:
++            session = self._session(terminal, now)
++            if session is not None:
++                self._retain(session)
++        return True
++
++    def _retain(self, session):
++        if session["id"] in self._sessions or len(self._sessions) < 64:
++            self._sessions[session["id"]] = session
++        else:
++            self._sessions_truncated = True
++
++    def consume(self, notification):
++        if not self.enabled:
++            return False
++        if (type(notification) is not dict or notification.get("jsonrpc") != "2.0"
++                or "id" in notification or notification.get("method") not in
++                ("event", "heartbeat", "missed")):
++            return False
++        params = notification.get("params")
++        if type(params) is not dict:
++            return False
++        seq = params.get("seq")
++        if self._seq is None or self._offline or not _sequence(seq):
++            return False
++        if notification["method"] == "heartbeat":
++            if seq == self._seq and not self._needs_snapshot:
++                self._observed_at = self._clock()
++                return True
++            if seq > self._seq:
++                self._needs_snapshot = True
++            return False
++        if seq <= self._seq:
++            return False
++        if notification["method"] == "missed":
++            return self.snapshot(seq, params.get("terminals"))
++        if self._needs_snapshot:
++            return False
++        kind = params.get("type")
++        if type(kind) is not str or kind not in SAFE_EVENTS + IGNORED_EVENTS:
++            return False
++        data = params.get("data")
++        if type(data) is not dict and not (kind == "foreground" and data is None):
++            return False
++        data = {} if data is None else data
++        address = params.get("terminal")
++        identity = self._identity(address)
++        if kind != "doc" and identity is None:
++            if type(address) is not str or not re.fullmatch(r"(?:[a-zA-Z0-9_.-]+/)+t[a-z0-9]+", address):
++                return False
++        if kind == "status" and "status" not in data:
++            return False
++        if kind in ("created", "restarted"):
++            if data.get("address") != address or data.get("state") not in ("live", "finished"):
++                return False
++        if seq != self._seq + 1:
++            self._needs_snapshot = True
++            return False
++        now = self._clock()
++        self._seq = seq
++        self._observed_at = now
++        if kind in ("created", "restarted"):
++            session = self._session(data, now)
++            if session is not None and session["id"] == identity:
++                self._retain(session)
++        elif identity in self._sessions:
++            session = self._sessions[identity]
++            if kind == "status":
++                session["status"] = _status(data.get("status"))
++            elif kind == "finished":
++                session["lifecycle"] = "finished"
++            elif kind == "removed":
++                del self._sessions[identity]
++            session["observed_at"] = now
++        if identity is not None and kind in SAFE_EVENTS:
++            self._last_event_at = now
++            self._events.append({"seq": seq, "type": kind, "session_id": identity,
++                                 "observed_at": now})
++            if len(self._events) > 32:
++                del self._events[0]
++                self._events_truncated = True
++        return True
++
++    def offline(self):
++        if not self.enabled:
++            return
++        self._offline = True
++        self._needs_snapshot = True
++
++    def view(self):
++        now = self._clock() if self.enabled else 0
++        counts = dict.fromkeys(("total", "live", "finished") + STATES, 0)
++        for session in self._sessions.values():
++            counts["total"] += 1
++            counts[session["lifecycle"]] += 1
++            counts[session["status"]] += 1
++        return {"sessions": [dict(s) for s in self._sessions.values()],
++                "counts": counts,
++                "truncated": self._sessions_truncated or self._events_truncated,
++                "sessions_truncated": self._sessions_truncated,
++                "events_truncated": self._events_truncated,
++                "seq": self._seq, "events": [dict(e) for e in self._events],
++                "needs_snapshot": self._needs_snapshot,
++                "connection": "disabled" if not self.enabled else "offline" if self._offline else
++                              "online" if self._seq is not None else "unconfigured",
++                "offline": self._offline,
++                "observed_at": self._observed_at,
++                "last_event_at": self._last_event_at,
++                "last_event_age": None if self._last_event_at is None else max(0, now - self._last_event_at),
++                "stale": self._observed_at is None or now - self._observed_at > 30}
++
++
++class SpikeError(Exception):
++    """Generic failure only; never include RPC payloads or OS error strings."""
++
++
++def _json_object(pairs):
++    value = {}
++    for key, item in pairs:
++        if key in value:
++            raise ValueError()
++        value[key] = item
++    return value
++
++
++def _reject_constant(_value):
++    raise ValueError()
++
++
++class ReadOnlyClient:
++    """Lazy plain JSON-line connection; use as a context manager."""
++
++    def __init__(self, socket_path):
++        self._path = socket_path
++        self._socket = None
++        self._buffer = b""
++        self._id = 0
++        self._compatible = False
++        self._subscribed = False
++
++    def __enter__(self):
++        return self
++
++    def __exit__(self, *args):
++        self.close()
++
++    def close(self):
++        self._buffer = b""
++        self._compatible = False
++        self._subscribed = False
++        if self._socket is not None:
++            self._socket.close()
++            self._socket = None
++
++    def request(self, method, params=None):
++        if self._subscribed:
++            raise SpikeError("unconfigured")
++        if type(method) is not str or method not in ("hello", "terminal.list", "events.subscribe"):
++            raise SpikeError("unconfigured")
++        if method != "hello" and not self._compatible:
++            raise SpikeError("unconfigured")
++        fixed = {"hello": {"generation": 1, "framed": False},
++                 "terminal.list": {"all": True, "labels": {}},
++                 "events.subscribe": {"labels": {}}}[method]
++        if params is not None:
++            if (type(params) is not dict or params.keys() != fixed.keys() or
++                    any(type(params[k]) is not type(v) or params[k] != v for k, v in fixed.items())):
++                raise SpikeError("unconfigured")
++        if self._socket is None:
++            self._connect()
++        assert self._socket is not None
++        try:
++            self._id += 1
++            self._socket.sendall(json.dumps({"jsonrpc": "2.0", "id": self._id,
++                                            "method": method, "params": fixed}).encode() + b"\n")
++            reply = self._read_message()
++            if (type(reply) is not dict or reply.get("jsonrpc") != "2.0" or
++                    type(reply.get("id")) is not int or reply["id"] != self._id):
++                raise ValueError()
++            error = reply.get("error")
++            if (method == "hello" and "result" not in reply and type(error) is dict and
++                    type(error.get("data")) is dict and
++                    error["data"].get("kind") == "unsupported_generation"):
++                self.close()
++                raise SpikeError("incompatible")
++            if "error" in reply or type(reply.get("result")) is not dict:
++                raise ValueError()
++            result = reply["result"]
++            if method == "hello":
++                if (type(result.get("generation")) is not int or result["generation"] != 1 or
++                        result.get("version") != "0.1.18" or result.get("framed") is not False):
++                    self.close()
++                    raise SpikeError("incompatible")
++                self._compatible = True
++            if method in ("terminal.list", "events.subscribe") and type(result.get("terminals")) is not list:
++                raise ValueError()
++            if method == "events.subscribe":
++                if not _sequence(result.get("seq")) or result.get("channel") is not None:
++                    raise ValueError()
++                self._subscribed = True
++            return result
++        except (OSError, ValueError, RecursionError):
++            self.close()
++            raise SpikeError("offline") from None
++
++    def wait_ready(self, stop, idle_timeout=30):
++        """Idle allowance is distinct from the five-second complete-frame deadline."""
++        deadline = time.monotonic() + idle_timeout
++        while not stop.is_set():
++            if self._buffer:
++                return True
++            if self._socket is None:
++                raise SpikeError('offline')
++            remaining = deadline - time.monotonic()
++            if remaining <= 0:
++                raise SpikeError('offline')
++            try:
++                readable, _, _ = select.select([self._socket], [], [], min(0.25, remaining))
++            except (OSError, ValueError):
++                raise SpikeError('offline') from None
++            if readable:
++                return True
++        return False
++
++    def read_notification(self):
++        if not self._subscribed:
++            raise SpikeError("unconfigured")
++        try:
++            message = self._read_message()
++            if (type(message) is not dict or message.get("jsonrpc") != "2.0" or
++                    "id" in message or message.get("method") not in ("event", "heartbeat", "missed") or
++                    type(message.get("params")) is not dict):
++                raise ValueError()
++            return message
++        except (OSError, ValueError, RecursionError):
++            self.close()
++            raise SpikeError("offline") from None
++
++    def _read_message(self):
++        assert self._socket is not None
++        deadline = time.monotonic() + 5
++        while b"\n" not in self._buffer:
++            remaining = deadline - time.monotonic()
++            if len(self._buffer) >= MAX_FRAME or remaining <= 0:
++                raise ValueError()
++            self._socket.settimeout(remaining)
++            chunk = self._socket.recv(min(8192, MAX_FRAME - len(self._buffer)))
++            if not chunk:
++                raise ValueError()
++            self._buffer += chunk
++        line, self._buffer = self._buffer.split(b"\n", 1)
++        return json.loads(line.decode("utf-8"), object_pairs_hook=_json_object,
++                          parse_constant=_reject_constant)
++
++    def _connect(self):
++        if not sys.platform.startswith("linux") or not hasattr(socket, "SO_PEERCRED"):
++            raise SpikeError("unconfigured")
++        uid = os.geteuid()
++        if uid == 0 or os.getuid() != uid or type(self._path) is not str or not os.path.isabs(self._path):
++            raise SpikeError("unconfigured")
++        parent, name = os.path.split(self._path)
++        directory = None
++        try:
++            directory = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++            info = os.fstat(directory)
++            target = os.stat(name, dir_fd=directory, follow_symlinks=False)
++            if (stat.S_IMODE(info.st_mode) != 0o700 or info.st_uid != uid or
++                    target.st_uid != uid or not stat.S_ISSOCK(target.st_mode)):
++                raise SpikeError("unconfigured")
++            self._socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++            self._socket.settimeout(5)
++            self._socket.connect("/proc/self/fd/" + str(directory) + "/" + name)
++            peer = self._socket.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
++            if struct.unpack("3i", peer)[1] != uid:
++                self.close()
++                raise SpikeError("unconfigured")
++
++        except (OSError, ValueError):
++            self.close()
++            raise SpikeError("offline") from None
++        finally:
++            if directory is not None:
++                os.close(directory)
++
++
++def main(argv=None):
++    args = sys.argv[1:] if argv is None else argv
++    if "--enabled" not in args:
++        return 0
++    try:
++        if len(args) != 3 or args.count("--enabled") != 1 or args.count("--socket") != 1:
++            raise SpikeError("unconfigured")
++        index = args.index("--socket")
++        if index == 2 or args[index + 1].startswith("--"):
++            raise SpikeError("unconfigured")
++        with ReadOnlyClient(args[index + 1]) as client:
++            client.request("hello")
++            inventory = client.request("terminal.list")
++        projection = Projection()
++        if not projection.snapshot(0, inventory.get("terminals")):
++            raise SpikeError("offline")
++        print(json.dumps(projection.view(), separators=(",", ":")))
++        return 0
++    except SpikeError as exc:
++        reason = str(exc) if str(exc) in ("offline", "unconfigured", "incompatible") else "offline"
++    except (OSError, ValueError, TypeError, RecursionError):
++        reason = "offline"
++    print(json.dumps({"connection": reason}, separators=(",", ":")))
++    return 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/backend/nodus-agent-hub-worker.service b/backend/nodus-agent-hub-worker.service
+new file mode 100644
+--- /dev/null
++++ b/backend/nodus-agent-hub-worker.service
+@@ -0,0 +1,50 @@
++# Optional template only. Not installed or enabled by existing Nodus installers.
++# The dedicated core must ALREADY run as this same audited least-privilege user.
++# Boot activation requires a separate reviewed decision.
++[Unit]
++Description=Nodus Agent Hub metadata collector (optional)
++After=local-fs.target
++StartLimitIntervalSec=300
++StartLimitBurst=3
++
++[Service]
++Type=simple
++User=nodus-agent
++Group=nodus-agent
++SupplementaryGroups=
++ExecStart=/usr/bin/python3 -B -E -s /opt/nodus-agent-hub/current/agent_hub_worker.py --config /var/lib/nodus-agent-hub/worker.json
++WorkingDirectory=/
++Environment=PYTHONDONTWRITEBYTECODE=1
++UMask=0077
++RuntimeDirectory=nodus-agent-hub
++RuntimeDirectoryMode=0700
++StateDirectory=nodus-agent-hub
++StateDirectoryMode=0700
++ReadOnlyPaths=/var/lib/nodus-agent-hub
++ReadWritePaths=/run/nodus-agent-hub
++NoNewPrivileges=yes
++CapabilityBoundingSet=
++AmbientCapabilities=
++ProtectSystem=strict
++ProtectHome=yes
++PrivateTmp=yes
++PrivateDevices=yes
++ProtectKernelTunables=yes
++ProtectKernelModules=yes
++ProtectKernelLogs=yes
++ProtectControlGroups=yes
++RestrictNamespaces=yes
++RestrictSUIDSGID=yes
++LockPersonality=yes
++RestrictAddressFamilies=AF_UNIX
++IPAddressDeny=any
++InaccessiblePaths=-/run/docker.sock -/var/lib/power-control-api -/etc/power-control
++MemoryMax=64M
++CPUQuota=5%
++TasksMax=4
++LimitNOFILE=32
++LimitCORE=0
++Restart=on-failure
++RestartSec=30
++TimeoutStopSec=10
++KillMode=control-group
+diff --git a/backend/test_agent_hub.py b/backend/test_agent_hub.py
+new file mode 100644
+--- /dev/null
++++ b/backend/test_agent_hub.py
+@@ -0,0 +1,204 @@
++"""Protected snapshot contract tests, with private temporary files only."""
++import copy
++import importlib
++import json
++import os
++from pathlib import Path
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++
++
++def sample():
++    now = time.time()
++    return {'schemaVersion': 1, 'generation': 'a' * 32, 'connection': 'online',
++            'publishedAt': now, 'observedAt': now, 'cursor': 1, 'floor': 0,
++            'sessionsTruncated': False, 'eventsTruncated': False,
++            'sessions': [{'id': 'b' * 64, 'label': 'Session', 'lifecycle': 'finished',
++                          'status': 'unknown', 'observedAt': now}],
++            'events': [{'cursor': 1, 'type': 'finished', 'sessionId': 'b' * 64,
++                        'status': 'unknown', 'observedAt': now}]}
++
++
++class SnapshotTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.path = Path(self.tmp.name) / 'snapshot.json'
++
++    def store(self, value):
++        self.path.write_text(json.dumps(value))
++        self.path.chmod(0o600)
++
++    def module(self):
++        self.assertTrue(Path(__file__).with_name('agent_hub.py').exists(), 'snapshot boundary missing')
++        return importlib.import_module('agent_hub')
++
++    def test_reader_returns_validated_metadata_and_derived_counts(self):
++        mod = self.module()
++        value = sample()
++        self.store(value)
++        reader = mod.SnapshotReader(str(self.path), os.getuid(), 'Agent host')
++        view = reader.view()
++        self.assertEqual(view['connection'], 'online')
++        self.assertFalse(view['stale'])
++        self.assertEqual(view['hostLabel'], 'Agent host')
++        self.assertEqual(view['counts']['unknown'], 1)
++        self.assertEqual(view['counts']['done'], 0)
++        self.assertEqual(view['sessions'], value['sessions'])
++        self.assertNotIn('events', view)
++        self.assertEqual(view['capabilities'], dict.fromkeys(('start', 'send', 'stop', 'approve'), False))
++
++    def test_untrusted_schema_is_rejected_without_echo_or_unbounded_reads(self):
++        mod = self.module()
++        reader = mod.SnapshotReader(str(self.path), os.getuid())
++        variants = []
++        for key, value in [('schemaVersion', True), ('generation', '/SECRET'), ('connection', 'SECRET'),
++                           ('publishedAt', float('nan')), ('observedAt', -1), ('cursor', True),
++                           ('floor', 2), ('sessionsTruncated', 0), ('eventsTruncated', 'false'),
++                           ('sessions', [sample()['sessions'][0]] * 65), ('events', [sample()['events'][0]] * 33)]:
++            bad = sample(); bad[key] = value; variants.append(bad)
++        bad = sample(); bad['secret'] = 'SECRET'; variants.append(bad)
++        for key, value in [('id', 'SECRET'), ('label', 'SECRET'), ('lifecycle', 'done'), ('status', 'success'), ('observedAt', False), ('argv', 'SECRET')]:
++            bad = sample(); bad['sessions'][0][key] = value; variants.append(bad)
++        bad = sample(); bad['sessions'] *= 2; variants.append(bad)
++        bad = sample(); bad['events'][0]['message'] = 'SECRET'; variants.append(bad)
++        bad = sample(); bad['events'][0]['cursor'] = 2; variants.append(bad)
++        bad = sample(); bad['events'][0]['type'] = 'SECRET'; variants.append(bad)
++        bad = sample(); bad['events'][0]['status'] = 'SECRET'; variants.append(bad)
++        for bad in variants:
++            with self.subTest(keys=list(bad)):
++                self.store(bad)
++                view = reader.view()
++                self.assertEqual(view['connection'], 'unconfigured')
++                self.assertEqual(view['sessions'], [])
++                self.assertNotIn('SECRET', json.dumps(view))
++        for raw in [b'{', b'{"schemaVersion":1,"schemaVersion":1}', b'[' * 2000, b'X' * (65536 + 1)]:
++            self.path.write_bytes(raw)
++            self.assertEqual(reader.view()['connection'], 'unconfigured')
++
++    def test_reader_refuses_symlinks_permissions_special_files_and_races(self):
++        mod = self.module()
++        reader = mod.SnapshotReader(str(self.path), os.getuid())
++        self.store(sample())
++        original = self.path.with_name('original.json')
++        self.path.rename(original)
++        self.path.symlink_to(original)
++        self.assertEqual(reader.view()['connection'], 'unconfigured')
++        self.path.unlink(); original.rename(self.path)
++        for mode in (0o644, 0o660, 0o666):
++            self.path.chmod(mode)
++            self.assertEqual(reader.view()['connection'], 'unconfigured')
++        self.path.chmod(0o600)
++        wrong_owner = mod.SnapshotReader(str(self.path), os.getuid() + 1)
++        self.assertEqual(wrong_owner.view()['connection'], 'unconfigured')
++        os.link(self.path, original)
++        self.assertEqual(reader.view()['connection'], 'unconfigured')
++        original.unlink()
++        self.path.unlink(); os.mkfifo(self.path, 0o600)
++        self.assertEqual(reader.view()['connection'], 'unconfigured')
++        self.path.unlink(); self.store(sample())
++        linkdir = self.path.parent / 'link'
++        linkdir.symlink_to(self.path.parent, target_is_directory=True)
++        self.assertEqual(mod.SnapshotReader(str(linkdir / self.path.name), os.getuid()).view()['connection'], 'unconfigured')
++        self.path.parent.chmod(0o770)
++        self.assertEqual(reader.view()['connection'], 'unconfigured')
++        self.path.parent.chmod(0o700)
++        real_read = os.read
++        def replace_during_read(fd, count):
++            raw = real_read(fd, count)
++            replacement = self.path.with_name('replacement')
++            replacement.write_text(json.dumps(sample())); replacement.chmod(0o600)
++            os.replace(replacement, self.path)
++            return raw
++        with patch.object(mod.os, 'read', replace_during_read):
++            self.assertEqual(reader.view()['connection'], 'unconfigured')
++        self.assertEqual(reader.view()['connection'], 'online')
++
++    def test_absent_offline_stale_and_future_snapshots_are_distinct(self):
++        mod = self.module()
++        reader = mod.SnapshotReader(str(self.path), os.getuid())
++        self.assertEqual(reader.view()['connection'], 'offline')
++        for connection in ('online', 'offline', 'incompatible', 'unconfigured'):
++            value = sample(); value['connection'] = connection
++            self.store(value)
++            self.assertEqual(reader.view()['connection'], connection)
++            with patch.object(mod.time, 'time', return_value=value['publishedAt'] + 46):
++                view = reader.view()
++                self.assertTrue(view['stale'])
++                self.assertEqual(view['connection'], 'stale' if connection == 'online' else connection)
++                self.assertEqual(len(view['sessions']), 1)
++        value = sample(); value['publishedAt'] += 100
++        self.store(value)
++        self.assertEqual(reader.view()['connection'], 'unconfigured')
++        value = sample(); value['observedAt'] -= 46
++        self.store(value)
++        self.assertEqual(reader.view()['connection'], 'stale')
++
++    def test_api_configuration_is_opt_in_strict_and_fail_safe(self):
++        mod = self.module()
++        self.assertTrue(hasattr(mod, 'load_api_config'), 'API configuration missing')
++        with patch.object(mod.os, 'open', side_effect=AssertionError('disabled I/O')):
++            self.assertEqual(mod.load_api_config(None).view()['connection'], 'disabled')
++        config = self.path.with_name('api.json')
++        def load(value):
++            config.write_text(json.dumps(value)); config.chmod(0o600)
++            return mod.load_api_config(str(config), owner_uid=os.getuid()).view()
++        self.assertEqual(load({'enabled': False})['connection'], 'disabled')
++        self.store(sample())
++        valid = {'enabled': True, 'snapshotPath': str(self.path), 'workerUid': os.getuid(), 'hostLabel': 'Agent host'}
++        self.assertEqual(load(valid)['connection'], 'online')
++        for key, value in [('enabled', 1), ('workerUid', 0), ('workerUid', True),
++                           ('snapshotPath', 'relative'), ('hostLabel', 'SECRET/host'), ('command', 'SECRET')]:
++            bad = dict(valid); bad[key] = value
++            self.assertEqual(load(bad)['connection'], 'unconfigured')
++        config.chmod(0o644)
++        self.assertEqual(mod.load_api_config(str(config), owner_uid=os.getuid()).view()['connection'], 'unconfigured')
++        self.assertEqual(mod.load_api_config('/absent/config').view()['connection'], 'unconfigured')
++
++    def test_future_observation_times_cannot_claim_fresh_status(self):
++        mod = self.module()
++        reader = mod.SnapshotReader(str(self.path), os.getuid())
++        for target in ('observedAt', 'session', 'event'):
++            value = sample()
++            if target == 'observedAt': value[target] += 1000
++            else: value['sessions' if target == 'session' else 'events'][0]['observedAt'] += 1000
++            self.store(value)
++            self.assertEqual(reader.view()['connection'], 'unconfigured')
++
++    def test_maximum_inventory_and_feed_fit_the_response_budget(self):
++        mod = self.module()
++        value = sample()
++        value['sessions'] = [dict(value['sessions'][0], id=f'{index:064x}') for index in range(64)]
++        value['events'] = [dict(value['events'][0], cursor=index + 1) for index in range(32)]
++        value['cursor'] = 32
++        self.store(value)
++        reader = mod.SnapshotReader(str(self.path), os.getuid())
++        self.assertEqual(reader.view()['counts']['total'], 64)
++        for response in (reader.response(), reader.response(True)):
++            self.assertLess(len(json.dumps(response).encode()), 65536)
++
++    def test_response_projects_freshness_without_mutating_captured_snapshot(self):
++        mod = self.module()
++        reader = mod.SnapshotReader(str(self.path), os.getuid())
++        for events in (False, True):
++            with self.subTest(events=events):
++                value = sample()
++                original = copy.deepcopy(value)
++                with patch.object(reader, 'read', return_value=value), \
++                     patch.object(mod.time, 'time', return_value=value['publishedAt'] + 31):
++                    response = reader.response(events=events)
++                self.assertEqual(response['connection'], 'stale')
++                self.assertTrue(response['stale'])
++                self.assertEqual(value, original)
++
++    def test_huge_json_integer_timestamp_is_rejected_not_raised(self):
++        mod = self.module()
++        value = sample(); value['publishedAt'] = 10 ** 400
++        self.store(value)
++        self.assertEqual(mod.SnapshotReader(str(self.path), os.getuid()).view()['connection'], 'unconfigured')
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/backend/test_agent_hub_gateway.py b/backend/test_agent_hub_gateway.py
+new file mode 100644
+--- /dev/null
++++ b/backend/test_agent_hub_gateway.py
+@@ -0,0 +1,61 @@
++"""Regression verification of the existing gateway, not a new stream transport."""
++import asyncio
++import json
++import os
++from pathlib import Path
++import secrets
++import tempfile
++import threading
++import unittest
++from aiohttp.test_utils import TestClient, TestServer
++from agent_hub import SnapshotReader
++from api import ApiServer, ApiState
++from owner_accounts import account_request
++from terminal_gateway import create_app
++from test_api import FakeAdapter
++from test_agent_hub import sample
++from test_owner_accounts import CONFIG, PRESENTATION
++
++
++class HubGatewayTests(unittest.IsolatedAsyncioTestCase):
++    async def test_gateway_forwards_bounded_owner_polls_and_revocation(self):
++        with tempfile.TemporaryDirectory() as directory:
++            state = ApiState(Path(directory) / 'state.json')
++            owner = await asyncio.to_thread(account_request, state, '/v1/account/setup', 'POST', {
++                'username': 'FixtureOwner', 'password': secrets.token_urlsafe(24),
++                'deviceName': 'Fixture', 'code': state.issue_pair_code(),
++                'configuration': CONFIG, 'presentation': PRESENTATION}, '')
++            legacy = state.pair(state.issue_pair_code())
++            path = Path(directory) / 'snapshot.json'
++            path.write_text(json.dumps(sample())); path.chmod(0o600)
++            api = ApiServer(('127.0.0.1', 0), FakeAdapter(), state)
++            api.agent_hub = SnapshotReader(str(path), os.getuid())
++            thread = threading.Thread(target=api.serve_forever)
++            thread.start()
++            client = TestClient(TestServer(create_app({}, upstream=f'http://127.0.0.1:{api.server_port}')))
++            try:
++                await client.start_server()
++                headers = {'Authorization': 'Bearer ' + owner['token']}
++                reply = await client.get('/v1/agent-hub/events', headers=headers)
++                self.assertEqual(reply.status, 200)
++                self.assertEqual(reply.headers['Cache-Control'], 'no-store')
++                feed = await reply.json()
++                self.assertEqual(len(feed['events']), 1)
++                suffix = '?generation=' + feed['generation'] + '&cursor=' + str(feed['cursor'])
++                reply = await client.get('/v1/agent-hub/events' + suffix, headers=headers)
++                self.assertEqual((await reply.json())['events'], [])
++                reply = await client.get('/v1/agent-hub/events', headers={'Authorization': 'Bearer ' + legacy['token']})
++                self.assertEqual(reply.status, 403); await reply.read()
++                account_request(state, '/v1/account/revoke', 'POST', {'sessionId': owner['tokenId']}, headers['Authorization'])
++                reply = await client.get('/v1/agent-hub/events', headers=headers)
++                self.assertEqual(reply.status, 401); await reply.read()
++                reply = await client.get('/v1/devices', headers={'Authorization': 'Bearer ' + legacy['token']})
++                self.assertEqual(reply.status, 200); await reply.read()
++            finally:
++                await client.close()
++                await asyncio.to_thread(api.shutdown)
++                api.server_close(); thread.join()
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/backend/test_agent_hub_http.py b/backend/test_agent_hub_http.py
+new file mode 100644
+--- /dev/null
++++ b/backend/test_agent_hub_http.py
+@@ -0,0 +1,290 @@
++"""Agent Hub HTTP tests use ephemeral local controllers, never installed state."""
++import json
++import sys
++import unittest
++from typing import Any
++import test_owner_http
++
++
++class HubHttpTests(unittest.TestCase):
++    state: Any
++    server: Any
++    tmp: Any
++    base: str
++    setUp = test_owner_http.OwnerHttpTests.setUp
++    tearDown = test_owner_http.OwnerHttpTests.tearDown
++    request = test_owner_http.OwnerHttpTests.request
++    setup_owner = test_owner_http.OwnerHttpTests.setup_owner
++
++    def test_disabled_hub_is_owner_only_without_worker_or_core_import(self):
++        imports = set(sys.modules)
++        self.assertEqual(self.request('/v1/agent-hub')[0], 401)
++        legacy = self.state.pair(self.state.issue_pair_code())
++        self.assertEqual(self.request('/v1/agent-hub', token=legacy['token'])[0], 403)
++        _, owner = self.setup_owner()
++        status, view = self.request('/v1/agent-hub', token=owner['token'])
++        self.assertEqual(status, 200)
++        self.assertEqual(view['connection'], 'disabled')
++        self.assertEqual(view['sessions'], [])
++        self.assertEqual(view['capabilities'], {'start': False, 'send': False, 'stop': False, 'approve': False})
++        self.assertEqual(self.request('/v1/devices', token=owner['token'])[0], 200)
++        self.assertNotIn('agent_hub_worker', set(sys.modules) - imports)
++        self.assertNotIn('herdr_readonly', set(sys.modules) - imports)
++
++    def test_owner_poll_feed_validates_cursor_and_auth_on_every_read(self):
++        import os
++        import time
++        from pathlib import Path
++        from urllib.request import Request, urlopen
++        from agent_hub import SnapshotReader
++        from test_agent_hub import sample
++        value = sample()
++        path = Path(self.tmp.name) / 'snapshot.json'
++        path.write_text(json.dumps(value)); path.chmod(0o600)
++        self.server.agent_hub = SnapshotReader(str(path), os.getuid())
++        _, owner = self.setup_owner()
++        token = owner['token']
++        self.assertEqual(self.request('/v1/agent-hub', token=token)[1]['connection'], 'online')
++        status, feed = self.request('/v1/agent-hub/events', token=token)
++        self.assertEqual(status, 200)
++        self.assertTrue(feed['reset'])
++        self.assertEqual(feed['events'], value['events'])
++        prefix = '/v1/agent-hub/events?generation=' + value['generation']
++        self.assertEqual(self.request(prefix + '&cursor=1', token=token)[1]['events'], [])
++        self.assertFalse(self.request(prefix + '&cursor=1', token=token)[1]['reset'])
++        self.assertTrue(self.request(prefix + '&cursor=2', token=token)[1]['reset'])
++        for suffix in ('?cursor=1', '?generation=bad&cursor=1', '?command=SECRET', '?cursor=-1',
++                       '?generation=' + value['generation'] + '&cursor=01',
++                       '?generation=' + value['generation'] + '&cursor=1&cursor=1'):
++            self.assertEqual(self.request('/v1/agent-hub/events' + suffix, token=token)[0], 400)
++        self.assertEqual(self.request('/v1/agent-hub?socket=SECRET', token=token)[0], 400)
++        self.assertEqual(self.request('/v1/agent-hub', {}, token)[0], 405)
++        self.assertEqual(self.request('/v1/agent-hub/start', {}, token)[0], 404)
++        request = Request(self.base + '/v1/agent-hub/events', headers={'Authorization': 'Bearer ' + token})
++        with urlopen(request, timeout=4) as response:
++            self.assertEqual(response.headers['Cache-Control'], 'no-store')
++            self.assertLess(len(response.read()), 65536)
++        legacy = self.state.pair(self.state.issue_pair_code())
++        self.assertEqual(self.request('/v1/agent-hub/events', token=legacy['token'])[0], 403)
++        with self.state.transaction():
++            self.state.value['ownerSessions'][owner['tokenId']]['expiresAt'] = time.time() - 1
++            self.state.save()
++        self.assertEqual(self.request('/v1/agent-hub/events', token=token)[0], 401)
++        self.assertEqual(self.request('/v1/agent-hub', token=token)[0], 401)
++
++    def test_non_get_methods_and_logs_do_not_expose_caller_input(self):
++        import contextlib
++        import http.client
++        import io
++        _, owner = self.setup_owner()
++        logs = io.StringIO()
++        with contextlib.redirect_stdout(logs):
++            self.request('/v1/agent-hub?token=SECRET-PATH-TOKEN', token=owner['token'])
++            for method in ('HEAD', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'):
++                connection = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=4)
++                self.addCleanup(connection.close)
++                connection.request(method, '/v1/agent-hub', headers={'Authorization': 'Bearer ' + owner['token']})
++                reply = connection.getresponse()
++                self.assertEqual(reply.status, 405)
++                self.assertEqual(reply.getheader('Cache-Control'), 'no-store')
++                reply.read(); connection.close()
++        self.assertNotIn('SECRET', logs.getvalue())
++
++    def _assert_malformed_target_response(self, method):
++        import contextlib
++        import io
++        import socket
++        self.assertIsNone(self.server.agent_hub)
++        for target in ('http://[invalid/v1/pair',
++                       'http://[invalid/v1/agent-hub/SECRET-PATH?token=SECRET-TOKEN'):
++            with self.subTest(method=method, target=target):
++                logs, errors = io.StringIO(), io.StringIO()
++                health = None
++                with contextlib.redirect_stdout(logs), contextlib.redirect_stderr(errors):
++                    with socket.create_connection(('127.0.0.1', self.server.server_port), timeout=4) as client:
++                        client.sendall((method + ' ' + target + ' HTTP/1.0\r\n'
++                                        'Content-Type: application/json\r\n'
++                                        'Content-Length: 2\r\n\r\n{}').encode())
++                        chunks = []
++                        while chunk := client.recv(4096):
++                            chunks.append(chunk)
++                        raw = b''.join(chunks)
++                    # EOF can precede slot release; wait for the actual worker cleanup.
++                    recovered = self.server._request_slots.acquire(timeout=3)
++                    if recovered:
++                        self.server._request_slots.release()
++                        health = self.request('/v1/health')
++                        self.assertTrue(self.server._request_slots.acquire(timeout=3),
++                                        'health request did not release the worker slot')
++                        self.server._request_slots.release()
++                self.assertTrue(recovered, 'malformed request leaked the only worker slot')
++                self.assertEqual(health, (200, {'apiVersion': 1}))
++                self.assertTrue(raw.startswith(b'HTTP/1.0 400 '), repr(raw))
++                headers, body = raw.split(b'\r\n\r\n', 1)
++                self.assertIn(b'Cache-Control: no-store', headers)
++                if method == 'HEAD':
++                    self.assertEqual(body, b'')
++                else:
++                    self.assertEqual(json.loads(body)['error']['code'], 'invalid_input')
++                self.assertNotIn('SECRET', raw.decode() + logs.getvalue() + errors.getvalue())
++                self.assertEqual(errors.getvalue(), '')
++
++    def test_malformed_post_target_returns_400_and_releases_worker_slot(self):
++        import threading
++        self.server._request_slots = threading.BoundedSemaphore(1)
++        self._assert_malformed_target_response('POST')
++
++    def test_malformed_unsupported_targets_return_400_and_release_worker_slot(self):
++        import threading
++        self.server._request_slots = threading.BoundedSemaphore(1)
++        for method in ('HEAD', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'):
++            self._assert_malformed_target_response(method)
++
++    def test_configured_missing_module_state_does_not_break_controller_start(self):
++        from api import ApiServer
++        from test_api import FakeAdapter
++        import inspect
++        self.assertIn('agent_hub_config', inspect.signature(ApiServer).parameters)
++        extra = ApiServer(('127.0.0.1', 0), FakeAdapter(), self.state, agent_hub_config='/missing/config')
++        try:
++            self.assertEqual(extra.agent_hub.view()['connection'], 'unconfigured')
++            self.assertEqual(extra.adapter.list_devices(), self.server.adapter.list_devices())
++        finally:
++            extra.server_close()
++
++    def test_missing_optional_code_does_not_prevent_controller_start(self):
++        from api import ApiServer
++        from test_api import FakeAdapter
++        from unittest.mock import patch
++        with patch.dict(sys.modules, {'agent_hub': None}):
++            extra = ApiServer(('127.0.0.1', 0), FakeAdapter(), self.state, agent_hub_config='/missing/config')
++            try:
++                self.assertEqual(extra.adapter.list_devices(), self.server.adapter.list_devices())
++            finally:
++                extra.server_close()
++
++    def _assert_freshness_after_final_lock(self, endpoint):
++        import os
++        import threading
++        import time
++        from concurrent.futures import ThreadPoolExecutor
++        from contextlib import contextmanager
++        from pathlib import Path
++        from unittest.mock import patch
++        from agent_hub import SnapshotReader
++        from test_agent_hub import sample
++        _, owner = self.setup_owner()
++        path = Path(self.tmp.name) / 'snapshot.json'
++        reader = SnapshotReader(str(path), os.getuid())
++        self.server.agent_hub = reader
++        for threshold in ('publication', 'observation'):
++            with self.subTest(threshold=threshold):
++                now = time.time()
++                value = sample()
++                value['publishedAt'] = now - 29.5 if threshold == 'publication' else now
++                value['observedAt'] = value['publishedAt'] if threshold == 'publication' else now - 44.5
++                value['sessions'][0]['observedAt'] = value['observedAt']
++                value['events'][0]['observedAt'] = value['observedAt']
++                path.write_text(json.dumps(value)); path.chmod(0o600)
++                read_done, return_read, final_lock = (threading.Event() for _ in range(3))
++                original_read, original_transaction = reader.read, self.state.transaction
++                transactions = 0
++
++                def read_snapshot():
++                    self.assertFalse(self.state.lock._is_owned(), 'snapshot I/O holds controller lock')
++                    snapshot = original_read()
++                    read_done.set()
++                    self.assertTrue(return_read.wait(3), 'snapshot read was not released')
++                    return snapshot
++
++                @contextmanager
++                def transaction():
++                    nonlocal transactions
++                    transactions += 1
++                    if transactions == 2:
++                        final_lock.set()
++                    with original_transaction():
++                        yield
++
++                with patch('agent_hub.time.time', return_value=now) as clock, \
++                     patch.object(reader, 'read', side_effect=read_snapshot) as read, \
++                     patch.object(self.state, 'transaction', transaction), \
++                     ThreadPoolExecutor(max_workers=1) as pool:
++                    pending = pool.submit(self.request, endpoint, token=owner['token'])
++                    try:
++                        self.assertTrue(read_done.wait(3), 'snapshot read did not complete')
++                        # A later publication must not replace this request's captured snapshot.
++                        replacement = sample(); replacement['generation'] = 'c' * 32
++                        path.write_text(json.dumps(replacement))
++                        with self.state.lock:
++                            return_read.set()
++                            self.assertTrue(final_lock.wait(3), 'reply did not reach final lock')
++                            clock.return_value = now + 1
++                    finally:
++                        return_read.set()
++                    status, body = pending.result(timeout=4)
++                    read.assert_called_once_with()
++                self.assertEqual(status, 200)
++                self.assertEqual(body['generation'], value['generation'])
++                self.assertEqual(body['connection'], 'stale')
++                self.assertTrue(body['stale'])
++                key = 'events' if endpoint.endswith('/events') else 'sessions'
++                self.assertEqual(body[key], value[key])
++
++    def test_overview_freshness_is_computed_after_final_lock(self):
++        self._assert_freshness_after_final_lock('/v1/agent-hub')
++
++    def test_events_freshness_is_computed_after_final_lock(self):
++        self._assert_freshness_after_final_lock('/v1/agent-hub/events')
++
++    def _assert_revocation_during_snapshot_read(self, endpoint):
++        import os
++        from pathlib import Path
++        from unittest.mock import patch
++        from agent_hub import SnapshotReader
++        from test_agent_hub import sample
++        _, owner = self.setup_owner()
++        path = Path(self.tmp.name) / 'snapshot.json'
++        path.write_text(json.dumps(sample())); path.chmod(0o600)
++        reader = SnapshotReader(str(path), os.getuid())
++        self.server.agent_hub = reader
++        original = reader.read
++        def revoke_during_read():
++            snapshot = original()
++            with self.state.transaction():
++                del self.state.value['tokens'][owner['tokenId']]
++                self.state.save()
++            return snapshot
++        with patch.object(reader, 'read', side_effect=revoke_during_read):
++            status, body = self.request(endpoint, token=owner['token'])
++        self.assertEqual(status, 401)
++        self.assertEqual(set(body), {'error'})
++        self.assertNotIn('b' * 64, json.dumps(body))
++
++    def test_revocation_during_snapshot_read_prevents_private_reply(self):
++        self._assert_revocation_during_snapshot_read('/v1/agent-hub/events')
++
++    def test_revocation_during_snapshot_read_prevents_private_overview(self):
++        self._assert_revocation_during_snapshot_read('/v1/agent-hub')
++
++    def test_private_feed_never_writes_controller_notifications_or_publishes(self):
++        import os
++        from pathlib import Path
++        from unittest.mock import patch
++        from agent_hub import SnapshotReader
++        from test_agent_hub import sample
++        _, owner = self.setup_owner()
++        path = Path(self.tmp.name) / 'snapshot.json'
++        path.write_text(json.dumps(sample())); path.chmod(0o600)
++        self.server.agent_hub = SnapshotReader(str(path), os.getuid())
++        before = self.state.path.read_bytes()
++        with patch('api.publish_ntfy', side_effect=AssertionError('external publication')):
++            for _ in range(3):
++                status, feed = self.request('/v1/agent-hub/events', token=owner['token'])
++                self.assertEqual(status, 200)
++                self.assertEqual(len(feed['events']), 1)
++        self.assertEqual(before, self.state.path.read_bytes())
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/backend/test_agent_hub_worker.py b/backend/test_agent_hub_worker.py
+new file mode 100644
+--- /dev/null
++++ b/backend/test_agent_hub_worker.py
+@@ -0,0 +1,386 @@
++"""Collector tests use a fake private Unix socket; no installed core access."""
++import importlib
++import json
++import os
++from pathlib import Path
++import select
++import signal
++import socket
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++import unittest
++from unittest.mock import patch
++from test_agent_hub import sample
++
++
++def _signal_shutdown_fixture(path, signame, phase):
++    """Run real main/waits/signals in a disposable child, never a real core."""
++    import agent_hub_worker as mod
++
++    sig = getattr(signal, signame)
++    previous = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
++    config = {'enabled': True, 'socketPath': '/unused', 'snapshotPath': path}
++    injected = False
++    clients = []
++    local, peer = socket.socketpair()
++    if phase == 'active':
++        peer.sendall(b'{"jsonrpc":"2.0","method":"heartbeat","params":{"seq":0}}\n')
++
++    def request(client, method, params=None):
++        if method == 'hello':
++            clients.append(client)
++            client._socket = local
++            if phase == 'backoff':
++                raise mod.SpikeError('offline')
++            return {}
++        assert method == 'events.subscribe'
++        client._subscribed = True
++        return {'seq': 0, 'terminals': []}
++
++    def inject(frame, event, arg):
++        nonlocal injected
++        if injected:
++            return
++        if phase == 'quiet':
++            ready = event == 'c_return' and arg is select.select
++        else:
++            # Condition.__enter__ has acquired Event.wait's non-reentrant lock.
++            ready = (event == 'return' and frame.f_code is threading.Condition.__enter__.__code__
++                     and frame.f_back.f_code is threading.Event.wait.__code__
++                     and frame.f_locals['self']._lock.locked())
++        if not ready:
++            return
++        caller = frame
++        while caller is not None and caller.f_code is not mod.Collector.run.__code__:
++            caller = caller.f_back
++        if caller is None:
++            return
++        assert json.loads(Path(path).read_text())['connection'] == (
++            'offline' if phase == 'backoff' else 'online')
++        injected = True
++        print('signal-injected', flush=True)
++        os.kill(os.getpid(), sig)
++
++    try:
++        with patch.object(mod, 'load_worker_config', return_value=config), \
++                patch.object(mod, 'validate_identity'), \
++                patch.object(mod.ReadOnlyClient, 'request', request):
++            sys.setprofile(inject)
++            try:
++                result = mod.main(['--config', '/unused'])
++            finally:
++                sys.setprofile(None)
++        assert injected, 'fixture did not reach the real worker wait'
++        assert result == 0
++        assert local.fileno() == -1, 'collector did not close its transport'
++        assert clients and all(c._socket is None and not c._subscribed for c in clients)
++        assert all(signal.getsignal(s) == handler for s, handler in previous.items())
++        with mod.worker_lock(path):  # main must release the singleton lock.
++            pass
++        assert json.loads(Path(path).read_text())['connection'] == 'offline'
++        print('shutdown-clean', flush=True)
++    finally:
++        local.close()
++        peer.close()
++
++
++class WorkerTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.path = Path(self.tmp.name) / 'snapshot.json'
++
++    def module(self):
++        self.assertTrue(Path(__file__).with_name('agent_hub_worker.py').exists(), 'unprivileged worker missing')
++        return importlib.import_module('agent_hub_worker')
++
++    def test_atomic_publication_is_private_and_preserves_old_on_failure(self):
++        mod = self.module()
++        from agent_hub import SnapshotReader
++        value = sample()
++        mod.publish(str(self.path), value)
++        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
++        reader = SnapshotReader(str(self.path), os.getuid())
++        self.assertEqual(reader.view()['generation'], value['generation'])
++        before = self.path.read_bytes()
++        with patch.object(mod.os, 'replace', side_effect=OSError('SECRET')):
++            with self.assertRaises(OSError):
++                mod.publish(str(self.path), sample())
++        self.assertEqual(self.path.read_bytes(), before)
++        self.assertEqual(list(self.path.parent.iterdir()), [self.path])
++        bad = sample(); bad['secret'] = 'SECRET'
++        with self.assertRaises(ValueError):
++            mod.publish(str(self.path), bad)
++        self.assertEqual(self.path.read_bytes(), before)
++
++    def test_real_unix_transport_publishes_only_metadata_and_explicit_status(self):
++        mod = self.module()
++        self.assertTrue(hasattr(mod, 'Collector'), 'collector missing')
++        from agent_hub import SnapshotReader
++        from test_herdr_readonly import UnixStub, hello, notification, terminal
++        record = terminal(status=None)
++        record.update(title='SECRET', cwd='/SECRET', argv=['SECRET'], text='SECRET')
++        notices = [notification(8, data={'status': {'state': 'blocked', 'message': 'SECRET'}}),
++                   notification(9, 'finished', data={'exit_code': 0})]
++        def handler(request):
++            if request['method'] == 'hello':
++                return hello()
++            reply = {'jsonrpc': '2.0', 'id': request['id'], 'result': {'seq': 7, 'terminals': [record]}}
++            return b''.join(json.dumps(item).encode() + b'\n' for item in [reply] + notices)
++        with UnixStub(handler) as core:
++            collector = mod.Collector(core.path, str(self.path))
++            self.addCleanup(collector.close)
++            collector.connect()
++            reader = SnapshotReader(str(self.path), os.getuid())
++            self.assertEqual(reader.view()['sessions'][0]['status'], 'unknown')
++            collector.step()
++            self.assertEqual(collector.snapshot()['sessions'][0]['status'], 'blocked')
++            collector.step()
++            value = collector.snapshot()
++            mod.publish(str(self.path), value)
++            self.assertEqual(reader.view()['sessions'][0]['status'], 'blocked')
++            self.assertEqual(reader.view()['sessions'][0]['lifecycle'], 'finished')
++            self.assertEqual(reader.response(True)['events'][-1]['type'], 'finished')
++            self.assertNotIn('SECRET', self.path.read_text())
++            self.assertNotIn('SECRET', repr(collector.__dict__))
++            collector.close()
++        self.assertEqual([r['method'] for r in core.requests], ['hello', 'events.subscribe'])
++        self.assertEqual(core.requests[0]['params'], {'generation': 1, 'framed': False})
++        self.assertEqual(core.requests[1]['params'], {'labels': {}})
++
++    def test_resnapshot_rotates_identity_gaps_fail_closed_and_events_are_bounded(self):
++        mod = self.module()
++        from agent_hub import SnapshotReader, validate_snapshot
++        from test_herdr_readonly import notification, terminal
++        collector = mod.Collector('/unused', str(self.path))
++        self.assertTrue(hasattr(collector, 'resnapshot'), 'reconnect reset missing')
++        collector.resnapshot(0, [terminal()])
++        first = collector.snapshot()
++        collector.observe(notification(1))
++        collector.observe(notification(2))  # repeated status, not new attention
++        self.assertEqual(collector.snapshot()['cursor'], 1)
++        for seq in range(3, 43):
++            collector.observe(notification(seq, data={'status': {'state': 'blocked' if seq % 2 else 'working'}}))
++        value = validate_snapshot(collector.snapshot())
++        self.assertEqual(len(value['events']), 32)
++        self.assertTrue(value['eventsTruncated'])
++        mod.publish(str(self.path), value)
++        query = 'generation=' + value['generation'] + '&cursor=0'
++        self.assertTrue(SnapshotReader(str(self.path), os.getuid()).response(True, query)['reset'])
++        with self.assertRaises(mod.SpikeError):
++            collector.observe(notification(99))
++        self.assertEqual(collector.snapshot()['connection'], 'offline')
++        collector.resnapshot(0, [terminal()])
++        second = collector.snapshot()
++        self.assertNotEqual(first['generation'], second['generation'])
++        self.assertNotEqual(first['sessions'][0]['id'], second['sessions'][0]['id'])
++        self.assertEqual(second['events'], [])
++        collector.observe({'jsonrpc': '2.0', 'method': 'missed', 'params': {'seq': 100, 'terminals': []}})
++        self.assertNotEqual(second['generation'], collector.snapshot()['generation'])
++        self.assertEqual(collector.snapshot()['sessions'], [])
++
++    def test_idle_wait_exceeds_rpc_deadline_but_is_cancellable_and_bounded(self):
++        mod = self.module()
++        client = mod.ReadOnlyClient('/unused')
++        self.assertTrue(hasattr(client, 'wait_ready'), 'idle follower missing')
++        local, peer = socket.socketpair()
++        self.addCleanup(peer.close); self.addCleanup(client.close)
++        client._socket, client._subscribed = local, True
++        stop = threading.Event()
++        timer = threading.Timer(5.1, lambda: peer.sendall(b'{"jsonrpc":"2.0","method":"heartbeat","params":{"seq":0}}\n'))
++        timer.start(); self.addCleanup(timer.join)
++        started = time.monotonic()
++        self.assertTrue(client.wait_ready(stop, idle_timeout=6))
++        self.assertGreater(time.monotonic() - started, 5)
++        self.assertEqual(client.read_notification()['method'], 'heartbeat')
++        with self.assertRaises(mod.SpikeError):
++            client.wait_ready(stop, idle_timeout=0.03)
++        stop.set()
++        self.assertFalse(client.wait_ready(stop))
++
++    def test_worker_reconnects_resnapshots_and_stops_without_commands(self):
++        mod = self.module()
++        self.assertTrue(hasattr(mod.Collector, 'run'), 'worker lifecycle missing')
++        from agent_hub import SnapshotReader
++        from test_herdr_readonly import hello, terminal
++        core_path = str(self.path.parent / 'core.sock')
++        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        listener.bind(core_path); listener.listen(2); listener.settimeout(4)
++        drop, done, stop = threading.Event(), threading.Event(), threading.Event()
++        requests, errors = [], []
++        def core():
++            try:
++                for seq, address, gate in [(10, 't7', drop), (0, 't8', done)]:
++                    conn, _ = listener.accept()
++                    with conn, conn.makefile('rb') as stream:
++                        conn.settimeout(3)
++                        for _ in range(2):
++                            request = json.loads(stream.readline(4096)); requests.append(request['method'])
++                            result = hello() if request['method'] == 'hello' else {'seq': seq, 'terminals': [terminal(address)]}
++                            conn.sendall(json.dumps({'jsonrpc': '2.0', 'id': request['id'], 'result': result}).encode() + b'\n')
++                        gate.wait(4)
++            except Exception as exc:
++                errors.append(type(exc).__name__)
++        collector = mod.Collector(core_path, str(self.path))
++        server = threading.Thread(target=core)
++        worker = threading.Thread(target=collector.run, args=(stop,))
++        server.start(); worker.start()
++        reader = SnapshotReader(str(self.path), os.getuid())
++        def wait_for(predicate):
++            deadline = time.monotonic() + 4
++            while time.monotonic() < deadline:
++                view = reader.view()
++                if predicate(view): return view
++                time.sleep(0.02)
++            self.fail('fixture lifecycle timed out')
++        try:
++            first = wait_for(lambda v: v['connection'] == 'online')
++            drop.set()
++            second = wait_for(lambda v: v['connection'] == 'online' and v['generation'] != first['generation'])
++            self.assertNotEqual(first['sessions'][0]['id'], second['sessions'][0]['id'])
++            self.assertEqual(second['cursor'], 0)
++        finally:
++            stop.set(); done.set(); drop.set()
++            worker.join(6); server.join(5); listener.close(); collector.close()
++        self.assertFalse(worker.is_alive()); self.assertFalse(server.is_alive())
++        self.assertEqual(errors, [])
++        self.assertEqual(requests, ['hello', 'events.subscribe'] * 2)
++        self.assertEqual(reader.view()['connection'], 'offline')
++
++    def test_missing_core_retries_have_exponential_bounded_backoff(self):
++        mod = self.module()
++        self.assertTrue(hasattr(mod.Collector, 'run'), 'worker lifecycle missing')
++        waits = []
++        class Stop:
++            def is_set(self): return len(waits) >= 6
++            def wait(self, delay):
++                waits.append(delay)
++                return self.is_set()
++        collector = mod.Collector(str(self.path.parent / 'absent.sock'), str(self.path))
++        collector.run(Stop())
++        self.assertEqual(waits, [1, 2, 4, 8, 16, 30])
++        self.assertEqual(json.loads(self.path.read_text())['connection'], 'offline')
++
++    def test_main_signals_interrupt_real_waits_and_release_resources(self):
++        code = ('import sys; from test_agent_hub_worker import _signal_shutdown_fixture; '
++                '_signal_shutdown_fixture(*sys.argv[1:])')
++        for signame in ('SIGTERM', 'SIGINT'):
++            for phase in ('active', 'backoff', 'quiet'):
++                with self.subTest(signal=signame, phase=phase):
++                    try:
++                        result = subprocess.run(
++                            [sys.executable, '-B', '-W', 'error::ResourceWarning', '-c', code,
++                             str(self.path), signame, phase],
++                            cwd=Path(__file__).resolve().parent,
++                            capture_output=True, text=True, timeout=2)
++                    except subprocess.TimeoutExpired as exc:
++                        self.assertIn(b'signal-injected', exc.stdout or b'')
++                        self.fail(f'main() deadlocked after {signame} during {phase} wait')
++                    self.assertEqual(result.returncode, 0, result.stderr)
++                    self.assertEqual(result.stderr, '')
++                    self.assertEqual(result.stdout.splitlines(), ['signal-injected', 'shutdown-clean'])
++                    self.assertEqual(json.loads(self.path.read_text())['connection'], 'offline')
++                    self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
++                    self.assertEqual(sorted(p.name for p in self.path.parent.iterdir()),
++                                     ['snapshot.json', 'snapshot.json.lock'])
++
++    def test_signal_stop_preserves_wait_timeout_and_already_stopped_semantics(self):
++        stop = self.module()._SignalStop()
++        self.assertFalse(stop.is_set())
++        self.assertFalse(stop.wait(0))
++        started = time.monotonic()
++        self.assertFalse(stop.wait(0.03))
++        self.assertGreaterEqual(time.monotonic() - started, 0.03)
++        stop.set()
++        stop.set()
++        self.assertTrue(stop.is_set())
++        with patch.object(stop._waiter, 'wait', side_effect=AssertionError('stopped wait blocked')):
++            self.assertTrue(stop.wait(30))
++
++    def test_worker_cli_disabled_check_and_identity_are_offline_and_strict(self):
++        mod = self.module()
++        self.assertTrue(hasattr(mod, 'main'), 'worker entrypoint missing')
++        with patch.object(mod.os, 'open', side_effect=AssertionError('disabled I/O')):
++            self.assertEqual(mod.main([]), 0)
++        config = self.path.with_name('worker.json')
++        def write(value):
++            config.write_text(json.dumps(value)); config.chmod(0o600)
++        write({'enabled': False})
++        self.assertEqual(mod.main(['--config', str(config)]), 0)
++        valid = {'enabled': True, 'socketPath': str(self.path.parent / 'core.sock'), 'snapshotPath': str(self.path)}
++        write(valid)
++        with patch.object(mod, 'validate_identity'), patch.object(mod.ReadOnlyClient, '_connect', side_effect=AssertionError('check connected')):
++            self.assertEqual(mod.main(['--config', str(config), '--check']), 0)
++            self.assertFalse(self.path.exists())
++            for key, value in [('enabled', 1), ('socketPath', 'relative'), ('command', 'SECRET'), ('snapshotPath', valid['socketPath'])]:
++                bad = dict(valid); bad[key] = value; write(bad)
++                self.assertEqual(mod.main(['--config', str(config), '--check']), 1)
++        with patch.object(mod.os, 'getuid', return_value=0), patch.object(mod.os, 'geteuid', return_value=0):
++            with self.assertRaises(ValueError): mod.validate_identity()
++        with patch.object(mod.os, 'getuid', return_value=1001), patch.object(mod.os, 'geteuid', return_value=1001), patch.object(mod.os, 'getgid', return_value=1001), patch.object(mod.os, 'getegid', return_value=1001):
++            with patch.object(mod.os, 'getgroups', return_value=[1001, 27]):
++                with self.assertRaises(ValueError): mod.validate_identity()
++            with patch.object(mod.os, 'getgroups', return_value=[1001]):
++                mod.validate_identity()
++
++    def test_worker_singleton_lock_is_nonblocking_private_and_released(self):
++        mod = self.module()
++        self.assertTrue(hasattr(mod, 'worker_lock'), 'singleton lock missing')
++        with mod.worker_lock(str(self.path)):
++            with self.assertRaises(BlockingIOError):
++                with mod.worker_lock(str(self.path)): pass
++        with mod.worker_lock(str(self.path)): pass
++        lock = self.path.with_name('snapshot.json.lock')
++        self.assertEqual(lock.stat().st_mode & 0o777, 0o600)
++        lock.unlink(); lock.symlink_to(self.path)
++        with self.assertRaises(OSError):
++            with mod.worker_lock(str(self.path)): pass
++
++    def test_optional_service_template_has_no_install_or_privileged_runtime(self):
++        unit = Path(__file__).with_name('nodus-agent-hub-worker.service')
++        self.assertTrue(unit.exists(), 'optional service template missing')
++        text = unit.read_text()
++        for setting in ('User=nodus-agent', 'Group=nodus-agent', 'NoNewPrivileges=yes',
++                        'ProtectSystem=strict', 'ProtectHome=yes', 'PrivateDevices=yes',
++                        'RestrictAddressFamilies=AF_UNIX', 'MemoryMax=64M', 'CPUQuota=5%',
++                        'TasksMax=4', 'LimitNOFILE=32', 'UMask=0077', 'CapabilityBoundingSet=',
++                        'RuntimeDirectoryMode=0700', 'TimeoutStopSec=10'):
++            self.assertIn(setting, text)
++        self.assertNotIn('[Install]', text)
++        self.assertNotIn('sudo ', text)
++        self.assertNotIn('herdr-core ', text)
++        self.assertIn('agent_hub_worker.py --config /var/lib/nodus-agent-hub/worker.json', text)
++
++    def test_concurrent_reader_sees_complete_old_then_new_publication(self):
++        mod = self.module()
++        from agent_hub import SnapshotReader
++        first = sample(); second = sample(); second['generation'] = 'c' * 32
++        mod.publish(str(self.path), first)
++        entered, release = threading.Event(), threading.Event()
++        real_replace = mod.os.replace
++        errors = []
++        def pause_replace(*args, **kwargs):
++            entered.set()
++            if not release.wait(3): raise TimeoutError()
++            return real_replace(*args, **kwargs)
++        def writer():
++            try: mod.publish(str(self.path), second)
++            except Exception as exc: errors.append(type(exc).__name__)
++        reader = SnapshotReader(str(self.path), os.getuid())
++        with patch.object(mod.os, 'replace', pause_replace):
++            thread = threading.Thread(target=writer); thread.start()
++            try:
++                self.assertTrue(entered.wait(2))
++                self.assertEqual(reader.view()['generation'], first['generation'])
++            finally:
++                release.set(); thread.join(3)
++        self.assertEqual(errors, [])
++        self.assertFalse(thread.is_alive())
++        self.assertEqual(reader.view()['generation'], second['generation'])
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/backend/test_herdr_readonly.py b/backend/test_herdr_readonly.py
+new file mode 100644
+--- /dev/null
++++ b/backend/test_herdr_readonly.py
+@@ -0,0 +1,607 @@
++"""Isolated stdlib tests; never contact an installed core or start agents."""
++import importlib.util
++import json
++import os
++import socket
++import subprocess
++import sys
++import tempfile
++import threading
++from pathlib import Path
++from unittest.mock import patch
++import unittest
++
++MODULE = Path(__file__).with_name("herdr_readonly.py")
++
++
++def load_module():
++    spec = importlib.util.spec_from_file_location("spike_projection", MODULE)
++    assert spec is not None and spec.loader is not None
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def notification(seq, kind: object = "status", address: object = "t7", data=None):
++    return {"jsonrpc": "2.0", "method": "event",
++            "params": {"seq": seq, "type": kind, "terminal": address,
++                       "data": data if data is not None else {"status": {"state": "working"}}}}
++
++
++def terminal(address="t7", state="live", status=None):
++    return {"address": address, "state": state, "status": status}
++
++
++class ProjectionTests(unittest.TestCase):
++    def test_disabled_projection_does_no_observation_or_entropy_io(self):
++        mod = load_module()
++        def forbidden(*args, **kwargs):
++            self.fail("disabled path performed I/O or observed the clock")
++        with patch.object(mod.secrets, "token_bytes", forbidden):
++            p = mod.Projection(enabled=False, clock=forbidden)
++            self.assertFalse(p.snapshot(0, [terminal()]))
++            self.assertFalse(p.consume(notification(1)))
++            p.offline()
++            self.assertEqual(p.view()["connection"], "disabled")
++            self.assertEqual(p.view()["sessions"], [])
++
++    def test_retention_caps_and_counts_describe_only_retained_sessions(self):
++        p = load_module().Projection()
++        records = [terminal("t" + str(i), "finished" if i % 2 else "live") for i in range(100)]
++        p.snapshot(0, records)
++        view = p.view()
++        self.assertEqual(len(view["sessions"]), 64)
++        self.assertEqual(view["counts"], {"total": 64, "live": 32, "finished": 32,
++                                         "idle": 0, "working": 0, "done": 0,
++                                         "blocked": 0, "error": 0, "unknown": 64})
++        self.assertTrue(view["truncated"])
++        self.assertTrue(view["sessions_truncated"])
++        for seq in range(1, 41):
++            p.consume(notification(seq, address="t0"))
++        view = p.view()
++        self.assertEqual(len(view["events"]), 32)
++        self.assertEqual([e["seq"] for e in view["events"]], list(range(9, 41)))
++        self.assertTrue(view["events_truncated"])
++        self.assertEqual(view["counts"]["working"], 1)
++        p.consume(notification(41, "created", "t100", terminal("t100")))
++        self.assertEqual(len(p.view()["sessions"]), 64)
++        p.snapshot(0, [terminal()])
++        self.assertFalse(p.view()["truncated"])
++        view = p.view()
++        view["sessions"][0]["status"] = "SECRET"
++        view["counts"]["total"] = 999
++        self.assertEqual(p.view()["counts"]["total"], 1)
++        self.assertEqual(p.view()["sessions"][0]["status"], "unknown")
++        p.snapshot(0, [])
++        for seq in range(1, 80):
++            p.consume(notification(seq, "created", "t" + str(seq), terminal("t" + str(seq))))
++        self.assertEqual(p.view()["counts"]["total"], 64)
++        self.assertTrue(p.view()["sessions_truncated"])
++
++    def test_hostile_notifications_are_dropped_without_refresh_or_retention(self):
++        p = load_module().Projection(clock=lambda: 10.0)
++        p.snapshot(0, [terminal()])
++        before = p.view()
++        malformed = [None, [], "SECRET", {},
++                     {**notification(1), "id": 9},
++                     {**notification(1), "jsonrpc": "1.0"},
++                     {**notification(1), "method": "SECRET"},
++                     {**notification(1), "params": []},
++                     notification(True), notification("SECRET"),
++                     notification(1, "SECRET"), notification(1, kind=[]),
++                     notification(1, data="SECRET"), notification(1, data={}),
++                     notification(1, address=[]), notification(1, address="t8\n"),
++                     notification(1, "created", data=terminal("t8")),
++                     notification(1, "created", data={}),
++                     {"jsonrpc": "2.0", "method": "missed", "params": {"seq": 1, "terminals": {}}}]
++        for item in malformed:
++            with self.subTest(item=item):
++                try:
++                    accepted = p.consume(item)
++                except Exception as exc:
++                    self.fail("hostile JSON raised " + type(exc).__name__)
++                self.assertFalse(accepted)
++                self.assertEqual(p.view(), before)
++        self.assertTrue(p.consume(notification(1, "created", "other/t9", terminal("other/t9"))))
++        self.assertTrue(p.consume({"jsonrpc": "2.0", "method": "event",
++                                   "params": {"seq": 2, "type": "doc", "data": {"name": "SECRET"}}}))
++        self.assertEqual(p.view()["sessions"], before["sessions"])
++        self.assertEqual(p.view()["events"], [])
++        self.assertNotIn("SECRET", repr(p.__dict__))
++
++    def test_freshness_tracks_valid_observations_not_source_time(self):
++        now = [100.0]
++        p = load_module().Projection(clock=lambda: now[0])
++        self.assertIn("stale", p.view())
++        self.assertTrue(p.view()["stale"])
++        self.assertEqual(p.view()["connection"], "unconfigured")
++        p.snapshot(10, [terminal()])
++        self.assertEqual(p.view()["observed_at"], 100.0)
++        self.assertIsNone(p.view()["last_event_age"])
++        now[0] = 130.0
++        self.assertFalse(p.view()["stale"])
++        now[0] = 130.01
++        self.assertTrue(p.view()["stale"])
++        heartbeat = {"jsonrpc": "2.0", "method": "heartbeat", "params": {"seq": 10}}
++        self.assertTrue(p.consume(heartbeat))
++        self.assertFalse(p.view()["stale"])
++        self.assertEqual(p.view()["sessions"][0]["observed_at"], 100.0)
++        p.consume(notification(11))
++        now[0] += 2
++        self.assertEqual(p.view()["last_event_age"], 2)
++        p.offline()
++        self.assertEqual(p.view()["connection"], "offline")
++        self.assertTrue(p.view()["offline"])
++        self.assertFalse(p.view()["stale"])
++        self.assertFalse(p.consume(heartbeat))
++        now[0] += 31
++        self.assertTrue(p.view()["stale"])
++        p.snapshot(0, [])
++        self.assertEqual(p.view()["connection"], "online")
++        self.assertFalse(p.view()["offline"])
++        now[0] += 31
++        self.assertFalse(p.consume({**heartbeat, "params": {"seq": 1}}))
++        self.assertTrue(p.view()["needs_snapshot"])
++        self.assertTrue(p.view()["stale"])
++
++    def test_cursor_rejects_duplicates_and_requires_snapshot_after_gaps(self):
++        p = load_module().Projection(clock=lambda: 5.0)
++        self.assertFalse(p.consume(notification(1)))
++        p.snapshot(10, [terminal()])
++        self.assertTrue(p.consume(notification(11)))
++        before = p.view()
++        for seq in (11, 10, 0):
++            self.assertFalse(p.consume(notification(seq, data={"status": {"state": "done"}})))
++            self.assertEqual(p.view(), before)
++        self.assertFalse(p.consume(notification(13)))
++        self.assertTrue(p.view()["needs_snapshot"])
++        self.assertFalse(p.consume(notification(12)))
++        self.assertTrue(p.consume({"jsonrpc": "2.0", "method": "missed",
++                                   "params": {"seq": 15, "terminals": [terminal("t8")]}}))
++        self.assertEqual(p.view()["seq"], 15)
++        self.assertEqual(len(p.view()["sessions"]), 1)
++        self.assertEqual(p.view()["events"], [])
++        self.assertFalse(p.consume({"jsonrpc": "2.0", "method": "missed",
++                                    "params": {"seq": 14, "terminals": []}}))
++        p.offline()
++        self.assertFalse(p.consume(notification(16)))
++        self.assertTrue(p.view()["needs_snapshot"])
++        self.assertTrue(p.snapshot(0, [terminal()]))
++        self.assertTrue(p.consume(notification(1)))
++        self.assertFalse(p.view()["needs_snapshot"])
++
++    def test_notifications_apply_safe_lifecycle_without_inference(self):
++        p = load_module().Projection(clock=lambda: 12.0)
++        self.assertTrue(callable(getattr(p, "consume", None)), "consume missing")
++        p.snapshot(0, [])
++        p.consume(notification(1, "created", data=terminal()))
++        p.consume(notification(2))
++        self.assertEqual(p.view()["sessions"][0]["status"], "working")
++        p.consume(notification(3, data={"status": None, "reported": True,
++                                       "records": {"SECRET": {"state": "done"}}}))
++        p.consume(notification(4, "finished", data={"exit_code": 0, "reason": "SECRET"}))
++        self.assertEqual(p.view()["sessions"][0]["status"], "unknown")
++        self.assertEqual(p.view()["sessions"][0]["lifecycle"], "finished")
++        p.consume(notification(5, "restarted", data=terminal(status={"state": "idle"})))
++        p.consume(notification(6, "lost", data={"reason": "SECRET"}))
++        self.assertEqual(p.view()["sessions"][0]["lifecycle"], "live")
++        self.assertEqual(p.view()["sessions"][0]["status"], "idle")
++        for seq, kind in enumerate(("title", "labels", "foreground", "size", "turn", "keep"), 7):
++            self.assertTrue(p.consume(notification(seq, kind, data={"title": "SECRET"})))
++        p.consume(notification(13, "removed", data={}))
++        self.assertEqual(p.view()["sessions"], [])
++        self.assertEqual(p.view()["seq"], 13)
++        self.assertEqual([e["type"] for e in p.view()["events"]],
++                         ["created", "status", "status", "finished", "restarted", "lost", "removed"])
++        self.assertNotIn("SECRET", repr(p.__dict__))
++        self.assertNotIn("t7", json.dumps(p.view()))
++
++    def test_snapshot_validates_local_addresses_and_explicit_status(self):
++        projection = load_module().Projection()
++        statuses = [None, {}, {"state": "SECRET"}, {"state": []}, "SECRET",
++                    *({"state": s} for s in ("idle", "working", "done", "blocked", "error"))]
++        terminals = [{"address": "t" + str(i), "state": "finished", "status": status,
++                      "exit_code": 0, "records": {"root": {"state": "done"}}}
++                     for i, status in enumerate(statuses)]
++        terminals += [{"address": a, "state": "live", "status": {"state": "idle"}}
++                      for a in ("remote/t8", "t8\n", "T8", "t", "../t8", "t8/secret", [], None)]
++        terminals += [None, "SECRET", {}, {"address": "t99", "state": "SECRET"}]
++        self.assertTrue(projection.snapshot(0, terminals))
++        sessions = projection.view()["sessions"]
++        self.assertEqual(len(sessions), len(statuses))
++        self.assertEqual([s["status"] for s in sessions],
++                         ["unknown"] * 5 + ["idle", "working", "done", "blocked", "error"])
++        self.assertEqual({s["lifecycle"] for s in sessions}, {"finished"})
++        self.assertNotIn("SECRET", repr(projection.__dict__))
++        for seq, records in [(True, []), (-1, []), (2**64, []), ("SECRET", []),
++                             (1, {}), (1, None)]:
++            self.assertFalse(projection.snapshot(seq, records))
++        self.assertEqual(projection.view()["sessions"], sessions)
++
++    def test_snapshot_retains_only_safe_metadata(self):
++        self.assertTrue(MODULE.exists(), "projection implementation missing")
++        mod = load_module()
++        projection = mod.Projection(clock=lambda: 100.0)
++        secret = "SECRET:/private/path@host:token"
++        terminal = {"address": "t7", "state": "live", "name": secret,
++                    "title": secret, "argv": [secret], "cwd": secret,
++                    "labels": {"project": secret}, "records": {secret: secret},
++                    "status": {"state": "working", "msg": secret, "app": secret},
++                    "created_ms": secret, "hostname": secret}
++        self.assertTrue(projection.snapshot(7, [terminal]))
++        view = projection.view()
++        session = view["sessions"][0]
++        self.assertEqual(set(session), {"id", "display_name", "project", "host",
++                                        "lifecycle", "status", "observed_at"})
++        self.assertRegex(session["id"], r"^[a-f0-9]{64}$")
++        self.assertEqual(session["display_name"], "Session")
++        self.assertEqual(session["project"], "Unknown project")
++        self.assertEqual(session["host"], "Local host")
++        self.assertEqual(session["lifecycle"], "live")
++        self.assertEqual(session["status"], "working")
++        self.assertEqual(session["observed_at"], 100.0)
++        self.assertNotIn(secret, json.dumps(view))
++        self.assertNotIn("t7", json.dumps(view))
++        self.assertNotIn(secret, repr(projection.__dict__))
++        other = mod.Projection()
++        other.snapshot(7, [terminal])
++        self.assertNotEqual(session["id"], other.view()["sessions"][0]["id"])
++        projection.snapshot(8, [terminal])
++        self.assertEqual(session["id"], projection.view()["sessions"][0]["id"])
++
++
++class UnixStub:
++    """One bounded local AF_UNIX conversation; synthetic records only."""
++
++    def __init__(self, handler):
++        self.handler = handler
++        self.requests = []
++        self.errors = []
++        self.stopping = threading.Event()
++
++    def __enter__(self):
++        self.tmp = tempfile.TemporaryDirectory(prefix="rpc-", dir=os.environ["TMPDIR"])
++        os.chmod(self.tmp.name, 0o700)
++        self.path = str(Path(self.tmp.name) / "core.sock")
++        self.server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        self.server.bind(self.path)
++        self.server.listen(1)
++        self.server.settimeout(0.05)
++        self.thread = threading.Thread(target=self.run)
++        self.thread.start()
++        return self
++
++    def run(self):
++        try:
++            while not self.stopping.is_set():
++                try:
++                    conn, _ = self.server.accept()
++                    break
++                except TimeoutError:
++                    continue
++            else:
++                return
++            with conn, conn.makefile("rb") as stream:
++                conn.settimeout(2)
++                for _ in range(4):
++                    raw = stream.readline(262145)
++                    if not raw:
++                        break
++                    request = json.loads(raw)
++                    self.requests.append(request)
++                    result = self.handler(request)
++                    if isinstance(result, bytes):
++                        conn.sendall(result)
++                    else:
++                        conn.sendall(json.dumps({"jsonrpc": "2.0", "id": request["id"],
++                                                 "result": result}).encode() + b"\n")
++        except (TimeoutError, BrokenPipeError, ConnectionResetError):
++            pass
++        except Exception as exc:
++            self.errors.append(type(exc).__name__)
++
++    def __exit__(self, *args):
++        self.stopping.set()
++        self.thread.join(3)
++        self.server.close()
++        self.tmp.cleanup()
++        if self.thread.is_alive() or self.errors:
++            raise AssertionError("stub did not finish cleanly: " + repr(self.errors))
++
++
++def hello():
++    return {"generation": 1, "version": "0.1.18", "framed": False,
++            "core": {"id": "SECRET", "name": "SECRET"}, "methods": [], "features": []}
++
++
++class CliTests(unittest.TestCase):
++    def test_cli_errors_are_generic_without_paths_or_raw_rpc(self):
++        cases = [(["--enabled"], "unconfigured"),
++                 (["--enabled", "--socket"], "unconfigured"),
++                 (["--enabled", "--socket", "/SECRET", "--method", "terminal.send"], "unconfigured"),
++                 (["--enabled", "--socket", "/SECRET", "--socket", "/SECOND"], "unconfigured"),
++                 (["--enabled", "--socket", "relative-SECRET"], "unconfigured"),
++                 (["--enabled", "--socket", str(Path(os.environ["TMPDIR"]) / "missing-SECRET" / "s")], "offline")]
++        for args, expected in cases:
++            with self.subTest(expected=expected):
++                result = subprocess.run([sys.executable, str(MODULE), *args], capture_output=True,
++                                        text=True, timeout=8)
++                self.assertEqual(result.returncode, 1)
++                self.assertEqual(result.stderr, "")
++                self.assertEqual(json.loads(result.stdout), {"connection": expected})
++        for result_data, expected in [({**hello(), "version": "SECRET"}, "incompatible"),
++                                     ({"terminals": "SECRET"}, "offline")]:
++            def answer(request):
++                if expected == "offline" and request["method"] == "hello":
++                    return hello()
++                return result_data
++            with UnixStub(answer) as stub:
++                result = subprocess.run([sys.executable, str(MODULE), "--enabled", "--socket", stub.path],
++                                        capture_output=True, text=True, timeout=8)
++                self.assertEqual(result.returncode, 1)
++                self.assertEqual(result.stderr, "")
++                self.assertEqual(json.loads(result.stdout), {"connection": expected})
++        result = subprocess.run([sys.executable, str(MODULE)], capture_output=True, timeout=8)
++        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"", b""))
++
++    def test_enabled_cli_prints_one_safe_inventory(self):
++        def answer(request):
++            if request["method"] == "hello":
++                return hello()
++            return {"terminals": [{**terminal(), "cwd": "SECRET", "name": "SECRET"}],
++                    "machines": [{"name": "SECRET"}], "hidden_finished": 0}
++        with UnixStub(answer) as stub:
++            result = subprocess.run([sys.executable, str(MODULE), "--socket", stub.path, "--enabled"],
++                                    capture_output=True, text=True, timeout=8)
++            self.assertEqual(result.returncode, 0)
++            self.assertTrue(result.stdout.strip(), "enabled CLI produced no inventory")
++            view = json.loads(result.stdout)
++            self.assertEqual(view["counts"]["total"], 1)
++            self.assertEqual(view["sessions"][0]["status"], "unknown")
++            self.assertEqual(view["connection"], "online")
++            self.assertNotIn("SECRET", result.stdout + result.stderr)
++            self.assertNotIn(stub.path, result.stdout + result.stderr)
++            self.assertEqual(result.stderr, "")
++            self.assertEqual([r["method"] for r in stub.requests], ["hello", "terminal.list"])
++
++    def test_disabled_entrypoint_performs_no_application_io(self):
++        mod = load_module()
++        self.assertTrue(callable(getattr(mod, "main", None)), "CLI entrypoint missing")
++        with patch.object(mod, "ReadOnlyClient", side_effect=AssertionError("unexpected client")), \
++                patch.object(mod, "Projection", side_effect=AssertionError("unexpected projection")), \
++                patch("builtins.print", side_effect=AssertionError("unexpected output")), \
++                patch.object(mod.os, "open", side_effect=AssertionError("unexpected file read")):
++            self.assertEqual(mod.main([]), 0)
++            self.assertEqual(mod.main(["--socket", "/SECRET"]), 0)
++
++
++class ClientTests(unittest.TestCase):
++    def test_generation_error_is_classified_without_raw_message(self):
++        mod = load_module()
++        def answer(request):
++            return json.dumps({"jsonrpc": "2.0", "id": request["id"],
++                               "error": {"code": -32000, "message": "SECRET",
++                                         "data": {"kind": "unsupported_generation"}}}).encode() + b"\n"
++        with UnixStub(answer) as stub:
++            with mod.ReadOnlyClient(stub.path) as client:
++                with self.assertRaisesRegex(Exception, "^incompatible$"):
++                    client.request("hello")
++                self.assertNotIn("SECRET", repr(client.__dict__))
++
++    def test_subscription_rejects_non_notifications_without_raw_errors(self):
++        mod = load_module()
++        for value in ("SECRET", {}, {"jsonrpc": "2.0", "id": 1, "result": "SECRET"},
++                      {"jsonrpc": "2.0", "method": "SECRET", "params": {}},
++                      {"jsonrpc": "2.0", "method": "event", "params": None}):
++            def answer(request):
++                if request["method"] == "hello":
++                    return hello()
++                reply = {"jsonrpc": "2.0", "id": request["id"], "result": {"seq": 0, "terminals": []}}
++                return (json.dumps(reply) + "\n" + json.dumps(value) + "\n").encode()
++            with UnixStub(answer) as stub:
++                with mod.ReadOnlyClient(stub.path) as client:
++                    client.request("hello")
++                    client.request("events.subscribe")
++                    with self.assertRaisesRegex(Exception, "^offline$"):
++                        client.read_notification()
++                    self.assertNotIn("SECRET", repr(client.__dict__))
++
++    def test_invalid_inventory_or_subscription_shapes_are_rejected(self):
++        mod = load_module()
++        cases = [("terminal.list", {}), ("terminal.list", {"terminals": "SECRET"}),
++                 ("events.subscribe", {"terminals": [], "seq": True}),
++                 ("events.subscribe", {"terminals": [], "seq": -1}),
++                 ("events.subscribe", {"terminals": [], "seq": 1, "channel": 2})]
++        for method, payload in cases:
++            with self.subTest(method=method), UnixStub(lambda r: hello() if r["method"] == "hello" else payload) as stub:
++                with mod.ReadOnlyClient(stub.path) as client:
++                    client.request("hello")
++                    with self.assertRaisesRegex(Exception, "^offline$"):
++                        client.request(method)
++
++    def test_plain_subscription_dedicates_connection_to_notifications(self):
++        mod = load_module()
++        def answer(request):
++            if request["method"] == "hello":
++                return hello()
++            snapshot = {"jsonrpc": "2.0", "id": request["id"],
++                        "result": {"seq": 7, "terminals": [terminal()]}}
++            return (json.dumps(snapshot) + "\n" + json.dumps(notification(8)) + "\n").encode()
++        with UnixStub(answer) as stub:
++            with mod.ReadOnlyClient(stub.path) as client:
++                client.request("hello", {"generation": 1, "framed": False})
++                snapshot = client.request("events.subscribe", {"labels": {}})
++                p = mod.Projection()
++                p.snapshot(snapshot["seq"], snapshot["terminals"])
++                self.assertTrue(callable(getattr(client, "read_notification", None)))
++                p.consume(client.read_notification())
++                self.assertEqual(p.view()["sessions"][0]["status"], "working")
++                for method in ("hello", "terminal.list", "events.subscribe"):
++                    with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                        client.request(method)
++            self.assertEqual([r["method"] for r in stub.requests], ["hello", "events.subscribe"])
++            self.assertEqual(stub.requests[1]["params"], {"labels": {}})
++
++    def test_incompatible_hello_never_allows_inventory(self):
++        mod = load_module()
++        for changed in ({"generation": 2}, {"generation": True}, {"version": "0.1.19"},
++                        {"version": "0.1.17"}, {"version": "SECRET"}, {"framed": True}):
++            with self.subTest(changed=changed), UnixStub(lambda r: {**hello(), **changed}) as stub:
++                with mod.ReadOnlyClient(stub.path) as client:
++                    with self.assertRaisesRegex(Exception, "^incompatible$"):
++                        client.request("hello")
++                    with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                        client.request("terminal.list")
++                self.assertEqual([r["method"] for r in stub.requests], ["hello"])
++        with UnixStub(lambda r: hello()) as stub:
++            with mod.ReadOnlyClient(stub.path) as client:
++                with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                    client.request("terminal.list")
++                with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                    client.request("events.subscribe")
++            self.assertEqual(stub.requests, [])
++
++    def test_rpc_frames_are_bounded_and_malformed_payloads_are_generic(self):
++        mod = load_module()
++        oversized = json.dumps({"jsonrpc": "2.0", "id": 1, "result": {"SECRET": "x" * 262144}}).encode() + b"\n"
++        cases = [oversized, b"SECRET\n", b"\xff\n", b"[]\n",
++                 b'{"jsonrpc":"2.0","id":2,"result":{}}\n',
++                 b'{"jsonrpc":"2.0","id":true,"result":{}}\n',
++                 b'{"jsonrpc":"2.0","id":1,"result":{},"error":{"message":"SECRET"}}\n',
++                 b'{"jsonrpc":"2.0","id":1,"result":{"SECRET":NaN}}\n',
++                 b'{"jsonrpc":"2.0","id":1,"id":1,"result":{}}\n',
++                 b'{"jsonrpc":"2.0","id":1,"result":null}\n',
++                 b"[" * 1200 + b"]" * 1200 + b"\n"]
++        for raw in cases:
++            with self.subTest(size=len(raw)), UnixStub(lambda r: raw) as stub:
++                with mod.ReadOnlyClient(stub.path) as client:
++                    with self.assertRaisesRegex(Exception, "^offline$"):
++                        client.request("hello")
++
++    def test_exact_frame_limit_includes_newline(self):
++        mod = load_module()
++        base = json.dumps({"jsonrpc": "2.0", "id": 1, "result": hello()}).encode()
++        for extra in (0, 1):
++            raw = base + b" " * (mod.MAX_FRAME - len(base) - 1 + extra) + b"\n"
++            with self.subTest(extra=extra), UnixStub(lambda r: raw) as stub:
++                with mod.ReadOnlyClient(stub.path) as client:
++                    if extra:
++                        with self.assertRaisesRegex(Exception, "^offline$"):
++                            client.request("hello")
++                    else:
++                        self.assertEqual(client.request("hello")["version"], "0.1.18")
++
++    def test_eof_mid_frame_is_generic_offline(self):
++        mod = load_module()
++        reader, writer = socket.socketpair()
++        with writer, mod.ReadOnlyClient("/unused-test-socket") as client:
++            client._socket = reader
++            writer.sendall(b'{"SECRET":')
++            writer.shutdown(socket.SHUT_WR)
++            with self.assertRaisesRegex(Exception, "^offline$"):
++                client.request("hello")
++
++    def test_slow_drip_does_not_extend_total_frame_deadline(self):
++        import time
++        mod = load_module()
++        reader, writer = socket.socketpair()
++        stop = threading.Event()
++        def drip():
++            try:
++                for _ in range(200):
++                    writer.sendall(b" ")
++                    if stop.wait(0.05):
++                        break
++            except OSError:
++                pass  # expected when client closes on its deadline
++        thread = threading.Thread(target=drip, daemon=True)
++        with writer, mod.ReadOnlyClient("/unused-test-socket") as client:
++            client._socket = reader
++            thread.start()
++            started = time.monotonic()
++            try:
++                with self.assertRaisesRegex(Exception, "^offline$"):
++                    client.request("hello")
++                elapsed = time.monotonic() - started
++                self.assertGreaterEqual(elapsed, 4.5)
++                self.assertLess(elapsed, 7)
++            finally:
++                stop.set()
++                thread.join(timeout=2)
++            self.assertFalse(thread.is_alive())
++
++    def test_peer_credentials_are_checked_before_any_rpc_bytes(self):
++        mod = load_module()
++        import struct
++        for uid in (0, os.getuid() + 1):
++            with self.subTest(uid=uid), UnixStub(lambda r: hello()) as stub:
++                with patch.object(socket.socket, "getsockopt", return_value=struct.pack("3i", 1, uid, 1)):
++                    with mod.ReadOnlyClient(stub.path) as client:
++                        with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                            client.request("hello")
++                self.assertEqual(stub.requests, [])
++
++    def test_socket_directory_must_be_private_same_nonroot_owner(self):
++        mod = load_module()
++        for mode in (0o755, 0o770, 0o1777):
++            with self.subTest(mode=mode), UnixStub(lambda r: hello()) as stub:
++                os.chmod(stub.tmp.name, mode)
++                with mod.ReadOnlyClient(stub.path) as client:
++                    with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                        client.request("hello")
++                self.assertEqual(stub.requests, [])
++        with UnixStub(lambda r: hello()) as stub:
++            with patch.object(mod.os, "geteuid", return_value=0):
++                with mod.ReadOnlyClient(stub.path) as client:
++                    with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                        client.request("hello")
++            self.assertEqual(stub.requests, [])
++        with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as directory:
++            regular = Path(directory) / "not-socket"
++            regular.write_text("SECRET")
++            with mod.ReadOnlyClient(str(regular)) as client:
++                with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                    client.request("hello")
++            link = Path(directory) / "link"
++            link.symlink_to(regular)
++            with mod.ReadOnlyClient(str(link)) as client:
++                with self.assertRaisesRegex(Exception, "^unconfigured$"):
++                    client.request("hello")
++
++    def test_request_rejects_every_non_fixed_method_or_parameter_before_io(self):
++        mod = load_module()
++        cases = [(name, None) for name in ("exec", "terminal.read", "terminal.get", "terminal.send",
++                                           "terminal.attach", "rpc.discover", "SECRET", [], None)]
++        cases += [("hello", p) for p in ({}, {"generation": 1, "framed": True},
++                                        {"generation": True, "framed": False},
++                                        {"generation": 1, "framed": 0}, {"core": "SECRET"})]
++        cases += [("terminal.list", p) for p in ({}, {"all": False, "labels": {}},
++                                                {"all": True, "labels": {"SECRET": "SECRET"}})]
++        cases += [("events.subscribe", p) for p in ({"terminal": "t7"}, {"labels": {}, "on": "SECRET"})]
++        with patch.object(mod.socket, "socket", side_effect=AssertionError("unexpected I/O")):
++            for method, params in cases:
++                with self.subTest(method=method, params=params):
++                    try:
++                        mod.ReadOnlyClient("/SECRET").request(method, params)
++                    except Exception as exc:
++                        self.assertEqual(str(exc), "unconfigured")
++                    else:
++                        self.fail("unsafe RPC accepted")
++
++    def test_local_plain_rpc_handshake_and_inventory(self):
++        mod = load_module()
++        self.assertTrue(hasattr(mod, "ReadOnlyClient"), "read-only client missing")
++        def answer(request):
++            return hello() if request["method"] == "hello" else {"terminals": [terminal()]}
++        with UnixStub(answer) as stub:
++            with mod.ReadOnlyClient(stub.path) as client:
++                self.assertEqual(client.request("hello")["version"], "0.1.18")
++                self.assertEqual(client.request("terminal.list")["terminals"], [terminal()])
++            self.assertEqual([r["method"] for r in stub.requests], ["hello", "terminal.list"])
++            self.assertEqual([r["params"] for r in stub.requests],
++                             [{"generation": 1, "framed": False}, {"all": True, "labels": {}}])
++            self.assertEqual([r["id"] for r in stub.requests], [1, 2])
++
++
++if __name__ == "__main__":
++    unittest.main()

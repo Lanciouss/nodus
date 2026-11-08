@@ -1,0 +1,43 @@
+"""Reuse the reviewed isolated launcher for new backend acceptance probes."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+source = Path('/home/your-user/hermes-workspace/nodus-herdr-spike/spikes/001-herdr-readonly/run_sandbox.py')
+spec = importlib.util.spec_from_file_location('reviewed_sandbox', source)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+scratch = Path(os.environ['TMPDIR'])
+backend = Path('/home/your-user/hermes-workspace/nodus-agent-hub/backend')
+probe = Path(__file__).resolve().parent
+bwrap = scratch / 'nodus-isolation/package/usr/bin/bwrap'
+hc = Path('/home/your-user/.local/bin/herdr-core')
+if os.getuid() == 0 or not bwrap.is_file() or not hc.is_file():
+    raise RuntimeError('Isolation prerequisites unavailable')
+with tempfile.TemporaryDirectory(prefix='hub-real-', dir=scratch) as directory:
+    root = Path(directory)
+    command = module.command_for(root, bwrap, hc, os.getuid(), os.getgid())
+    idx = command.index('--clearenv')
+    command[idx:idx] = ['--ro-bind', str(backend), '/backend', '--ro-bind', str(probe), '/probe']
+    idx = command.index('--chdir')
+    command[idx:idx] = ['--setenv', 'PYTHONPATH', '/backend', '--setenv', 'PYTHONDONTWRITEBYTECODE', '1']
+    command[-1] = '/probe/test_real_backend.py'
+    result = subprocess.run(command, timeout=80, check=False)
+    evidence_path = root / 'evidence.json'
+    if evidence_path.exists():
+        evidence = json.loads(evidence_path.read_text())
+        evidence['test_exit_code'] = result.returncode
+        # Preserve every attempt with a unique name, not an overwritten success.
+        fd, name = tempfile.mkstemp(prefix='real-evidence-', suffix='.json', dir=probe)
+        with os.fdopen(fd, 'w') as output:
+            json.dump(evidence, output, indent=2)
+        print(json.dumps({'evidence_path': name, 'evidence': evidence}))
+    diagnostics = root / 'worker-diagnostics.log'
+    if diagnostics.exists():
+        with diagnostics.open('rb') as f:
+            raw = f.read(4097)
+        print('Worker diagnostics:', raw[:4096].decode(errors='replace'), 'truncated:', len(raw) > 4096)
+    raise SystemExit(result.returncode)

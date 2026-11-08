@@ -1,0 +1,158 @@
+"""Real-core backend acceptance probe; refuses execution outside the sandbox."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import unittest
+
+SOCKET = '/work/run/core.sock'
+EVIDENCE = {'kind': 'real-core-worker-file-owner-http', 'provider_calls': False,
+            'production_access': False}
+
+
+def hc(*args):
+    result = subprocess.run(['/hc', *args], stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, timeout=12, check=False)
+    if result.returncode:
+        raise AssertionError(f'Isolated hc {args[0]} failed with exit {result.returncode}')
+    if len(result.stdout) > 65536:
+        raise AssertionError('Unexpectedly large isolated hc reply')
+    return json.loads(result.stdout)
+
+
+def fixture():
+    # Synthetic program only. This is not an AI-agent capability test.
+    print('RAW_CONTENT_MUST_NOT_CROSS_THE_PROJECTION', flush=True)
+    for state, wait in [('working', 2), ('blocked', 7), ('done', 20)]:
+        print(f'\033]7501;state={state}\033\\', end='', flush=True)
+        time.sleep(wait)
+
+
+class RealBackend(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not (os.getenv('NODUS_SPIKE_SANDBOX') == '1' and os.getenv('HC_SOCKET') == SOCKET
+                and os.getenv('HC_SESSION') == 'nodus-spike' and os.getenv('HOME') == '/work/home'
+                and os.getuid() > 0):
+            raise RuntimeError('Refusing non-sandbox execution')
+        for path in ['/home/lancious', '/root', '/etc/power-control-terminal', '/run/docker.sock']:
+            if Path(path).exists():
+                raise RuntimeError('Host path is exposed')
+        if len(Path('/proc/net/route').read_text().splitlines()) != 1:
+            raise RuntimeError('Sandbox has network routes')
+        initial = hc('server', 'start')
+        if initial['live']:
+            raise RuntimeError('Scratch core is not empty')
+        EVIDENCE.update(version=initial['version'], uid=os.getuid(), host_paths_hidden=True, network_routes=0)
+
+    @classmethod
+    def tearDownClass(cls):
+        EVIDENCE['cleanup'] = hc('server', 'stop')
+        Path('/work/evidence.json').write_text(json.dumps(EVIDENCE, indent=2))
+
+    def test_real_runtime_to_worker_to_owner_http(self):
+        from agent_hub import SnapshotReader
+        import test_owner_http
+        # Real private controller instance with fake device adapter, not installed state.
+        controller = test_owner_http.OwnerHttpTests('test_owner_routes_require_correct_authorization_and_session_can_use_existing_device_api')
+        controller.setUp()
+        self.addCleanup(controller.tearDown)
+        snapshot = Path('/work/run/snapshot.json')
+        config = Path('/work/config/worker.json')
+        config.write_text(json.dumps({'enabled': True, 'socketPath': SOCKET, 'snapshotPath': str(snapshot)}))
+        config.chmod(0o600)
+        from agent_hub_worker import load_worker_config, validate_identity
+        load_worker_config(str(config))
+        # The caller has supplemental groups mapped to overflow IDs; do not
+        # weaken the production guard or claim a dedicated service identity.
+        with self.assertRaises(ValueError):
+            validate_identity()
+        EVIDENCE['production_identity_guard_rejected_sandbox_caller'] = True
+        controller.server.agent_hub = SnapshotReader(str(snapshot), os.getuid())
+        _, owner = controller.setup_owner()
+        token = owner['token']
+        legacy = controller.state.pair(controller.state.issue_pair_code())
+        self.assertEqual(controller.request('/v1/agent-hub', token=legacy['token'])[0], 403)
+        diagnostics = open('/work/worker-diagnostics.log', 'wb')
+        self.addCleanup(diagnostics.close)
+        worker = subprocess.Popen(['python3', '-B', '/probe/test_real_backend.py', '--collector'],
+                                  stdin=subprocess.DEVNULL, stdout=diagnostics, stderr=diagnostics)
+        def cleanup_worker():
+            if worker.poll() is None:
+                worker.terminate()
+                try:
+                    worker.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    worker.kill(); worker.wait(timeout=3)
+        self.addCleanup(cleanup_worker)
+        deadline = time.monotonic() + 5
+        while not snapshot.exists() and time.monotonic() < deadline and worker.poll() is None:
+            time.sleep(.05)
+        self.assertIsNone(worker.poll(), 'worker failed before first snapshot')
+        self.assertTrue(snapshot.exists())
+        hc('run', '--bg', '--no-parent', '--no-notify', 'sleep', '40')
+        hc('run', '--bg', '--no-parent', '--no-notify', 'python3', '/probe/test_real_backend.py', '--fixture')
+        seen = set()
+        deadline = time.monotonic() + 24
+        final = None
+        while time.monotonic() < deadline:
+            status, view = controller.request('/v1/agent-hub', token=token)
+            self.assertEqual(status, 200)
+            self.assertNotIn('RAW_CONTENT', json.dumps(view))
+            self.assertNotIn('/probe', json.dumps(view))
+            seen.update(s['status'] for s in view['sessions'])
+            self.assertFalse(any(view['capabilities'].values()))
+            if view['counts']['total'] == 2 and 'done' in seen:
+                final = view
+                break
+            self.assertIsNone(worker.poll(), 'worker exited unexpectedly')
+            time.sleep(.25)
+        self.assertIsNotNone(final, 'explicit done and inventory did not reach HTTP within bound')
+        self.assertTrue({'done', 'unknown'} <= seen, str(seen))
+        status, feed = controller.request('/v1/agent-hub/events', token=token)
+        self.assertEqual(status, 200)
+        self.assertTrue(any(e['type'] == 'status' and e['status'] == 'done' for e in feed['events']))
+        event_states = {e['status'] for e in feed['events'] if e['type'] == 'status'}
+        # Overview polls may skip intermediate statuses by the documented
+        # coalescing policy; the retained activity must still include each one.
+        self.assertTrue({'working', 'blocked', 'done'} <= event_states, str(event_states))
+        self.assertNotIn('RAW_CONTENT', json.dumps(feed))
+        EVIDENCE.update(overview_statuses_observed=sorted(seen), activity_statuses_observed=sorted(event_states),
+                        final_session_count=final['counts']['total'],
+                        owner_http=200, legacy_http=403, event_count=len(feed['events']),
+                        metadata_only=True, real_worker_cli=False, direct_collector_process=True,
+                        idle_interval_survived=True)
+        worker.terminate(); worker.wait(timeout=8)
+        self.assertEqual(worker.returncode, 0)
+        status, stopped = controller.request('/v1/agent-hub', token=token)
+        self.assertEqual(stopped['connection'], 'offline')
+        self.assertEqual(stopped['counts']['total'], 2)
+        self.assertEqual(controller.request('/v1/devices', token=legacy['token'])[0], 200)
+        EVIDENCE.update(clean_stop=True, offline_retained=True, existing_device_route=200)
+
+
+if __name__ == '__main__':
+    if '--fixture' in sys.argv:
+        fixture()
+    elif '--collector' in sys.argv:
+        # Component proof ONLY, inside the empty namespace. The real production
+        # CLI's dedicated-account guard is tested and deliberately NOT bypassed
+        # in deployed code. This test harness does not validate service startup.
+        if (os.getenv('NODUS_SPIKE_SANDBOX') != '1' or os.getenv('HC_SOCKET') != SOCKET
+                or os.getuid() == 0 or Path('/home/lancious').exists()):
+            raise RuntimeError('Refusing non-sandbox collector')
+        import signal
+        import threading
+        from agent_hub_worker import Collector, worker_lock
+        def interrupted(*_):
+            raise KeyboardInterrupt
+        signal.signal(signal.SIGTERM, interrupted)
+        try:
+            with worker_lock('/work/run/snapshot.json'):
+                Collector(SOCKET, '/work/run/snapshot.json').run(threading.Event())
+        except KeyboardInterrupt:
+            pass
+    else:
+        unittest.main(verbosity=2)

@@ -1,0 +1,63 @@
+{
+  "kind": "unreviewed-recoverable-backend-checkpoint",
+  "captured_at": "2026-11-08T11:18:37.143807+08:00",
+  "base_commit": "5cec2dc0ccef27cf7886af652e841beb1063c0a0",
+  "source_branch": "feature/agent-hub-backend",
+  "status": "Independent fix agents may be editing; final re-review and post-fix suite not accepted. This is not a release.",
+  "not_applied_on_context_branch": true,
+  "patch": "agent-hub-backend.patch",
+  "patch_sha256": "e1b0e7219f8a422621086e65e780e4db150a59c9209e26adafeab8e316905c8e",
+  "file_count": 10,
+  "files": [
+    {
+      "path": "backend/agent_hub.py",
+      "bytes": 10142,
+      "sha256": "7878665da908d083ad6cd17ebb37ff8e9b8a0cf7c817121084fb625b3bc30cf0"
+    },
+    {
+      "path": "backend/agent_hub_worker.py",
+      "bytes": 9173,
+      "sha256": "74f33276bc7b5274b3889d4d089895e3c7f0d277c101ea2d86dae2a1c55875df"
+    },
+    {
+      "path": "backend/api.py",
+      "bytes": 41917,
+      "sha256": "e6a180c4d43bf77f8161cf793b658485005edb7e8d62a47d6b40b51122fe4167"
+    },
+    {
+      "path": "backend/herdr_readonly.py",
+      "bytes": 19366,
+      "sha256": "a91c4dfe2d2f4d6cfe420ece8a821eb2a39a237006187f102ac98092335d9c4c"
+    },
+    {
+      "path": "backend/nodus-agent-hub-worker.service",
+      "bytes": 1386,
+      "sha256": "23b3f0ee080c2ff11a83518a58bae4178bbcd2a485bc93b41d3c0ad1083d32e0"
+    },
+    {
+      "path": "backend/test_agent_hub.py",
+      "bytes": 10731,
+      "sha256": "fb170ca7d9230422fb3af205aa4a0d9cf5d851c635d0f5889334218ba3c24299"
+    },
+    {
+      "path": "backend/test_agent_hub_gateway.py",
+      "bytes": 3208,
+      "sha256": "449775ef86ad9efe7f8c99ed352221f797748d011961e3d10c622ccfcc9821e6"
+    },
+    {
+      "path": "backend/test_agent_hub_http.py",
+      "bytes": 15185,
+      "sha256": "db826dbb7383eb6ad6221c00dcd424e807a3b6d963c570f9045bfc67552a7f9c"
+    },
+    {
+      "path": "backend/test_agent_hub_worker.py",
+      "bytes": 20063,
+      "sha256": "32f468a70fdc296462e923a8314d5cb6f0c08e59155520243b414f12b0d73585"
+    },
+    {
+      "path": "backend/test_herdr_readonly.py",
+      "bytes": 32059,
+      "sha256": "96fabb741e288dbeaaa880f6e799fd3a144aebfeb39226d6d6b562b8f938ba28"
+    }
+  ]
+}

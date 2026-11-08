@@ -1,0 +1,14 @@
+{
+  "kind": "real-core-worker-file-owner-http",
+  "provider_calls": false,
+  "production_access": false,
+  "version": "0.1.18",
+  "uid": 1000,
+  "host_paths_hidden": true,
+  "network_routes": 0,
+  "production_identity_guard_rejected_sandbox_caller": true,
+  "cleanup": {
+    "stopped": true
+  },
+  "test_exit_code": 1
+}

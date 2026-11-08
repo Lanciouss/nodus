@@ -1,7 +1,11 @@
 # NODUS_AGENT_CONTEXT.md
 
 > Living, concise project memory for Codex, Hermes/Astra, and other authorized coding agents.
-> Updated: 2026-11-07. **Architecture target, not proof of implementation.**
+> Updated: 2026-11-08. **Architecture target, not proof of implementation.**
+> **Latest handoff:** [CURRENT_CONTEXT.md](docs/handoffs/CURRENT_CONTEXT.md).
+> The proposed redesign was rejected; backend work is isolated and not deployed.
+> This context branch includes reviewed experiments and an unreviewed recovery
+> patch, not an accepted production Agent Hub. Preserve the existing interface.
 > Read alongside `AGENTS.md`, `CONTRIBUTING.md`, and the actual working checkout.
 > Detailed handover: `docs/handoffs/NODUS_HERDR_AGENT_HUB_MASTER_PROMPT.md`.
 
