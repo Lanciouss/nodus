@@ -12,13 +12,15 @@ import { material } from '@/components/workspace/material';
 import { tokens as t } from '@/theme/tokens';
 import { haptics } from '@/components/premium/haptics';
 import { keyboardFocusVisible } from './focus-visible';
+import { agentHubEnabled } from '@/data/agent-hub';
 
-type Item = { key: string; label: string; icon: 'devices' | 'schedule' | 'terminal' | 'settings'; route?: string };
+type Item = { key: string; label: string; icon: 'devices' | 'schedule' | 'terminal' | 'settings' | 'chat'; route?: string };
 
 const items: Item[] = [
   { key: 'devices', label: 'Devices', icon: 'devices', route: '/' },
   { key: 'terminal', label: 'Terminal', icon: 'terminal', route: '/terminal' },
   { key: 'schedule', label: 'Schedule', icon: 'schedule', route: '/schedules' },
+  ...(agentHubEnabled ? [{ key: 'ai', label: 'AI', icon: 'chat' as const, route: '/ai' }] : []),
   { key: 'settings', label: 'Settings', icon: 'settings', route: '/settings' },
 ];
 
@@ -27,7 +29,7 @@ export function BottomNav() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
-  const active = ['/settings', '/account', '/profiles'].includes(pathname) ? 'settings' : ['/terminal', '/devices/terminal'].includes(pathname) ? 'terminal' : ['/schedules', '/schedules/edit'].includes(pathname) ? 'schedule' : ['/', '/devices/add', '/devices/edit', '/devices/pair', '/devices/detail'].includes(pathname) ? 'devices' : null;
+  const active = pathname === '/ai' ? 'ai' : ['/settings', '/account', '/profiles'].includes(pathname) ? 'settings' : ['/terminal', '/devices/terminal'].includes(pathname) ? 'terminal' : ['/schedules', '/schedules/edit'].includes(pathname) ? 'schedule' : ['/', '/devices/add', '/devices/edit', '/devices/pair', '/devices/detail'].includes(pathname) ? 'devices' : null;
 
   return (
     <View style={[styles.wrap, material(theme, 'chrome'), { marginBottom: Math.min(t.space.md, Math.max(t.space.sm, insets.bottom)) }]}>

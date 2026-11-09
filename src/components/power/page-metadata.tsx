@@ -18,7 +18,7 @@ export function PageMetadata() {
     document.body.style.backgroundColor = theme.background;
   }, [theme]);
   const device = config?.devices.find(item => item.id === id);
-  const titles: Record<string, string> = { '/': 'Devices', '/settings': 'Settings', '/terminal': 'Terminal', '/schedules': 'Schedules', '/devices/add': 'Add device', '/devices/edit': 'Edit device', '/devices/pair': 'Pair controller', '/devices/detail': 'Device', '/devices/terminal': 'Terminal', '/schedules/edit': 'Edit schedule' };
+  const titles: Record<string, string> = { '/': 'Devices', '/settings': 'Settings', '/terminal': 'Terminal', '/schedules': 'Schedules', '/ai': 'AI', '/devices/add': 'Add device', '/devices/edit': 'Edit device', '/devices/pair': 'Pair controller', '/devices/detail': 'Device', '/devices/terminal': 'Terminal', '/schedules/edit': 'Edit schedule' };
   const setupTitles: Record<string, string> = { '/welcome': 'Welcome', '/connect': 'Connect controller', '/profiles': 'Controller profiles', '/account': 'Account' };
   return <Head><title>{titles[path] ?? setupTitles[path] ?? 'Page not found'}{device ? ` · ${device.name}` : ''} · Nodus</title><meta name="theme-color" content={theme.background} /></Head>;
 }

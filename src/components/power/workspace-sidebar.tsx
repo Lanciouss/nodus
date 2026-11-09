@@ -10,6 +10,7 @@ import { UiIcon } from './ui-icon';
 import { PowerLogo } from './power-logo';
 import { typography } from '@/theme/typography';
 import { keyboardFocusVisible } from './focus-visible';
+import { agentHubEnabled } from '@/data/agent-hub';
 
 export function WorkspaceSidebar() {
   const { config } = useDeviceConfiguration();
@@ -25,6 +26,7 @@ export function WorkspaceSidebar() {
       <NavItem label="Devices" icon="devices" selected={path === '/'} href="/" />
       <NavItem label="Schedules" icon="schedule" selected={path.startsWith('/schedules')} href="/schedules" />
       <NavItem label="Terminal" icon="terminal" selected={path === '/terminal'} href="/terminal" />
+      {agentHubEnabled ? <NavItem label="AI" icon="chat" selected={path === '/ai'} href={'/ai' as never} /> : null}
       <NavItem label="Settings" icon="settings" selected={path === '/settings'} href={'/settings' as never} />
       {device ? <View style={{ marginTop: designTokens.space.xxl, gap: designTokens.space.xs }}>
         <Text style={{ color: theme.textSecondary, fontSize: designTokens.type.subhead.fontSize, lineHeight: designTokens.type.callout.lineHeight, paddingHorizontal: designTokens.space.md, marginBottom: designTokens.space.xs }}>{device.name}</Text>

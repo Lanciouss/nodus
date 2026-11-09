@@ -14,7 +14,7 @@ export function PowerHeader({ title: customTitle, action, hideLogo = false, back
   const path = usePathname();
   const router = useRouter();
   const { selectedId } = useControllerProfiles();
-  const titles: Record<string, string> = { '/': 'Devices', '/settings': 'Settings', '/terminal': 'Terminal', '/schedules': 'Schedule', '/profiles': 'Profiles' };
+  const titles: Record<string, string> = { '/': 'Devices', '/settings': 'Settings', '/terminal': 'Terminal', '/schedules': 'Schedule', '/profiles': 'Profiles', '/ai': 'AI' };
   const title = customTitle ?? titles[path];
   const subpage = path === '/devices/detail' || path === '/devices/terminal' || path === '/profiles' || path === '/account';
   const backPath = path === '/account' ? '/settings' : path === '/profiles' ? selectedId ? '/settings' : '/welcome' : '/';

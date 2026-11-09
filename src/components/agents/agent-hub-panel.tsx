@@ -24,9 +24,7 @@ export function HubSummary({ hub }: { hub: Hub }) {
   const data = hub.overview;
   if (!hub.controller || !hub.eligible || hub.error || !data) return <Text numberOfLines={2} accessibilityLiveRegion="polite" style={[t.type.caption, { color: theme.textSecondary }]}>{!hub.controller ? 'No Agent host linked to this device' : !hub.signedIn ? 'Owner sign-in required' : !hub.eligible ? 'Open this controller’s own app' : hub.loading ? 'Checking Agent stats…' : hub.error || 'No observation yet'}</Text>;
   if (data.connection !== 'online' || data.stale) return <Text style={[t.type.caption, { color: theme.textSecondary }]}>{labels[data.connection]} · {observationAge(data.observedAt)}</Text>;
-  return <View style={{ flexDirection: 'row', gap: t.space.sm }}>
-    {[['Working', data.counts.working], ['Attention', data.counts.blocked + data.counts.error]].map(([label, count]) => <View key={label} style={{ gap: 2 }}><Text style={[t.type.callout, { color: theme.text, fontVariant: ['tabular-nums'] }]}>{count}</Text><Text style={[t.type.caption, { color: theme.textSecondary }]}>{label}</Text></View>)}
-  </View>;
+  return <Text numberOfLines={2} accessibilityLiveRegion="polite" style={[t.type.subhead, { color: theme.textSecondary, fontVariant: ['tabular-nums'] }]}>{data.counts.working} working · {data.counts.blocked + data.counts.error} need attention</Text>;
 }
 export function AgentHubPanel({ hub, deviceId, deviceName, visible, onClose }: { hub: Hub; deviceId: string; deviceName: string; visible: boolean; onClose: () => void }) {
   const { theme } = usePowerTheme(), router = useRouter();

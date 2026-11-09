@@ -47,7 +47,7 @@ export function useRouter() {
   const router = useExpoRouter();
   return useMemo(() => {
     const navigate = (change: () => void, destination: Parameters<typeof router.push>[0]) => {
-      const tabs = ['/', '/terminal', '/schedules', '/settings'];
+      const tabs = ['/', '/terminal', '/schedules', '/ai', '/settings'];
       const target = typeof destination === 'string' ? destination.split('?')[0] : destination.pathname;
       const from = tabs.indexOf(window.location.pathname), to = tabs.indexOf(target);
       navigatePage(() => { returnRoute = { from: window.location.pathname, to: target }; change(); }, from >= 0 && to >= 0 && to < from, target);

@@ -49,7 +49,7 @@ export function DeviceOverviewCard({ device, status, label, selected, onControls
       {agentHubEnabled && stats ? <>
         <IconButton label="Back to device actions" icon="back" minimal onPress={() => setStats(false)} />
         <View style={{ flex: 1, minWidth: 0 }}><HubSummary hub={hub} /></View>
-        <Button label="View all" compact onPress={() => setDetails(true)} accessibilityLabel={`View all Agent stats for ${device.name}`} />
+        <IconButton label={`View all Agent stats for ${device.name}`} icon="info" minimal onPress={() => setDetails(true)} />
       </> : <>
         <View style={{ flex: 1, minWidth: 0 }}><MorphingPageTransition><Button compact={agentHubEnabled} label="Controls" icon={agentHubEnabled ? undefined : 'power'} onPress={onControls} accessibilityLabel={`Open controls for ${device.name}`} /></MorphingPageTransition></View>
         <View style={{ flex: 1, minWidth: 0 }}><Button compact={agentHubEnabled} label="Terminal" icon={agentHubEnabled ? undefined : 'terminal'} onPress={onTerminal} accessibilityLabel={`Open terminal for ${device.name}`} /></View>

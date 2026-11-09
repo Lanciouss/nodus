@@ -12,6 +12,7 @@ const paths = {
   server: 'M4 3h16v7H4z M4 14h16v7H4z M7 6h1 M7 17h1 M12 6h5 M12 17h5',
   wake: 'M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   terminal: 'M5 7l5 5-5 5 M13 17h6',
+  chat: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2 M7 9h10 M7 13h6',
   plus: 'M12 5v14 M5 12h14',
   close: 'M6 6l12 12 M6 18L18 6',
   expand: 'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5',
