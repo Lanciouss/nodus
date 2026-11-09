@@ -1,6 +1,14 @@
 # Nodus — current project context and resume point
 
-> **Newest UI direction:** the owner rejected the just-built stacked AI layout
+> **Latest owner correction: preserve the existing built app.**
+> [Verified existing UI and phone baseline](UI_BASELINE_2026-11-09.md).
+> The owner rejected the shown AI connection-controls presentation. Inspect the
+> README's populated mobile captures and the deployed navigation-motion branch;
+> the existing phone shell is build 11, not the build 10 mistakenly rebuilt.
+> UI drafts remain unapproved/unmerged; source test passes do not change that.
+> This supersedes the older mockup direction below.
+
+> **Earlier UI direction:** the owner rejected the just-built stacked AI layout
 > and requested an Astryx-based mockup before further implementation. See
 > [the design draft and verified reference](../prototypes/astryx-ai/README.md).
 > Only the prototype/context changed. Earlier source-test acceptance is not UI

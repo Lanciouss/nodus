@@ -1,9 +1,11 @@
 # NODUS_AGENT_CONTEXT.md
 
-> **Latest design decision:** the owner rejected the stacked AI workspace UI.
-> Review the separate [Astryx-inspired mockup](docs/prototypes/astryx-ai/README.md)
-> before implementing its replacement. It is synthetic design-only work, not an
-> approved production UI or working connector. Keep the app unchanged during review.
+> **Latest design decision:** follow the existing built Nodus interface, not the
+> rejected stacked AI page or separate mockups. The repo already supplies mobile
+> captures in `docs/images/` and matching production components. See the
+> [verified UI baseline](docs/handoffs/UI_BASELINE_2026-11-09.md) for the deployed
+> motion branch and existing build-11 phone shell. Preserve them; source tests
+> and successful builds are not visual approval or deployment permission.
 
 > Living, concise project memory for Codex, Hermes/Astra, and other authorized coding agents.
 > Updated: 2026-11-09. **Architecture target, not proof of production acceptance.**
