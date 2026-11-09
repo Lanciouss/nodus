@@ -7,7 +7,8 @@ import { Surface } from '@/components/premium/primitives';
 import { usePowerTheme } from '@/theme/theme-context';
 import { tokens as t } from '@/theme/tokens';
 import { useAgentHub } from '@/data/use-agent-hub';
-import { useRouter, transitionScene } from '@/components/power/use-motion-router';
+import { useRouter } from '@/components/power/use-motion-router';
+import { useContentEntry } from '@/components/power/content-entry';
 import { PromptReminders } from './prompt-reminders';
 
 type Hub = ReturnType<typeof useAgentHub>;
@@ -33,11 +34,12 @@ export function AgentHubPanel({ hub, deviceId, deviceName, visible, onClose }: {
   const [filter, setFilter] = useState<'all' | 'attention' | 'unknown'>('all');
   const [help, setHelp] = useState(false);
   const [sessionLimit, setSessionLimit] = useState(8), [eventLimit, setEventLimit] = useState(8);
+  const entry = useContentEntry(tab, visible, { animateOnActivation: false });
   const data = hub.overview;
   const sessions = data?.sessions.filter(s => filter === 'all' || filter === 'attention' && ['blocked', 'error'].includes(s.status) || filter === 'unknown' && s.status === 'unknown') ?? [];
   return <ConfirmationDialog visible={visible} title={help ? 'Continue in Herdr' : 'AI stats'} subtitle={deviceName} onClose={() => help ? setHelp(false) : onClose()} footer={<Action label={help ? 'Back to stats' : 'Done'} onPress={() => help ? setHelp(false) : onClose()} />}>
-    {help ? <><Copy>Open your independently configured Herdr client and connect to this Agent host. Use it for conversations, images, prompts and session control.</Copy><Copy>Nodus does not expose the Herdr socket or send commands from this monitoring panel.</Copy></> : <>
-      <Choices label="Agent Hub view" value={tab} options={[{ value: 'stats', label: 'Statistics' }, { value: 'questions', label: 'Questions' }, { value: 'prompts', label: 'Prompts' }]} onChange={value => transitionScene(() => setTab(value))} />
+    <View ref={entry} style={{ gap: t.space.xl }}>{help ? <><Copy>Open your independently configured Herdr client and connect to this Agent host. Use it for conversations, images, prompts and session control.</Copy><Copy>Nodus does not expose the Herdr socket or send commands from this monitoring panel.</Copy></> : <>
+      <Choices label="Agent Hub view" value={tab} options={[{ value: 'stats', label: 'Statistics' }, { value: 'questions', label: 'Questions' }, { value: 'prompts', label: 'Prompts' }]} onChange={setTab} />
       {!hub.controller ? <><Heading small align="left">No Agent host linked</Heading><Copy>This device has no verified Herdr connection. Its controller’s sessions are not this device’s statistics.</Copy></> : !hub.signedIn || hub.denied ? <><Heading small align="left">Owner sign-in required</Heading><Copy>Device pairing keeps your power controls available. Agent metadata requires this controller’s owner account.</Copy><Action label="Open Account" onPress={() => { onClose(); router.push('/account'); }} /></> : !hub.eligible ? <Copy>Open this controller’s own app and select its profile to view its Agent host.</Copy> : tab === 'stats' ? <>
         {hub.loading ? <Copy status>Loading Agent stats…</Copy> : null}
         {hub.error ? <><Copy error>{hub.error} Previously loaded data, if shown, is last known.</Copy><Action label="Retry Agent stats" onPress={hub.refresh} /></> : null}
@@ -65,6 +67,6 @@ export function AgentHubPanel({ hub, deviceId, deviceName, visible, onClose }: {
         <Copy>Text replies and image exchange need a supported agent conversation connector. Continue in Herdr for now; Nodus does not read terminal text to recreate a chat.</Copy>
       </> : <PromptReminders deviceId={deviceId} />}
       <Action label="Continue in Herdr" onPress={() => setHelp(true)} />
-    </>}
+    </>}</View>
   </ConfirmationDialog>;
 }

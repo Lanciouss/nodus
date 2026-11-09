@@ -2,6 +2,20 @@ name: Agent Hub backend checks
 on:
   push:
     branches: [work/agent-hub-contract-2026-11-08]
+    paths:
+      - 'src/**'
+      - 'backend/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'assets/**'
+      - 'public/**'
+      - 'docs/api/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app.json'
+      - 'tsconfig.json'
+      - '*.config.*'
+      - '.github/workflows/agent-hub.yml'
   workflow_dispatch:
 
 permissions:
