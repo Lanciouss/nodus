@@ -1,6 +1,6 @@
 # Backend-only continuation — 2026-11-09
 
-**Status: backend source accepted and verified; publication/readback pending.**
+**Ready to stop: backend source accepted, published and remotely verified; frontend handoff complete. Not deployed.**
 
 ## Scope and handoff
 
@@ -16,6 +16,8 @@ Worktree: `/home/your-user/hermes-workspace/nodus-ai-connections`.
 Branch: `work/ai-connections-2026-11-09`.
 Original base: `42ef0c51f80f4d1786d4c056ff0e4df95a65224a`.
 Implementation parent: `ee236848e51926fecc299b347abcb3ef5c3da03a`.
+Accepted backend source: `371015ec745a82d95dfde2b00bc9f661b49cc761`.
+The subsequent handoff-finalization commit changes documentation/evidence only.
 No UI edits, production deployment, provider inference, runtime credentials,
 transcript reads, machine commands, notifications or private-route changes.
 
@@ -81,6 +83,7 @@ Final parent run:
 |---|---|
 | Full backend discovery | 234 tests, 72.104 seconds, passed |
 | Python installer/package discovery | 48 tests, 3.823 seconds, passed |
+| Final scoped queue tests after EOF-whitespace cleanup | 30 tests, 13.086 seconds, passed |
 | Extracted-archive integration | 11 runtime imports, 19 actual HTTP requests, passed |
 | Backend-only frontend payloads | Zero |
 | Scoped added-line static scan | No credential/shell/eval/pickle/formatted-SQL matches |
@@ -128,7 +131,8 @@ in a disposable fixture, then passed 24 adversarial cases and normal-route
 controls with the fix. The coordinator reran the three parser/control tests:
 all passed. [Review evidence](evidence/backend-focus/reviews.json).
 The final candidate matches the verified artifact's module and installer hashes.
-Only source publication/readback remains before the ready-to-stop handoff notice.
+Only redundant EOF whitespace in two test files changed after acceptance; their
+combined 30-test suite passed before committing. No reviewed runtime logic changed.
 
 ## Product limits and production gates
 
@@ -143,12 +147,16 @@ Dedicated least-privilege provisioning, a supported runtime, real conversation
 acceptance and production installation remain separately authorized tasks. The
 installed Nodus app, phone build, services and private routes were not changed.
 
-## Publication gate
+## Verified publication
 
-Commit only the scoped backend, Python tests and sanitized docs/evidence. Existing
-staged frontend files and rejected captures must remain outside the commit. Push
-only the authorized working branch; verify its exact remote ref and the handoff.
-Do not merge, force-push, tag a release or deploy. Git's configured helper pointed
-to a pruned scratch binary; an invocation-local override uses the existing durable
-`/home/your-user/.local/bin/gh` without exposing credentials or changing global
-configuration. Remote branch and main refs were read successfully.
+The 24-file accepted source commit was pushed only to
+`work/ai-connections-2026-11-09`. Its exact remote ref and all committed contents
+were read back. The frontend contract, review evidence and API module also matched
+GitHub API reads at the exact source revision. `main` remained at
+`5cec2dc0ccef27cf7886af652e841beb1063c0a0`; no merge, force-push, tag or deployment.
+Unrelated staged frontend entries and frozen UI file hashes were preserved.
+
+Git's configured helper pointed to a pruned scratch binary; an invocation-local
+override used the existing durable `/home/your-user/.local/bin/gh` without exposing
+credentials or changing global configuration. The final handoff is the entry point
+linked above; the coordinator's implementation work is complete for this scope.

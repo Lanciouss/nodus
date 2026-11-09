@@ -118,6 +118,22 @@
       "archive_integration": "passed"
     }
   },
+  "publication": {
+    "source_commit": "371015ec745a82d95dfde2b00bc9f661b49cc761",
+    "branch": "work/ai-connections-2026-11-09",
+    "source_files_read_back": 24,
+    "main_unchanged": true,
+    "unrelated_staged_work_preserved": true,
+    "github_api_verified": [
+      "docs/handoffs/FRONTEND_BACKEND_CONTRACT_2026-11-09.md",
+      "docs/handoffs/evidence/backend-focus/reviews.json",
+      "backend/api.py"
+    ]
+  },
+  "post_review_checks": [
+    {"scope": "three final parser/privacy controls", "tests_passed": 3, "seconds": 1.539},
+    {"scope": "queue suite after test-only EOF whitespace cleanup", "tests_passed": 30, "seconds": 13.086}
+  ],
   "preservation": {
     "frozen_ui_files_unchanged": true,
     "installed_files_unchanged": true,

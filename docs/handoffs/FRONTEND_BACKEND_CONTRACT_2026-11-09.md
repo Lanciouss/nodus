@@ -1,6 +1,6 @@
 # Frontend agent handoff — backend integration
 
-**Status: backend source accepted and verified; publication/readback pending.**
+**Ready for frontend handoff. Backend source accepted, published and remotely verified. Not deployed.**
 
 All consent, queue, parser-privacy and rollback findings passed independent
 re-review. Parent verification passes 234 backend tests, 48 installer/package
@@ -8,13 +8,18 @@ tests and 19 extracted-package HTTP checks. This is source acceptance, not
 deployment approval or live conversation support. The queue's required
 caller-observed `workspaceRevision` is specified below.
 
-This is the integration entry point for the separate frontend agent. The remaining
-publication gate is exact commit/ref and handoff-file readback. Do not deploy or
-enable unsupported actions when consuming this contract.
+This is the integration entry point for the separate frontend agent. The backend
+coordinator can stop; the frontend can implement the supported flows below.
+Do not deploy or enable unsupported actions when consuming this contract.
 
 Branch: `work/ai-connections-2026-11-09`, based on
 `42ef0c51f80f4d1786d4c056ff0e4df95a65224a`.
-Backend worktree: `/home/your-user/hermes-workspace/nodus-ai-connections`.
+Worktree: `/home/your-user/hermes-workspace/nodus-ai-connections`.
+Accepted backend source revision:
+[`371015ec745a82d95dfde2b00bc9f661b49cc761`](https://github.com/Lanciouss/nodus/commit/371015ec745a82d95dfde2b00bc9f661b49cc761).
+This handoff's finalization changes documentation only. Fetch the working branch
+without resetting, cleaning or overwriting existing frontend drafts; those drafts
+were preserved and are not part of the accepted backend change.
 
 ## Coordination and scope
 
@@ -214,5 +219,7 @@ Artifact: `nodus-backend-1.1.3-backend.3-linux.tar.gz`, available locally under
 `/home/your-user/hermes-workspace/artifacts/nodus-backend/`.
 SHA-256: `21755b32553c0491a9817ad19f6ad6940094166a73336158858e3a2f61fa1207`.
 The source and installer match this verified artifact. It is not installed and
-is not a published GitHub release. Branch publication/readback is the last
-handoff gate; [backend progress](BACKEND_FOCUS_2026-11-09.md) retains the details.
+is not a published GitHub release. The exact working-branch source ref was read
+back; all committed files matched, and the handoff, review evidence and API module
+also matched independent GitHub API reads. `main` and staged frontend work remain
+unchanged. [Backend progress](BACKEND_FOCUS_2026-11-09.md) retains the details.
