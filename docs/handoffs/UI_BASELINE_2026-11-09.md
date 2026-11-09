@@ -39,6 +39,6 @@ The rejected connection screenshots remain evidence only under `evidence/ai-conn
 
 ## Inspection limits and next boundary
 
-Parent read the actual source and repository image references. Its `vision_analyze` service returned HTTP 401; source/DOM inspection is not pixel review. A separate image comparison was requested using the repository captures and rejected screenshot; do not infer a visual pass until its result is available.
+Parent read the actual source and repository image references. Its `vision_analyze` service returned HTTP 401; source/DOM inspection is not pixel review. The independent image comparison also returned HTTP 401 and could not access the attachments as visible pixels. That reviewer corroborated the shell, map, carousel and dock behavior from four source components only; it did not verify screenshot differences, Controls/Appearance composition or pixel fidelity. Visual comparison remains BLOCKED, not passed. Repository captures were delivered to the owner directly and remain the preservation references.
 
 Any next implementation must extend the existing components and documented motion baseline, with the build-11 native shell preserved. Keep backend acceptance, visible UI acceptance, native signing/install and production deployment separate. No merge to main or deployment is authorized by this document.
