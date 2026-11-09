@@ -2,8 +2,10 @@
 
 > **Latest progress: [Implementation, 2026-11-09](IMPLEMENTATION_PROGRESS_2026-11-09.md).**
 > The owner directed work to completion and explicitly authorized additive UI.
-> Lifecycle source is implemented and independently reviewed; 161 backend tests
-> pass. Desktop popup sizing and Agent Hub UI are in progress. Nothing is deployed.
+> Lifecycle and optional UI/data source are implemented and independently reviewed;
+> 161 backend and 71 frontend tests pass. Backend Python 3.12 CI is green. The UI
+> stays inside the selected-device card, with desktop popup/account fixes. No
+> Agent Hub production deployment or agent conversation capability is enabled.
 > Full recovery background: [Codex continuation](CONTINUATION_2026-11-08_CODEX.md).
 >
 > **Earlier checkpoint below:** its lifecycle-stub/UI-approval statements are historical.

@@ -5,8 +5,7 @@
 }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { pointer-events: none; }
-#workspace-scene { view-transition-name: workspace; animation: scene-in 240ms var(--ease-emphasized) both; }
-html[data-route-direction="back"] #workspace-scene { animation-name: scene-back-in; }
+#workspace-scene { view-transition-name: workspace; }
 #workspace-scene:focus { outline: none; }
 #editor-panel:focus, #confirmation-panel:focus { outline: none; }
 [data-testid="editor-body-scroll"] { overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #FFFFFF30 transparent; }

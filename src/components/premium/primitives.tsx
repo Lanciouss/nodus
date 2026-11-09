@@ -21,9 +21,9 @@ export function Surface({ children, style, glass = false }: PropsWithChildren<{ 
   const { theme } = usePowerTheme();
   return <RimBorder><View style={[material(theme, glass ? 'sheet' : 'row'), { borderRadius: t.radius.card - t.size.rim, borderCurve: 'continuous', overflow: 'hidden', padding: t.space.lg, gap: t.space.md }, style]}>{children}</View></RimBorder>;
 }
-export function Button({ label, onPress, disabled, loading, tone = 'secondary', icon, accessibilityLabel, testID }: {
+export function Button({ label, onPress, disabled, loading, tone = 'secondary', icon, accessibilityLabel, testID, compact = false }: {
   label: string; onPress: () => void; disabled?: boolean; loading?: boolean; tone?: 'primary' | 'secondary' | 'destructive' | 'icon';
-  icon?: ComponentProps<typeof UiIcon>['name']; accessibilityLabel?: string; testID?: string;
+  icon?: ComponentProps<typeof UiIcon>['name']; accessibilityLabel?: string; testID?: string; compact?: boolean;
 }) {
   const { theme } = usePowerTheme();
   const fill = tone === 'primary' ? theme.accent : tone === 'destructive' ? `${t.color.destructive}24` : theme.surface;
@@ -33,11 +33,11 @@ export function Button({ label, onPress, disabled, loading, tone = 'secondary', 
     onFocus={() => setFocused(keyboardFocusVisible())} onBlur={() => setFocused(false)}
     aria-busy={loading} onPress={() => { haptics.press(); onPress(); }}
     style={({ pressed }) => [{ ...material(theme), backgroundColor: fill, minHeight: tone === 'icon' ? t.size.hit : t.size.button,
-      minWidth: t.size.hit, paddingHorizontal: t.space.lg, borderWidth: t.size.controlBorder, borderColor: focused ? theme.text : theme.border,
+      minWidth: t.size.hit, paddingHorizontal: compact ? t.space.sm : t.space.lg, borderWidth: t.size.controlBorder, borderColor: focused ? theme.text : theme.border,
       borderRadius: tone === 'icon' ? t.radius.pill : t.radius.button, borderCurve: 'continuous', justifyContent: 'center', alignItems: 'center',
       opacity: disabled ? .5 : 1, cursor: 'pointer', transform: [{ scale: pressed ? .985 : 1 }] }]}>
     <View style={{ flexDirection: 'row', gap: t.space.sm, alignItems: 'center', opacity: loading ? 0 : 1 }}>
-      {icon ? <UiIcon name={icon} color={ink} size={t.size.icon} /> : null}<Text style={[t.type.callout, { color: ink }]}>{tone === 'icon' ? '' : label}</Text>
+      {icon ? <UiIcon name={icon} color={ink} size={t.size.icon} /> : null}<Text style={[compact ? t.type.caption : t.type.callout, { color: ink }]}>{tone === 'icon' ? '' : label}</Text>
     </View>{loading ? <ActivityIndicator color={ink} style={{ position: 'absolute' }} /> : null}
   </Pressable>;
 }

@@ -1,6 +1,13 @@
 # Agent Hub — handoff for a future UI engineer
 
-**2026-11-08. Contract development only; no UI implementation is approved.**
+**Updated 2026-11-09. Optional UI source approved and implemented; not deployed.**
+
+The owner renewed UI work, supplied populated app screenshots and chose AI
+statistics inside the existing selected-device card. The November 8 approval
+gate below is historical and satisfied for this additive UI. See
+[current progress](IMPLEMENTATION_PROGRESS_2026-11-09.md) and
+[the UI guide](../agent-hub-ui.md). Questions/images/approval forwarding remain
+unsupported; browser-local prompt review reminders are not task submission.
 
 Read `CURRENT_CONTEXT.md`, `NODUS_AGENT_CONTEXT.md`, `AGENTS.md` and
 `docs/AGENT_HANDOFF_POLICY.md` first. The prior redesign was rejected. Preserve
@@ -73,8 +80,8 @@ Do not assert physical iPhone or Windows acceptance from browser emulation.
 
 ## Scope still pending
 
-Backend independent review, lifecycle tooling, dedicated service identity,
-production installation/rollback, performance soak, UI approval, real desktop
-handoff and phone/Windows checks remain separate gates. No provider-backed
+Backend lifecycle and optional UI/data source now have independent read-only
+review. Dedicated service identity, production installation/rollback, performance
+soak, real desktop handoff and phone/Windows checks remain separate gates. No provider-backed
 inference, production restart, route change, account migration or release is
 authorized by this handoff.

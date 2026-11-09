@@ -14,7 +14,6 @@ import { BinarySwitch } from '@/components/devices/binary-switch';
 import { NotificationSettings } from '@/components/settings/notification-settings';
 import { ControllerAddresses } from '@/components/settings/controller-addresses';
 import { useOwnerAccount } from '@/data/owner-context';
-import { MorphingPageTransition } from '@/components/power/morphing-page-transition';
 
 export default function SettingsScreen() {
   const { preferences, update, saving, error } = useUIPreferences();
@@ -23,7 +22,7 @@ export default function SettingsScreen() {
   const { selectedId } = useControllerProfiles();
   const owner = useOwnerAccount();
   return <ScreenShell showBottomNav={!!selectedId}><ScrollView contentContainerStyle={settingsStyles.page}>
-    <MorphingPageTransition><SummaryRow icon="server" label="Account" value={owner.session?.username ?? 'Sign in'} showValue onPress={() => router.push('/account')} /></MorphingPageTransition>
+    <SummaryRow icon="server" label="Account" value={owner.session?.username ?? 'Sign in'} showValue onPress={() => router.push('/account')} />
     <SummaryRow icon="server" label="Controller profiles" onPress={() => router.push('/profiles')} />
     <ControllerAddresses />
     <NotificationSettings />

@@ -41,3 +41,31 @@ jobs:
           python -m unittest discover -s tests -p 'test_herdr_backend_runner.py'
           python docs/api/generate_agent_hub_contract.py --check
           systemd-analyze verify backend/nodus-agent-hub-worker.service
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        hub: ['0', '1']
+    env:
+      EXPO_PUBLIC_AGENT_HUB: ${{ matrix.hub }}
+      EXPO_NO_TELEMETRY: '1'
+      CI: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install existing locked frontend dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/patch-query-string.cjs
+      - name: Check optional UI and existing navigation
+        run: |
+          node --test --test-concurrency=1 tests/*.test.cjs
+          npx --no-install tsc --noEmit
+          npx --no-install eslint src/components/agents src/data/agent-hub.ts src/data/use-agent-hub.ts src/domain/prompt-reminders.ts src/components/power/power-header.tsx src/components/power/screen-shell.tsx src/components/workspace/icon-button.tsx src/components/workspace/device-overview-card.tsx src/components/premium/primitives.tsx src/components/settings/notification-settings.tsx src/components/devices/confirmation-dialog.tsx src/components/devices/editor-sheet.tsx src/app/account.tsx src/app/welcome.tsx src/app/settings.tsx
+          npx --no-install expo export --platform web --output-dir dist --max-workers 2

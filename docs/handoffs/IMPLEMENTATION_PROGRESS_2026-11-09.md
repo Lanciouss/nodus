@@ -89,3 +89,132 @@ Dedicated production identity/core, actual service limits, live setup/rollback,
 Windows same-session continuity, phone testing and any new inference remain
 unexecuted acceptance gates. Keep original host core/recovered shell and production
 device services intact. Do not end work solely because context was saved.
+
+## November 9 UI implementation and owner refinements
+
+The earlier “UI in progress / CI pending” paragraphs above are historical.
+The accepted backend CI run is
+https://github.com/Lanciouss/nodus/actions/runs/42497990813 (completed/success).
+It exercised the actual Python 3.12/aiohttp 3.14.5 CI environment. It predates the
+new frontend matrix job; do not relabel it as a frontend CI pass.
+
+Current writable checkout:
+`/home/your-user/Projects/nodus-popup-sizing-2026-11-09`, branch
+`feature/agent-hub-ui-2026-11-09`, based on `edc4453` after restoring the deployed
+motion source in `57a66df`. The reviewed backend is included. The backend-only
+review tree and historical dirty trees remain separate and untouched.
+
+Owner's latest decisions:
+
+- AI stats is a third device-card action. Change the selected card in place;
+  keep the diagram and four global navigation tabs. No new global Agent tab.
+- Questions/images and prompt scheduling were requested. Auto-confirm is limited
+  to explicit low-risk allowlists; commands, file writes and external actions
+  always require review. Scheduled prompts require review, not auto-submission.
+- Current adapter supplies only metadata. Questions/images/approvals/reset-time
+  detection are explicitly unavailable in UI, not faked from terminal text.
+- Reminders are local review aids, not a durable server scheduler or a claim of
+  cross-client/background delivery. See `docs/agent-hub-ui.md` for exact limits.
+- Compact Account back arrow in header, no full-width return button or oversized
+  Account button morph. Keep the established animations on other flows.
+- Desktop dialogs should size to content; retain phone sheet/keyboard behavior.
+  Remove redundant logos and show relevant notification-mode content only.
+
+Implemented optional UI behind default-off `EXPO_PUBLIC_AGENT_HUB=1`:
+
+- New bounded/typed GET client and focused visible polling hook; timeout, backoff,
+  origin binding, abort/cleanup, generation reconciliation, reset/deduplication,
+  and no private-data persistence. Original API/auth calls remain unchanged.
+- In-place card summary and details for counts, lifecycle, reported statuses,
+  filters and recent activity; initial lists capped at eight, explicit expansion.
+  No snapshot means “No observation”, not fabricated zero counters. Unknown and
+  reported done remain distinct from verified success. No remote-device mapping
+  is invented: an unlinked laptop cannot display the controller's sessions.
+- Browser-local reminder validation/storage/review/copy/mark-reviewed and explicit
+  removal confirmation. Sixteen reminders, 4,000 characters each; real local
+  date validation refuses calendar rollovers. No inference or task execution.
+- Responsive shared dialogs, mode-specific Notifications, one desktop sidebar
+  logo, Account body logo removed, minimum 48px Account back target, disabled
+  while submitting, standard page entry instead of the Account morph overlay.
+
+## UI independent review and actual checks
+
+The owner's authorized read-only reviewer accepted the optional read-only web
+data/UI and local reminders, not production/native/conversation features. Two
+findings were fixed and independently re-reviewed:
+
+1. API identity, local controller profile ID and managed target ID had been
+   compared as one namespace, incorrectly preventing normal polling. Origin-bound
+   owner matching now permits these distinct IDs; realistic regression added.
+2. First transient error after identity change could relabel old data as current.
+   Last-known retention now requires the same identity; auth failures clear data.
+
+Obsolete polling attempts cannot schedule another timer; raw malformed JSON
+fragments are never displayed. Reviewer independently passed eight UI tests,
+seven mocked transport cases and eight mocked lifecycle cases, plus TypeScript.
+No network, credentials, provider/core/service access or writes by reviewer.
+
+Parent checks:
+
+- 71 Node tests pass (63 existing + eight new; overlapping scoped runs).
+- TypeScript passes and scoped ESLint has zero errors/warnings.
+- Offline Expo web export/typecheck with flag on: `ui-candidate-4`, 16 routes,
+  main bundle 2.6MB reported by Expo, xterm still separate. No network/credentials
+  mounted; existing locked dependencies read-only. No new UI dependency.
+- Earlier default-off export/typecheck passed; the added test-only CI matrix now
+  builds both flags from the final revision. Its result must be checked after push.
+- First local build failed due to the sandbox dependency mount layout; corrected
+  the helper. One old terminal test stub lacked the restored motion hook; fixed
+  the stub only, preserving its terminal cleanup assertions.
+- Browser geometry checked at 375/768/1024/1440px: no root horizontal overflow,
+  dialogs/footers within viewport. Full desktop pairing form 600×618px at 900px
+  height; phone remains a bounded sheet. Card action/summary both 150px high with
+  identical map bounds at 375px. Prior screenshot scaling/locator races were probe
+  limitations; rechecked using current accessibility controls and final bundle hash.
+- Browser exercised unavailable/unconfigured/incompatible/offline, empty,
+  unauthorized, module unavailable, malformed and truncated synthetic states;
+  all fourteen wire scenarios parse in tests. Final no-observation UI rechecked
+  separately: no counters displayed. No production data was used.
+- Reminder empty submission shows validation; save/review/mark-reviewed works with
+  harmless text and never sends a prompt. Notification mode changes tested on the
+  fixture only; no real test alert/publisher was invoked.
+- Account back returns to Settings, no full-width back button or Account morph;
+  original terminal/selection/motion regressions pass. No physical phone, Windows,
+  real host power, inference or live collector tests are implied.
+
+Local evidence/artifacts:
+`/home/your-user/Storage/Documents/PowerControl/agent-hub-2026-11-08/` contains
+`ui-candidate-4/export`, earlier default-off export, `ui-evidence/` (synthetic
+screenshots/geometry/state checks), and the new backend `agent-hub-v1a-rc2`.
+RC2 manifest SHA-256:
+`ad54331b480a764d86965697e4ac20ce6bb7b0c696a831ee7c9d38bbba5d2c96`.
+RC1 is obsolete; no bundle has been applied to production.
+
+Loopback synthetic preview: `http://127.0.0.1:8099/__preview__`. It runs as a
+temporary local user unit `nodus-ui-fixture-preview.service` with a two-hour
+limit, because shell-owned previews were terminated between tool turns. It is
+not a DebianServer service. Stop only this fixture with
+`systemctl --user stop nodus-ui-fixture-preview.service` when no longer needed.
+It has no Herdr/SSH/power/publisher connection. Its generated auth state is memory
+only and disposable; use Enter preview after a fixture restart, never real codes.
+
+## Precise next steps and boundaries
+
+1. Finish the final candidate browser checks and save synthetic proof captures.
+2. Commit this scoped UI/context work and publish onto the existing sanitized
+   `work/agent-hub-contract-2026-11-08` GitHub branch using its current leased head
+   `0564e4823d4c766937222992eaa73f37488a8285`. Preserve remote-only archival files.
+   Read back ref/file hashes and record the actual published revision. Never push
+   this worktree blindly to its Debian checkpoint origin or merge/release main.
+3. Check the new backend + frontend feature-on/off CI jobs. Test-only workflow
+   has no deployment/publishing step and reuses existing locked UI dependencies.
+4. Actual Hub production provisioning/deployment still requires the dedicated
+   least-privilege identity/core and explicit approval in the operations runbook.
+   No migration, owner creation, credential entry or service activation by agent.
+5. The newly requested conversation features need a separately reviewed narrow
+   structured connector. Do not call the placeholders a working question/image
+   inbox or automatic limit-aware scheduler. Preserve the owner's review-first
+   and low-risk-only policies; confirm supported upstream identity/usage events
+   and bounded attachments before implementing any execution path.
+
+Continue work through checkpoints; saving this guide is not project completion.

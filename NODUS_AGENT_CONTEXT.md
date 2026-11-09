@@ -1,11 +1,12 @@
 # NODUS_AGENT_CONTEXT.md
 
 > Living, concise project memory for Codex, Hermes/Astra, and other authorized coding agents.
-> Updated: 2026-11-08. **Architecture target, not proof of implementation.**
+> Updated: 2026-11-09. **Architecture target, not proof of production acceptance.**
 > **Resume here:** [CURRENT_CONTEXT.md](docs/handoffs/CURRENT_CONTEXT.md).
 > The owner renewed backend work after the stopped checkpoint. The rejected UI
-> and dropped ChatGPT streaming roadmap remain out of scope. Backend is WIP,
-> default-disabled and not deployed; see the dated continuation for fresh results.
+> and dropped ChatGPT streaming roadmap remain out of scope. Backend lifecycle and
+> optional UI/data source are reviewed, default-disabled and not deployed; see
+> the dated continuation for fresh results and remaining acceptance gates.
 > Read alongside `AGENTS.md`, `CONTRIBUTING.md`, and the actual working checkout.
 > Detailed handover: `docs/handoffs/NODUS_HERDR_AGENT_HUB_MASTER_PROMPT.md`.
 
@@ -66,6 +67,20 @@ Current Herdr docs: https://github.com/herdrdev/herdr-core and https://herdr.dev
 - A viewer disconnect does not end a running process; a machine reboot interrupts it. Restoring a terminal layout is not the same as automatically resuming a lost AI task.
 
 ## Agent Hub scope (first release)
+
+November 9 UI decision: AI stats is a third action inside the existing selected
+device card. It changes that card in place and opens details in a popup; keep the
+topology and existing four global tabs. The optional web build uses
+`EXPO_PUBLIC_AGENT_HUB=1`, default off. Origin-bound owner sessions authorize
+metadata; never compare local profile or managed-target IDs to API identity.
+Unlinked laptops must not inherit the controller's agent statistics.
+
+The owner requested questions/images, allowlisted low-risk auto-confirm and
+review-first prompt scheduling. These conversation/action capabilities are not
+provided by the reviewed metadata adapter. Source UI states this explicitly;
+bounded browser-local reminders store review text only and send nothing. Never
+claim usage-reset detection, background delivery or automatic continuation from
+these reminders. See `docs/agent-hub-ui.md` for limits and the next connector gate.
 
 Read-only-first panel: Herdr connection state; active/idle/blocked/completed/unknown session counts; agent name, type, project, host, current status where explicitly reported, last update, and recent safe event summaries. Show stale/offline clearly. Expose a trustworthy "Open in Herdr" handoff and optional controls only if supported by Herdr, authorized, and tested.
 

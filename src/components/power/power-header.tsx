@@ -9,19 +9,19 @@ import { useRouter } from './use-motion-router';
 import { useControllerProfiles } from '@/data/controller-profiles';
 import { type ReactNode } from 'react';
 
-export function PowerHeader({ title: customTitle, action, hideLogo = false }: { title?: string; action?: ReactNode; hideLogo?: boolean }) {
+export function PowerHeader({ title: customTitle, action, hideLogo = false, backDisabled = false }: { title?: string; action?: ReactNode; hideLogo?: boolean; backDisabled?: boolean }) {
   const { theme } = usePowerTheme();
   const path = usePathname();
   const router = useRouter();
   const { selectedId } = useControllerProfiles();
   const titles: Record<string, string> = { '/': 'Devices', '/settings': 'Settings', '/terminal': 'Terminal', '/schedules': 'Schedule', '/profiles': 'Profiles' };
   const title = customTitle ?? titles[path];
-  const subpage = path === '/devices/detail' || path === '/devices/terminal' || path === '/profiles';
-  const backPath = path === '/profiles' ? selectedId ? '/settings' : '/welcome' : '/';
+  const subpage = path === '/devices/detail' || path === '/devices/terminal' || path === '/profiles' || path === '/account';
+  const backPath = path === '/account' ? '/settings' : path === '/profiles' ? selectedId ? '/settings' : '/welcome' : '/';
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        {subpage ? <IconButton label={path === '/profiles' ? selectedId ? 'Back to Settings' : 'Back to Welcome' : 'Back to Devices'} icon="back" onPress={() => router.replace(backPath)} /> : <View accessibilityRole="image" accessibilityLabel="Nodus" style={styles.brand}>
+        {subpage ? <IconButton label={path === '/account' ? 'Back to Settings' : path === '/profiles' ? selectedId ? 'Back to Settings' : 'Back to Welcome' : 'Back to Devices'} icon="back" disabled={backDisabled} minimal={path === '/account'} onPress={() => router.replace(backPath)} /> : hideLogo ? <View style={styles.brand} /> : <View accessibilityRole="image" accessibilityLabel="Nodus" style={styles.brand}>
           <PowerLogo size={t.space.section} />
         </View>}
         {title ? <Text accessibilityRole="header" aria-level={1} numberOfLines={2} style={[customTitle && path === '/devices/detail' ? t.type.headline : t.type.title1, { color: theme.text, flex: 1, minWidth: 0, textAlign: 'center' }]}>{title}</Text> : <View style={{ flex: 1 }} />}

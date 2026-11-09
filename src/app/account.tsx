@@ -6,7 +6,6 @@ import { useRouter } from '@/components/power/use-motion-router';
 import { Action, Copy, Field, Heading, settingsStyles as s } from '@/components/devices/settings-ui';
 import { BinarySwitch } from '@/components/devices/binary-switch';
 import { ConfirmationDialog } from '@/components/devices/confirmation-dialog';
-import { PowerLogo } from '@/components/power/power-logo';
 import { useDeviceConfiguration } from '@/data/configuration-context';
 import { useOwnerAccount } from '@/data/owner-context';
 import { usePowerTheme } from '@/theme/theme-context';
@@ -43,8 +42,7 @@ export default function AccountScreen() {
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not revoke this sign-in. Retry.'); }
     finally { setBusy(false); }
   }
-  return <ScreenShell headerTitle="Account" hideHeaderLogo showBottomNav={!!owner.session}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.page, { maxWidth: 560, gap: t.space.lg }]}>
-    <Action label="Back to settings" disabled={busy} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/settings'); }} />
+  return <ScreenShell headerTitle="Account" hideHeaderLogo backDisabled={busy} showBottomNav={!!owner.session}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.page, { maxWidth: 560, gap: t.space.lg }]}>
     {!owner.ready ? <Copy status>Checking your account…</Copy> : !owner.supported || Platform.OS !== 'web' ? <><Heading small>Account sync is unavailable</Heading><Copy error>{owner.error ?? 'Update this controller before setting up its owner account. Existing pairings are kept.'}</Copy><Action label="Retry connection" disabled={busy} onPress={() => { void owner.refresh(); }} /></> : owner.session ? <>
       <Heading small>{owner.session.username}</Heading>
       <Copy status>{owner.syncing ? 'Saving workspace…' : owner.document ? 'Devices and appearance sync across your signed-in clients.' : 'Loading your shared workspace…'}</Copy>
@@ -56,8 +54,7 @@ export default function AccountScreen() {
       <Action label={`Signed-in devices · ${owner.document?.sessions.length ?? 0}`} disabled={!owner.document || busy} onPress={() => setPanel('sessions')} />
       <Action label="Account help" onPress={() => setPanel('help')} />
     </> : <>
-      <View style={{ alignSelf: 'center' }}><PowerLogo size={56} /></View>
-      <Heading>{setup ? 'Your private workspace' : 'Welcome back'}</Heading>
+      <Heading small>{setup ? 'Your private workspace' : 'Welcome back'}</Heading>
       <Copy>{setup ? 'One owner account for this controller and its devices. Existing paired apps keep their access until revoked.' : 'Sign in to restore the same devices and controls on this client.'}</Copy>
       <Field label="Username" required value={username} onChangeText={setUsername} editable={!busy} maxLength={64} autoComplete="username" textContentType="username" />
       <Field label="Password" required value={password} onChangeText={setPassword} editable={!busy} maxLength={128} secureTextEntry autoComplete={setup ? 'new-password' : 'current-password'} textContentType={setup ? 'newPassword' : 'password'} hint="15–128 characters. Spaces are allowed." />

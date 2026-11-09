@@ -9,12 +9,20 @@ import type { Device } from '@/domain/devices';
 import type { RemoteStatus } from '@/data/controller-api';
 import { DeviceCardWave } from './device-card-wave';
 import { MorphingPageTransition } from '@/components/power/morphing-page-transition';
+import { useState } from 'react';
+import { agentHubEnabled } from '@/data/agent-hub';
+import { useAgentHub } from '@/data/use-agent-hub';
+import { AgentHubPanel, HubSummary } from '@/components/agents/agent-hub-panel';
+import { IconButton } from './icon-button';
+import { transitionScene } from '@/components/power/use-motion-router';
 
 export function DeviceOverviewCard({ device, status, label, selected, onControls, onTerminal }: {
   device: Device; status?: RemoteStatus | null; label: string; selected: boolean;
   onControls: () => void; onTerminal: () => void;
 }) {
   const { theme } = usePowerTheme();
+  const [stats, setStats] = useState(false), [details, setDetails] = useState(false);
+  const hub = useAgentHub(device.id, agentHubEnabled && selected && stats);
   const live = label === 'Reachable';
   const minutes = status?.uptimeSeconds == null ? null : Math.floor(status.uptimeSeconds / 60);
   const uptime = minutes === null ? null : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
@@ -36,9 +44,17 @@ export function DeviceOverviewCard({ device, status, label, selected, onControls
         <Text style={[t.type.caption, { color: theme.textSecondary }]}>Uptime</Text>
       </View> : null}
     </View>
-    <View style={{ flexDirection: 'row', gap: t.space.sm }}>
-      <View style={{ flex: 1 }}><MorphingPageTransition><Button label="Controls" icon="power" onPress={onControls} accessibilityLabel={`Open controls for ${device.name}`} /></MorphingPageTransition></View>
-      <View style={{ flex: 1 }}><Button label="Terminal" icon="terminal" onPress={onTerminal} accessibilityLabel={`Open terminal for ${device.name}`} /></View>
+    <View style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: t.space.sm }}>
+      {agentHubEnabled && stats ? <>
+        <IconButton label="Back to device actions" icon="back" minimal onPress={() => transitionScene(() => setStats(false), true)} />
+        <View style={{ flex: 1, minWidth: 0 }}><HubSummary hub={hub} /></View>
+        <Button label="View all" compact onPress={() => setDetails(true)} accessibilityLabel={`View all Agent stats for ${device.name}`} />
+      </> : <>
+        <View style={{ flex: 1, minWidth: 0 }}><MorphingPageTransition><Button compact={agentHubEnabled} label="Controls" icon={agentHubEnabled ? undefined : 'power'} onPress={onControls} accessibilityLabel={`Open controls for ${device.name}`} /></MorphingPageTransition></View>
+        <View style={{ flex: 1, minWidth: 0 }}><Button compact={agentHubEnabled} label="Terminal" icon={agentHubEnabled ? undefined : 'terminal'} onPress={onTerminal} accessibilityLabel={`Open terminal for ${device.name}`} /></View>
+        {agentHubEnabled ? <View style={{ flex: 1, minWidth: 0 }}><Button compact label="AI stats" onPress={() => transitionScene(() => setStats(true))} accessibilityLabel={`Show AI stats for ${device.name}`} /></View> : null}
+      </>}
     </View>
+    {agentHubEnabled ? <AgentHubPanel hub={hub} deviceId={device.id} deviceName={device.name} visible={details && selected} onClose={() => setDetails(false)} /> : null}
   </View>;
 }

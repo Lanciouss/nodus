@@ -18,7 +18,7 @@ export function WorkspaceSidebar() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const device = config?.devices.find(item => item.id === id);
   return <View style={{ width: 236, backgroundColor: `${theme.backgroundElevated}F2`, borderRightWidth: 1, borderColor: theme.border }}>
-    <View style={{ height: 76, paddingHorizontal: designTokens.space.xxl, flexDirection: 'row', alignItems: 'center', gap: designTokens.space.md }}>
+    <View accessibilityRole="image" accessibilityLabel="Nodus" style={{ height: 76, paddingHorizontal: designTokens.space.xxl, flexDirection: 'row', alignItems: 'center', gap: designTokens.space.md }}>
       <PowerLogo size={30} />
     </View>
     <ScrollView contentContainerStyle={{ padding: designTokens.space.lg, gap: designTokens.space.xs }}>

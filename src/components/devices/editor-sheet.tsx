@@ -1,5 +1,5 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { ScreenShell } from '@/components/power/screen-shell';
 import { useRouter } from '@/components/power/use-motion-router';
 import { ConfirmationDialog } from './confirmation-dialog';
@@ -10,6 +10,8 @@ const Context = createContext<{ register: (guard: Guard) => void; close: () => v
 
 export function EditorSheet({ children, busy = false, title = 'Device settings', subtitle }: PropsWithChildren<{ busy?: boolean; title?: string; subtitle?: string }>) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const desktop = Platform.OS === 'web' && width >= 768;
   const guard = useRef<Guard | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [discarding, setDiscarding] = useState(false);
@@ -26,7 +28,7 @@ export function EditorSheet({ children, busy = false, title = 'Device settings',
       <Action label="Discard changes" danger onPress={() => setClosing(true)} />
     </> : undefined}>
       <Context.Provider value={context}>
-        <View style={{ flex: 1, display: discarding ? 'none' : 'flex' }}>{children}</View>
+        <View style={{ flex: desktop ? undefined : 1, flexShrink: 1, minHeight: 0, display: discarding ? 'none' : 'flex' }}>{children}</View>
         {discarding ? <View style={settingsStyles.editorBody}>
           <Copy>Your edits have not been saved. Discarding them does not change the device or its saved schedules.</Copy>
         </View> : null}

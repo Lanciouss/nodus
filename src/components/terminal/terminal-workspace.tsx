@@ -13,6 +13,7 @@ import TerminalSessionPanel from './terminal-session-panel';
 import { usePowerTheme } from '@/theme/theme-context';
 import { tokens as t } from '@/theme/tokens';
 import { useTerminalExit } from './use-terminal-exit';
+import { useContentEntry } from '@/components/power/content-entry';
 
 type Tab = { id: string; deviceId: string; live: boolean; number: number };
 export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: string }) {
@@ -41,6 +42,7 @@ export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: strin
     if (active === id) setActive(next[Math.min(index, next.length - 1)]?.id ?? '');
   }
   const choosing = picker || tabs.length === 0;
+  const pickerEntry = useContentEntry('terminal-picker', choosing);
   return <ScreenShell headerTitle="Terminal" headerAction={tabs.length < 4 ? <IconButton label="New terminal tab" icon="plus" onPress={() => setPicker(true)} /> : undefined}><ConfigurationGate><View style={{ flex: 1, minHeight: 0, paddingHorizontal: t.space.lg, paddingBottom: t.space.lg, gap: t.space.md }}>
     {tabs.length ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space.sm, minHeight: 48 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: t.space.sm }} accessibilityRole="tablist" accessibilityLabel="Terminal sessions" style={{ flex: 1 }}>
@@ -60,7 +62,7 @@ export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: strin
         </View>)}
       </ScrollView>
     </View> : null}
-    <View style={{ flex: 1, minHeight: 0 }}>
+    <View ref={pickerEntry} style={{ flex: 1, minHeight: 0 }}>
       {tabs.map(tab => <SessionPane key={tab.id} tab={tab} active={!choosing && tab.id === active} onLiveChanged={liveChanged} />)}
       {choosing ? <ScrollView contentContainerStyle={{ paddingVertical: t.space.md, gap: t.space.md }}>
         <Heading small align="left">{tabs.length ? 'New terminal' : 'Choose a device'}</Heading>
@@ -80,7 +82,8 @@ export function TerminalWorkspace({ initialDeviceId }: { initialDeviceId?: strin
 }
 function SessionPane({ tab, active, onLiveChanged }: { tab: Tab; active: boolean; onLiveChanged: (id: string, live: boolean) => void }) {
   const live = useCallback((value: boolean) => onLiveChanged(tab.id, value), [tab.id, onLiveChanged]);
-  return <View aria-hidden={!active} accessibilityElementsHidden={!active} style={{ position: 'absolute', inset: 0, display: active ? 'flex' : 'none' }}>
+  const entry = useContentEntry(tab.id, active);
+  return <View ref={entry} aria-hidden={!active} accessibilityElementsHidden={!active} style={{ position: 'absolute', inset: 0, display: active ? 'flex' : 'none' }}>
     <TerminalSessionPanel deviceId={tab.deviceId} active={active} onLiveChange={live} />
   </View>;
 }

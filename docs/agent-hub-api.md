@@ -151,5 +151,5 @@ for setup, trust boundary, verification and remaining release gates.
 
 Current machine-readable schemas, OpenAPI and synthetic cases:
 [wire-contract artifacts](api/README.md). Resume work from
-[the current handoff](handoffs/CURRENT_CONTEXT.md); the inherited lifecycle tool
-is unfinished and no production integration is enabled.
+[the current handoff](handoffs/CURRENT_CONTEXT.md). The lifecycle tool is implemented
+and independently reviewed in source; no production integration is enabled.

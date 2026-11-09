@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { ScreenShell } from '@/components/power/screen-shell';
 import { PowerLogo } from '@/components/power/power-logo';
 import { Action, Copy, Heading } from '@/components/devices/settings-ui';
@@ -9,11 +9,12 @@ import { useOwnerAccount } from '@/data/owner-context';
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { config, error, retry } = useDeviceConfiguration();
   const owner = useOwnerAccount();
   return <ScreenShell showHeader={false} showBottomNav={false}><ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: t.space.xxl }}>
     <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: t.space.xl }}>
-      <View style={{ alignSelf: 'center', marginBottom: t.space.lg }}><PowerLogo size={72} /></View>
+      {width < 1024 ? <View style={{ alignSelf: 'center', marginBottom: t.space.lg }}><PowerLogo size={72} /></View> : null}
       <Heading>Your devices, connected.</Heading>
       <Copy>Connect your private controller with a pairing code. Your devices and SSH access stay on your private network.</Copy>
       {error ? <><Copy error>{error}</Copy><Action label="Retry loading profiles" onPress={retry} /></> : null}
