@@ -6,7 +6,8 @@ flag the existing four tabs and two device actions stay in place; no Hub polls r
 
 1. Sign in to the controller's owner account on its own app address.
 2. Select the controller on Devices and choose **AI stats**. The anchored card
-   shows Working, Attention and Unknown counts without moving the topology.
+   shows Working and Attention counts without moving the topology. Unknown and
+   the other retained counts remain in the full statistics popup.
 3. Choose **View all** for connection freshness, retained session/status/process
    counts, filters and recent metadata activity. Lists initially show eight items.
 
@@ -69,3 +70,11 @@ Design keeps the established Geist type scale, five themes and ambient wave
 identity. Fill and restrained shadows separate surfaces. The compact card preserves
 map geometry; a bounded popup owns detail scrolling. Motion follows existing
 transform/opacity page and panel transitions, with reduced-motion fallbacks.
+
+## Actual UI previews
+
+These are captures of the running app with synthetic devices, not live agent data.
+
+![Selected-device statistics preview](images/agent-stats-preview.png)
+
+![Account setup with minimal header navigation](images/account-setup-preview.png)

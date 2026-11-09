@@ -218,3 +218,72 @@ only and disposable; use Enter preview after a fixture restart, never real codes
    and bounded attachments before implementing any execution path.
 
 Continue work through checkpoints; saving this guide is not project completion.
+
+## Final UI source checkpoint
+
+Verified GitHub source revision:
+`831ebe4a79d48e95123e40b0b7bd8d745e89f6d7` on
+`work/agent-hub-contract-2026-11-08`. Ref, Git tree/blob hashes and important
+file content were read back. Local source HEAD is `6606abc`; local/remote commit
+histories intentionally differ because publication preserves remote archives.
+The final source CI run
+https://github.com/Lanciouss/nodus/actions/runs/42543865284 completed all three jobs
+successfully: backend, frontend with Hub off, frontend with Hub on. The earlier
+full candidate run 42542917457 also passed; do not confuse the revisions.
+
+Final presentational corrections after the initial candidate:
+
+- Card rows and popup tabs commit state immediately and use local content entry,
+  not full-page snapshots. The existing Account/route motion outside this scope
+  stays intact. Browser confirmed no global snapshot flag during the card switch.
+- The phone screenshot exposed an overlapping third summary metric. The compact
+  row now shows Working/Attention only; Unknown stays in full stats. Normal button
+  text size is preserved with narrower padding. Final 375px label bounds have
+  clear separation; action and summary cards remain 150px high.
+- No snapshot means no numeric inventory. Missing observations cannot look like
+  zero activity. Session/activity expansion starts at eight items.
+- Scope checks remain 71 tests, clean lint, TypeScript and offline export.
+  `ui-candidate-6/export` is the final local export, entry fingerprint
+  `entry-23e9dbbd1836b7998b59770431940579.js`.
+- A 12-step keyboard Tab walk stayed inside the popup; Escape closed it and
+  restored the opener. Account back returned to Settings without a morph overlay.
+  Normal/ntfy/Off fixture choices expose only relevant controls; Off hides test
+  and permission actions. Browser app Reduce Motion preference was exercised.
+- Actual route-leave sample: 34.352 seconds, overview count 56→56, events 55→55.
+  This proves no extra Hub HTTP requests in that sample, not a CPU/FPS benchmark.
+- Browser automation must wait for the existing launch intro to finish after a
+  full document reload. Earlier fast probes clicked through its intentional
+  pointer block. Explicitly reload after switching export roots and verify the
+  entry fingerprint; some redirected fixture navigations retained an older page.
+
+Final preview is now `http://127.0.0.1:8100/__preview__`, served from candidate 6 by
+temporary local `nodus-ui-fixture-preview-final.service` (two-hour maximum).
+The earlier 8099 fixture unit was stopped. Stop only the final fixture unit with
+`systemctl --user stop nodus-ui-fixture-preview-final.service` after review.
+No Debian service was restarted. Actual sanitized UI screenshots are included in
+`docs/images/agent-stats-preview.png` and `docs/images/account-setup-preview.png`.
+Additional geometry/state/focus/request-count evidence remains in the local
+`ui-evidence` directory described above. The tracked UI guide links the images.
+
+Scoped design delivery gate:
+
+- Hard gate PASS: 375/768/1024/1440 geometry without root overflow, final compact
+  labels separated, named reachable controls, loading/error/empty states and
+  keyboard focus containment. Existing token contrast tests cover all five themes.
+- Purpose gate PASS: existing palette/type/waves preserved; no new decoration or
+  invented data. Local motion communicates a card/tab change without moving map.
+- Liveliness PASS: energy 1 / rhythm 1 / motion 2, inferred from the owner's calm
+  premium design. Existing ambient identity and restrained feedback retained.
+- Craft PASS within scope: checked UI/build/tests/review/CI and explicit missing
+  capabilities. Physical iPhone, Windows, axe scan, enlarged-text matrix, full
+  real-host resource soak and new live integration were not run and are not passes.
+
+Conversation investigation is recorded in
+`CONVERSATION_CONNECTOR_RESEARCH_2026-11-09.md`. Current official Hermes docs support
+canonical controls and images, but the installed 0.21.0 source does not expose all
+current routes. No installed package/config/agent was changed, no credentials were
+read and no inference was run. Initial agent-target question remains unanswered
+at this checkpoint; do not manufacture approval or claim the connector is working.
+Next implementation is the structured connector after target/version/mapping
+selection, keeping review-first scheduling and deny-by-default approvals. Actual
+production identity/deployment and real phone/Windows acceptance remain gated.
