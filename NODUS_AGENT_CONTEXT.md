@@ -1,5 +1,10 @@
 # NODUS_AGENT_CONTEXT.md
 
+> **Latest design decision:** the owner rejected the stacked AI workspace UI.
+> Review the separate [Astryx-inspired mockup](docs/prototypes/astryx-ai/README.md)
+> before implementing its replacement. It is synthetic design-only work, not an
+> approved production UI or working connector. Keep the app unchanged during review.
+
 > Living, concise project memory for Codex, Hermes/Astra, and other authorized coding agents.
 > Updated: 2026-11-09. **Architecture target, not proof of production acceptance.**
 > **Resume here:** [CURRENT_CONTEXT.md](docs/handoffs/CURRENT_CONTEXT.md).

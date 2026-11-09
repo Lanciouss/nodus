@@ -1,5 +1,11 @@
 # Nodus — current project context and resume point
 
+> **Newest UI direction:** the owner rejected the just-built stacked AI layout
+> and requested an Astryx-based mockup before further implementation. See
+> [the design draft and verified reference](../prototypes/astryx-ai/README.md).
+> Only the prototype/context changed. Earlier source-test acceptance is not UI
+> design approval and does not authorize deploying the rejected presentation.
+
 > **Latest owner clarification and active work:**
 > [Unified AI workspace](UNIFIED_AI_WORKSPACE_2026-11-09.md).
 > Nodus unifies Hermes, Claude, Codex and CLI terminal monitoring/conversations.

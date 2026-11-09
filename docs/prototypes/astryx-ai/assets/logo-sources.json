@@ -1,0 +1,25 @@
+[
+  {
+    "name": "claude.svg",
+    "source": "https://claude.com/icon.svg",
+    "sha256": "b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350",
+    "size": 2558
+  },
+  {
+    "name": "herdr.png",
+    "source": "https://herdr.dev/live/icons/herdr.png",
+    "sha256": "a9e6710a7c41bc2d9cd16b08ae44e0e79fc99fd3ee4494dfa1b3d80c0867f167",
+    "size": 9986
+  },
+  {
+    "name": "codex.png",
+    "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51021.22027/1792788319200/Microsoft.VisualStudio.Services.Icons.Default",
+    "sha256": "2ce1c57dd3b312417106a487815ab1235bddce17e1fa9b32a2f048bd71ee25d3",
+    "size": 10969
+  },
+  {
+    "name": "hermes.png",
+    "source": "Installed official Hermes desktop asset, 0.21.0",
+    "sha256": "d60d164e24fdcf6532133b8ea43c77a201e4b9e9dbc396187b58d51d8590ef52"
+  }
+]
