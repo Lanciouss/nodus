@@ -1,15 +1,23 @@
 # Optional Agent statistics UI
 
 This source candidate is not deployed. Build with `EXPO_PUBLIC_AGENT_HUB=1` to
-include the third **AI stats** action beside Controls and Terminal. Without the
-flag the existing four tabs and two device actions stay in place; no Hub polls run.
+include the global **AI** tab and the third **AI stats** device action. Without
+the flag the existing four tabs and two device actions stay in place; no Hub polls run.
 
 1. Sign in to the controller's owner account on its own app address.
 2. Select the controller on Devices and choose **AI stats**. The anchored card
-   shows Working and Attention counts without moving the topology. Unknown and
+   shows one compact working/attention line without moving the topology. Unknown and
    the other retained counts remain in the full statistics popup.
-3. Choose **View all** for connection freshness, retained session/status/process
+3. Choose the **information button** for connection freshness, retained session/status/process
    counts, filters and recent metadata activity. Lists initially show eight items.
+4. Open **AI** in navigation to select a device and switch between Conversations,
+   Attention and Tools. Only Herdr metadata is connected by the reviewed adapter.
+   Conversation history, questions, recording, detection of Claude/Hermes/Codex
+   and image exchange are clearly unavailable until supported connectors exist.
+   The Tools list describes connection gaps; it is not an inventory of detected apps.
+
+Nodus is the unified interface; Herdr is one source rather than the source of truth.
+This is the owner's latest correction. See the [updated integration contract](handoffs/UNIFIED_AI_WORKSPACE_2026-11-09.md).
 
 No linked Agent host means no statistics for that selected device. A laptop's
 reachability or SSH connection does not make it an Agent host. Current collection
@@ -74,6 +82,8 @@ transform/opacity page and panel transitions, with reduced-motion fallbacks.
 ## Actual UI previews
 
 These are captures of the running app with synthetic devices, not live agent data.
+
+![AI tool connections, synthetic phone preview](images/unified-ai-preview.png)
 
 ![Selected-device statistics preview](images/agent-stats-preview.png)
 

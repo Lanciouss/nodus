@@ -8,9 +8,11 @@ upgrade, gateway activation or modification of the working Hermes profile.
 The owner requested an AI Questions view with replies/images, restricted
 auto-confirm, and prompt scheduling. They selected allowlisted low-risk requests
 only, always review commands/file changes/external actions, and review scheduled
-prompts before submission. A follow-up asks which agent to support first; no
-answer is recorded at this checkpoint. Hermes-first is a proposed implementation
-order, not an additional permission or confirmed owner choice.
+prompts before submission. Later clarification names Herdr and Claude in addition
+to Hermes and Codex. Nodus is the unified workspace; Herdr is one main integration,
+not the source of truth. Activity detection is separate from per-tool/device
+permission to record messages/images. The latest contract is
+[Unified AI workspace](UNIFIED_AI_WORKSPACE_2026-11-09.md).
 
 The reviewed Herdr metadata adapter cannot answer these requests. Its capabilities
 remain all false, with no conversation/session mapping, request identity, image
@@ -44,7 +46,7 @@ scraping assistant output or repeatedly retry inference until it succeeds.
 
 ## Safe next implementation boundary
 
-1. Confirm initial agent target. Inspect/pin the actual supported gateway version
+1. For each independent integration, inspect/pin the actual supported gateway version
    and detect advertised runtime capabilities using a synthetic/fake upstream
    first. Upgrading installed Hermes is a separately approved software change.
 2. Establish explicit mapping of one Nodus owner/controller/device to one agent

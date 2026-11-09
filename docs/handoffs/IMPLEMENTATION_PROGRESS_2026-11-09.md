@@ -1,5 +1,11 @@
 # Implementation progress — 2026-11-09
 
+> Later owner correction and current increment:
+> [Unified AI workspace](UNIFIED_AI_WORKSPACE_2026-11-09.md).
+> Nodus is the combined interface for independent tool sources, not a secondary
+> Herdr monitor. A global AI tab is now explicitly requested. Historical four-tab,
+> Herdr-primary and unanswered-target statements below are superseded.
+
 This is the current continuation of [the complete context](CONTINUATION_2026-11-08_CODEX.md).
 The owner explicitly directed this engineer to finish the work and keep the handoff
 as a recovery guide, not a stopping point. Work continues through milestones.

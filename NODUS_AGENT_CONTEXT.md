@@ -12,13 +12,20 @@
 
 ## North star
 
-**Nodus = unified browser-accessible device dashboard and lightweight Agent Hub.**
-**Herdr desktop app = primary environment for agent operation, conversations, delegation, and terminal sessions.**
-**herdr-core on the Debian host = persistent runtime that owns the agent processes.**
+**Owner correction, November 9: Nodus is the unified workspace for Hermes, Claude,
+Codex and CLI terminals across devices.** It should replace switching between
+separate monitoring interfaces, with conversations and supported responses in Nodus.
+**Herdr is one main integration, not the source of truth or required parent of
+every tool.** Herdr supplies persistent sessions and agent-to-agent facilities
+where used. Other tools may be connected independently through supported adapters.
 
 The owner starts work on Linux, continues the **same Debian-hosted** session from Windows via a Herdr client over SSH, and monitors it from the Nodus browser/mobile interface. Windows should not need to run the server-side agents or expensive models.
 
-Nodus must **not** reinvent Herdr's agent terminal manager, delegation protocol, orchestration, or full desktop UI. Nodus Agent Hub shows status, recent events, host health, and safe quick actions. Prefer opening the Herdr client for complex operations. iPhone/mobile is primarily monitoring and supported approvals/actions, not an unsupported promise of a native Herdr desktop experience.
+Reuse each tool's supported runtime and collaboration interfaces. A unified
+Nodus interface does not authorize a raw socket proxy, terminal-text scraping,
+duplicate inference sessions, or invented access to arbitrary desktop chats.
+The existing reviewed adapter supplies Herdr metadata only; the broader workspace
+is the product target, not a claim that all conversation connectors are built.
 
 ## Current project is working — protect it
 
@@ -34,10 +41,10 @@ The old ChatGPT browser-streaming idea has been dropped from the future roadmap.
 
 - Primary coordinator and agent runtime run on the owner's **headless Debian server** for the initial release (combined-host topology).
 - Nodus stays browser-first, with private Tailscale access initially. Its current device-control infrastructure remains authoritative.
-- Herdr Desktop / herdr-core is the agent operations layer; prefer the new Herdr app + `herdr-core` over confusing it with the older separate Herdr TUI backend.
+- Herdr Desktop / herdr-core is one supported integration target; distinguish it from the older separate Herdr TUI backend. It is not authoritative for independent Hermes, Claude or Codex conversations.
 - Windows/Linux desktop Herdr clients may connect to the same server-side core over SSH. Client disconnection should not stop running terminal processes; host reboot **does** interrupt running agents.
 - Nodus adds an **Agent Hub** near the bottom of existing navigation (above Settings where suitable), preserving established design patterns.
-- Initial agents: Codex (coding/review), Hermes + AgentRouter + GPT Astra (planning/reasoning/general tools). Gemini/Antigravity (research/fact checks) later **only through confirmed supported interfaces**. Claude API is optional/temporary and not a dependency.
+- Initial integration targets: Herdr, Hermes, Claude and Codex, alongside existing SSH terminals. Detect activity where supported, but ask per tool/device before recording messages or images. No extra provider subscription is implied.
 - Cross-machine worker distribution, optional OS-specific agent/tray installers, optional API connectors, and hosted/cloud deployment are future extensions. Do not make them prerequisites.
 
 ## Verified Hermes provider baseline
@@ -68,9 +75,10 @@ Current Herdr docs: https://github.com/herdrdev/herdr-core and https://herdr.dev
 
 ## Agent Hub scope (first release)
 
-November 9 UI decision: AI stats is a third action inside the existing selected
-device card. It changes that card in place and opens details in a popup; keep the
-topology and existing four global tabs. The optional web build uses
+Latest November 9 UI decision supersedes the earlier four-tab restriction: add
+a global **AI** tab above Settings, with device selection and conversations,
+attention and tool connections. Keep the existing selected-device **AI stats**
+action, anchored card and topology. Simplify its summary to one line. The optional web build uses
 `EXPO_PUBLIC_AGENT_HUB=1`, default off. Origin-bound owner sessions authorize
 metadata; never compare local profile or managed-target IDs to API identity.
 Unlinked laptops must not inherit the controller's agent statistics.
@@ -82,9 +90,15 @@ bounded browser-local reminders store review text only and send nothing. Never
 claim usage-reset detection, background delivery or automatic continuation from
 these reminders. See `docs/agent-hub-ui.md` for limits and the next connector gate.
 
-Read-only-first panel: Herdr connection state; active/idle/blocked/completed/unknown session counts; agent name, type, project, host, current status where explicitly reported, last update, and recent safe event summaries. Show stale/offline clearly. Expose a trustworthy "Open in Herdr" handoff and optional controls only if supported by Herdr, authorized, and tested.
+Read-only source currently reports Herdr connection state, bounded generic session
+statuses/process lifecycle and recent safe event summaries. Agent identity,
+project, chats and usage remain unavailable. Show stale/offline clearly.
 
-Nodus should not become the master execution interface or build a competing message bus. Use Herdr-native delegation as the default collaboration mechanism. Any future Nodus task/notification metadata should be minimal and derived from supported Herdr events. Retain existing Nodus notifications, with deduplication and rate limits.
+Nodus owns the combined interface, not a fabricated universal conversation store.
+Retain source/device/session provenance. Herdr-native delegation remains available
+through Herdr's supported boundary; other connectors do not have to pass through
+Herdr. Detection never implies recording permission or authority to approve.
+See `docs/handoffs/UNIFIED_AI_WORKSPACE_2026-11-09.md` for the updated contract.
 
 ## Cost, tokens, and performance
 

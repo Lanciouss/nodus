@@ -1,5 +1,13 @@
 # Nodus — current project context and resume point
 
+> **Latest owner clarification and active work:**
+> [Unified AI workspace](UNIFIED_AI_WORKSPACE_2026-11-09.md).
+> Nodus unifies Hermes, Claude, Codex and CLI terminal monitoring/conversations.
+> Herdr is one integration, **not** the source of truth. Add a global AI tab;
+> detect tools separately and ask per tool/device before message/image recording.
+> This supersedes older four-tab and Herdr-primary product restrictions below.
+> Current conversation/detection connector gaps remain explicit, not enabled.
+>
 > **Latest progress: [Implementation, 2026-11-09](IMPLEMENTATION_PROGRESS_2026-11-09.md).**
 > The owner directed work to completion and explicitly authorized additive UI.
 > Lifecycle and optional UI/data source are implemented and independently reviewed;
