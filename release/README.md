@@ -24,6 +24,30 @@ sudo python3 -I ./install.py --rollback /var/backups/nodus-PRINTED-SUFFIX
 
 Port 8444 must already privately proxy `http://127.0.0.1:8767`. Never publish this controller with Funnel. The installer leaves unrelated routes unchanged. The service starts at boot through its existing systemd units. The web app is also usable in Safari; Add to Home Screen is optional.
 
+## Backend-only upgrades (no frontend export)
+
+From a reviewed source checkout, build without Node, Expo, or any `dist` directory:
+
+```sh
+python3 scripts/package-release.py --backend-only --version 1.1.3-backend --output builds/releases
+```
+
+This produces `nodus-backend-1.1.3-backend-linux.tar.gz` and its SHA-256 file.
+Verify/extract it, then use the same `install.py --check`, installation and rollback
+commands above. The existing-controller prerequisites and source/permission gates
+still apply. Backend-only installation and rollback never write web assets or the
+web-root drop-in, and preserve unit enablement, owner/configuration and schedules.
+Both local API health routes must pass; the selected web version may differ.
+Only explicitly listed runtime modules ship; no collector/service provisioning,
+frontend build, recording enablement or new connector configuration is performed.
+New modules may be absent before upgrading; unknown existing contents are refused.
+Rollback verifies the entire backup and every affected destination/ancestor
+before changing code, removing new modules or retiring sessions. Manual rollback
+holds the same exclusive upgrade lock as installation; automatic failure rollback
+uses the lock already held. Historical five-module full-release backups are recognized only as that
+exact set; unrelated modules are left alone. Full-web packaging with `--dist`
+retains its existing manifest, archive naming and web-selection behavior.
+
 ## Connect the app
 
 1. Connect the phone to the same Tailscale network as the controller.

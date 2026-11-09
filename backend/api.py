@@ -414,14 +414,28 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.send_header(name, value)
         super().end_headers()
 
+    def send_error(self, code, message=None, explain=None):
+        # Parser errors can precede self.path and echo the entire request line.
+        words = getattr(self, 'raw_requestline', b'').decode('iso-8859-1').split(None, 2)
+        target = words[1] if len(words) > 1 else getattr(self, 'path', '')
+        if target.startswith('//'):
+            target = '/' + target.lstrip('/')
+        try:
+            private = unquote(urlsplit(target).path).startswith('/v1/ai-review-queue')
+        except ValueError:
+            private = True  # An unparseable target is not safe to echo.
+        if private:
+            message = explain = None
+        super().send_error(code, message, explain)
+
     def log_request(self, code='-', size='-'):
         try:
             path = unquote(urlsplit(self.path).path)
         except (AttributeError, ValueError):
             self.log_message('Invalid request target %s', code)
             return
-        if path.startswith('/v1/agent-hub'):
-            self.log_message('Agent Hub request %s', code)
+        if path.startswith(('/v1/agent-hub', '/v1/ai-connections', '/v1/ai-review-queue')):
+            self.log_message('Private AI request %s', code)
         else:
             super().log_request(code, size)
 
@@ -470,6 +484,14 @@ class ApiHandler(BaseHTTPRequestHandler):
                 path = unquote(urlsplit(self.path).path)
             except ValueError:
                 raise ApiError(400, "invalid_input", "Invalid request target.") from None
+            if path == "/v1/ai-review-queue" or path.startswith("/v1/ai-review-queue/"):
+                from ai_review_queue import handle_review_queue
+                handle_review_queue(self, path, method)
+                return
+            if path == "/v1/ai-connections" or path.startswith("/v1/ai-connections/"):
+                from ai_connections_http import handle_connections
+                handle_connections(self, path, method)
+                return
             if path == "/v1/agent-hub" or path.startswith("/v1/agent-hub/"):
                 self.agent_hub_request(path, method)
                 return
@@ -691,13 +713,29 @@ class ApiHandler(BaseHTTPRequestHandler):
             while chunk := handle.read(64 * 1024):
                 self.wfile.write(chunk)
 
+    def __getattr__(self, name):
+        # BaseHTTPRequestHandler otherwise sends 501 before the private route's
+        # owner/target guards for unknown methods (including TRACE).
+        if name.startswith('do_'):
+            try:
+                path = unquote(urlsplit(self.path).path)
+            except (AttributeError, ValueError):
+                pass
+            else:
+                if path == '/v1/ai-review-queue' or path.startswith('/v1/ai-review-queue/'):
+                    return self.do_unsupported
+        raise AttributeError(name)
+
     def do_unsupported(self):
         try:
             path = unquote(urlsplit(self.path).path)
         except ValueError:
             self.send_json(400, {'error': {'code': 'invalid_input', 'message': 'Invalid request target.'}})
             return
-        if path.startswith('/v1/agent-hub'):
+        if path == "/v1/ai-review-queue" or path.startswith("/v1/ai-review-queue/"):
+            self.handle_request(self.command)
+            return
+        if path.startswith(('/v1/agent-hub', '/v1/ai-connections')):
             self.handle_request(self.command)
         else:
             self.send_error(501, "Unsupported method")
@@ -709,7 +747,7 @@ class ApiHandler(BaseHTTPRequestHandler):
 
 
 class ApiServer(ThreadingHTTPServer):
-    def __init__(self, address: tuple[str, int], adapter, state: ApiState, *, max_workers: int = 32, request_timeout: float = 10, agent_hub_config=None):
+    def __init__(self, address: tuple[str, int], adapter, state: ApiState, *, max_workers: int = 32, request_timeout: float = 10, agent_hub_config=None, ai_connections=None):
         self._request_slots = threading.BoundedSemaphore(max_workers)
         self.request_timeout = request_timeout
         super().__init__(address, ApiHandler)
@@ -717,6 +755,7 @@ class ApiServer(ThreadingHTTPServer):
         self.state = state
         self.notifications = NotificationRelay(state, adapter)
         self.agent_hub = None
+        self.ai_connections = ai_connections  # Explicit server provisioning only; default off.
         if agent_hub_config is not None:
             try:
                 from agent_hub import load_api_config

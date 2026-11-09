@@ -1,5 +1,12 @@
 # NODUS_AGENT_CONTEXT.md
 
+> **Current coordinator scope: backend only; a separate agent owns frontend.**
+> Preserve existing local UI/native/design drafts without merging or deploying
+> them. The owner expects an explicit ready-to-stop notification and a verified
+> [frontend integration handoff](docs/handoffs/FRONTEND_BACKEND_CONTRACT_2026-11-09.md).
+> See the [backend continuation](docs/handoffs/BACKEND_FOCUS_2026-11-09.md) for
+> verified source results, current blockers and separate production approval gates.
+
 > **Latest design decision:** follow the existing built Nodus interface, not the
 > rejected stacked AI page or separate mockups. The repo already supplies mobile
 > captures in `docs/images/` and matching production components. See the

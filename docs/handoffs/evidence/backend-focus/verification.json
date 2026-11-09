@@ -1,0 +1,129 @@
+{
+  "fixture_only": true,
+  "production_deployed": false,
+  "suites": [
+    {
+      "suite": "backend",
+      "returncode": 0,
+      "tests": 234,
+      "seconds": 72.104
+    },
+    {
+      "suite": "tests",
+      "returncode": 0,
+      "tests": 48,
+      "seconds": 3.823
+    }
+  ],
+  "artifact": {
+    "filename": "nodus-backend-1.1.3-backend.3-linux.tar.gz",
+    "sha256": "21755b32553c0491a9817ad19f6ad6940094166a73336158858e3a2f61fa1207",
+    "frontend_payloads": 0,
+    "source_module_hashes": {
+      "agent_hub.py": "7878665da908d083ad6cd17ebb37ff8e9b8a0cf7c817121084fb625b3bc30cf0",
+      "ai_connection_policy.py": "e885e83c0dad6f587e10f2c87ba14e6a712cd54b93fed2fb5a50bd5b0b19123a",
+      "ai_connection_service.py": "4c42dcb4a3e4a9d8c50abc562d1d941eb7c1574cd81ed6268dfe88f5b5d2ee61",
+      "ai_connections_http.py": "4ef4cd841cc87e765ca3c346e7db529ac8040ce42cdfb0d745f020e77e5bc7cc",
+      "ai_review_queue.py": "33386c1394115af0fabfc51d703e06cb1fbe398bae7f995b65f7b02e95ab04b8",
+      "api.py": "623cee75c043f9f37a3f52a67dea53ced4112ccda0a3b1d6b1c9ecf705c940c0",
+      "hermes_gateway_probe.py": "1d377b6868fe1649495ff4ff30f972e9e1a5d73db34e7098ad155d3d459329aa",
+      "http_security.py": "8903ffb8fd6326443e673ebd90103538afd0fb0bff42ac5638554966ccd75e04",
+      "legacy_v4.py": "68d77a2eeadf47dba069f83cd1097598eae25d2f7c41db440fdc6bb5f9f21bff",
+      "owner_accounts.py": "38e09c4b7ce18a2d6b7a4e1952c0503c23d47b81c3b52abf59103e08e8c45a0f",
+      "terminal_gateway.py": "498aed77600ad544354262aa82cf63652cb7ddfee70418dd6da54b167d2e6362"
+    },
+    "installer_sha256": "5ce40844ef96136712ef95ae55a668c9a7840a93e23e09e39f48c44902f58076",
+    "integration": {
+      "fixture_only": true,
+      "imported_modules": 11,
+      "http_checks": [
+        {
+          "path": "/v1/ai-connections",
+          "status": 401
+        },
+        {
+          "path": "/v1/account/setup",
+          "status": 200
+        },
+        {
+          "path": "/v1/health",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-connections",
+          "status": 200
+        },
+        {
+          "path": "/v1/agent-hub",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-connections",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-connections/synthetic-hermes/check",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-connections/synthetic-hermes/consent",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-connections/synthetic-hermes/consent",
+          "status": 409
+        },
+        {
+          "path": "/v1/ai-connections/synthetic-hermes/consent",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue/archive-reminder/cancel",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue/archive-reminder/cancel",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue",
+          "status": 200
+        },
+        {
+          "path": "/v1/account/revoke",
+          "status": 200
+        },
+        {
+          "path": "/v1/ai-review-queue",
+          "status": 401
+        },
+        {
+          "path": "/v1/ai-connections",
+          "status": 401
+        }
+      ],
+      "real_gateway_calls": 0,
+      "archive_integration": "passed"
+    }
+  },
+  "preservation": {
+    "frozen_ui_files_unchanged": true,
+    "installed_files_unchanged": true,
+    "service_identity_unchanged": true,
+    "private_routes_unchanged": true,
+    "health_8766_unchanged": true,
+    "health_8767_unchanged": true
+  }
+}

@@ -1,5 +1,14 @@
 # Nodus — current project context and resume point
 
+> **Latest active scope: backend coordinator only; frontend has a separate agent.**
+> Continue from [the backend-only handoff](BACKEND_FOCUS_2026-11-09.md) and
+> [frontend integration contract](FRONTEND_BACKEND_CONTRACT_2026-11-09.md).
+> Consent, queue and rollback findings have accepted independent closure.
+> Final candidate: 234 backend tests, 48 installer/package tests and 19 extracted
+> package HTTP checks passed. Publication/readback remains before the explicit
+> ready-to-stop notice with a verified frontend handoff commit/link.
+> Existing local UI drafts are frozen and the installed app is unchanged.
+
 > **Latest owner correction: preserve the existing built app.**
 > [Verified existing UI and phone baseline](UI_BASELINE_2026-11-09.md).
 > The owner rejected the shown AI connection-controls presentation. Inspect the

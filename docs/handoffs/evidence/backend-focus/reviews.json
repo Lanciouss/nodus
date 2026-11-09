@@ -1,0 +1,29 @@
+{
+  "status": "accepted",
+  "remaining_blocking_findings": [],
+  "consent": {
+    "passed": true,
+    "security_concerns": [],
+    "logic_errors": [],
+    "reviewer_tests": {"policy_and_http": 32, "original_reproductions": 2, "additional_independent_cases": 7},
+    "verified_scope": ["device incarnation and revision-zero replay", "owner reset and legacy invalidation", "copy-on-write staging", "rejected and failed atomic persistence"]
+  },
+  "rollback": {
+    "passed": true,
+    "security_concerns": [],
+    "logic_errors": [],
+    "reviewer_tests": {"installer": 40, "additional_independent_cases": 6},
+    "verified_scope": ["complete destination preflight", "manual rollback lock", "automatic rollback without reacquisition", "legacy/full/backend-only preservation"]
+  },
+  "queue": {
+    "passed": true,
+    "security_concerns": [],
+    "logic_errors": [],
+    "accepted_scope": ["observed workspace authority", "strict HTTP framing", "original target validation", "TRACE owner guards", "early parser response and log privacy"],
+    "fix_cycle": 2,
+    "reviewer_verification": {"authority_framing_suite": 28, "final_parser_and_controls_tests": 15, "additional_raw_socket_cases": 24, "normal_route_controls": 4},
+    "parent_final_parser_tests": 3
+  },
+  "candidate_evidence": "verification.json",
+  "scope": "Independent fixture-only source reviews; all findings accepted. This is not deployment or real gateway acceptance."
+}
