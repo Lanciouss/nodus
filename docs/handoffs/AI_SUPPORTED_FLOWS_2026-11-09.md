@@ -6,6 +6,13 @@ released or installed on a phone.** This is not a complete conversation backend.
 
 ## Resume and source
 
+- Published source: [`cb318f2a318f7822fd6258e239193a9e1c77f0af`](https://github.com/Lanciouss/nodus/commit/cb318f2a318f7822fd6258e239193a9e1c77f0af).
+  All 26 changed file blobs matched the remote tree; exact branch ref, this
+  handoff and the scoped request hook were independently read back. `main`
+  remains `5cec2dc0ccef27cf7886af652e841beb1063c0a0`.
+  [Source CI](https://github.com/Lanciouss/nodus/actions/runs/42645481674) passed
+  all three jobs: backend, frontend (0) and frontend (1). This subsequent
+  publication-record update changes documentation/evidence only.
 - GitHub working branch: `work/ai-supported-flows-2026-11-09`, based on the
   accepted backend/handoff `bb1443d93a42676d4c1c43e3bdd5a7ad844399d0`.
 - Local worktree: `/home/your-user/Projects/nodus-ai-supported-flows-2026-11-09`,

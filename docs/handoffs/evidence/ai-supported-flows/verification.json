@@ -71,5 +71,23 @@
     "tests/ai-control-lifecycle.test.cjs": "c87c934df910aeda658006e692b663e16179c5d00eeac13f173975e5bc1cf82f",
     "tests/ai-control.test.cjs": "95b1fb884c731082181b6120a470414177cc22dd9d690b2eb07eae08b330eef6",
     "tests/ai-controls-dialogs.test.cjs": "a4a5483587e88fdf59e6cc633a328d507b33c4b65e266660c876d06f5c795a39"
+  },
+  "publication": {
+    "sourceCommit": "cb318f2a318f7822fd6258e239193a9e1c77f0af",
+    "branch": "work/ai-supported-flows-2026-11-09",
+    "changedBlobsVerified": 26,
+    "readBack": [
+      "exact-ref",
+      "frontend-handoff",
+      "scoped-request-hook"
+    ],
+    "mainUnchanged": true,
+    "ciRun": "https://github.com/Lanciouss/nodus/actions/runs/42645481674",
+    "ciStatus": "success",
+    "ciJobs": {
+      "backend": "success",
+      "frontend (0)": "success",
+      "frontend (1)": "success"
+    }
   }
 }

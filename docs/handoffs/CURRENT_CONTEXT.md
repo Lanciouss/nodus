@@ -9,6 +9,8 @@
 > No live conversation/capture/execution connector or production deployment.
 > This supersedes frontend-waiting statements below; the rejected redesigns
 > remain rejected. Preserve the existing build-11 phone shell and other features.
+> Source `cb318f2a318f7822fd6258e239193a9e1c77f0af`, all 26 changed blobs
+> remotely verified. CI run 42645481674 passed backend and both frontend jobs.
 
 > **Backend coordinator complete; frontend has a separate agent.**
 > Ready-to-stop handoff: [backend verification](BACKEND_FOCUS_2026-11-09.md) and

@@ -8,6 +8,8 @@
 > Branch `work/ai-supported-flows-2026-11-09`; default off, not deployed/merged.
 > 94 frontend + 73 focused backend tests, both exports, TypeScript, lint and scoped
 > browser checks passed. Existing UI/native shell and installed services preserved.
+> Published source `cb318f2a318f7822fd6258e239193a9e1c77f0af`; GitHub CI
+> run 42645481674 passed backend and both frontend flag jobs.
 
 > **Backend coordinator complete; a separate agent owns frontend.**
 > Accepted backend source `371015ec745a82d95dfde2b00bc9f661b49cc761` is published
