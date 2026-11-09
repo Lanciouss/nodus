@@ -37,7 +37,7 @@ export function Button({ label, onPress, disabled, loading, tone = 'secondary', 
       borderRadius: tone === 'icon' ? t.radius.pill : t.radius.button, borderCurve: 'continuous', justifyContent: 'center', alignItems: 'center',
       opacity: disabled ? .5 : 1, cursor: 'pointer', transform: [{ scale: pressed ? .985 : 1 }] }]}>
     <View style={{ flexDirection: 'row', gap: t.space.sm, alignItems: 'center', opacity: loading ? 0 : 1 }}>
-      {icon ? <UiIcon name={icon} color={ink} size={t.size.icon} /> : null}<Text style={[compact ? t.type.caption : t.type.callout, { color: ink }]}>{tone === 'icon' ? '' : label}</Text>
+      {icon ? <UiIcon name={icon} color={ink} size={t.size.icon} /> : null}<Text style={[t.type.callout, { color: ink }]}>{tone === 'icon' ? '' : label}</Text>
     </View>{loading ? <ActivityIndicator color={ink} style={{ position: 'absolute' }} /> : null}
   </Pressable>;
 }
