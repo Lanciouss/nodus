@@ -1,5 +1,5 @@
-import { AiWorkspace } from '@/components/agents/ai-workspace';
+import { AiControlsWorkspace } from '@/components/agents/ai-controls-workspace';
 
 export default function AiScreen() {
-  return <AiWorkspace />;
+  return <AiControlsWorkspace />;
 }

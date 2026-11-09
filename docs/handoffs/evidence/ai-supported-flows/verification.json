@@ -1,0 +1,75 @@
+{
+  "scope": "source-and-disposable-fixtures-only",
+  "date": "2026-11-09",
+  "backendBase": "bb1443d93a42676d4c1c43e3bdd5a7ad844399d0",
+  "localSourceCommit": "7dd34fb",
+  "productionDeployed": false,
+  "nativeModified": false,
+  "dependenciesInstalled": false,
+  "verification": {
+    "frontendTests": 94,
+    "newFrontendTests": 18,
+    "focusedBackendTests": 73,
+    "typecheck": "passed",
+    "scopedLint": "passed-no-warnings",
+    "featureOnExport": "entry-2d931b6590d3e35caf78ddf8f90f334e.js",
+    "featureOffExport": "entry-3c305c591f1880ac093238107a8bd0d7.js",
+    "independentSourceReview": "accepted-no-blocking-findings"
+  },
+  "browser": {
+    "driver": "CUA IAB",
+    "url": "http://127.0.0.1:8106/__preview__",
+    "disposableState": true,
+    "realApiRoutes": true,
+    "realGatewayCalls": 0,
+    "tested": [
+      "compatibility-check",
+      "future-permission-save",
+      "offline-revoke",
+      "queue-create-due-acknowledge",
+      "503-draft-retention",
+      "owner-denied-clearing",
+      "unconfigured-inventory",
+      "device-isolation",
+      "appearance-invalidation-hides-prompt",
+      "escape-unsaved-confirmation",
+      "modal-tab-trap",
+      "focus-after-row-removal"
+    ],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440
+    ],
+    "themes": [
+      "obsidian",
+      "midnight"
+    ],
+    "skipped": [
+      "axe-injection",
+      "network-throttled-vitals",
+      "physical-phone",
+      "real-conversation-connector"
+    ]
+  },
+  "changedFileHashes": {
+    ".github/workflows/agent-hub.yml": "fe61c3238993ebcd8ea976b3b4ad4e6734469a5502da1a6ddff462effb65b151",
+    "assets/ai-tools/README.md": "ba7f72c3cdcc5e97dfc6f912fde9efc4e5ea341ddca308332059a2e76e04f5b1",
+    "assets/ai-tools/claude.svg": "b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350",
+    "assets/ai-tools/codex.png": "2ce1c57dd3b312417106a487815ab1235bddce17e1fa9b32a2f048bd71ee25d3",
+    "assets/ai-tools/herdr.png": "a9e6710a7c41bc2d9cd16b08ae44e0e79fc99fd3ee4494dfa1b3d80c0867f167",
+    "assets/ai-tools/hermes.png": "d60d164e24fdcf6532133b8ea43c77a201e4b9e9dbc396187b58d51d8590ef52",
+    "scripts/preview-ai-controls.py": "d40fa4a18145b088c2e737c30f75b38b721ea57617a4b3bcc75a20d231575a4c",
+    "src/app/ai.tsx": "c869e6b56cc6ad425f0decff62a0f8b669a83d92dbc4a877dcf4fdf30561fbbb",
+    "src/components/agents/ai-controls-ui.tsx": "de8d003d16329c704bcfc685f56d7f1a3f7a3eeaa37a169cf76a02cd68865952",
+    "src/components/agents/ai-controls-workspace.tsx": "b6e93713446e09e0e22e51a655379c551109e386212910f9c1456d4cb948e2c0",
+    "src/components/agents/connection-permissions.tsx": "7df8d563256a980b7d524a394d73bd74364d95cc827e810767fbc76ad4b37bd0",
+    "src/components/agents/controller-reviews.tsx": "36a70227618806425c84e5eb28d1000fbc59e966db80912e79225c1f328db62f",
+    "src/data/ai-control.ts": "b48e6fa4ad5739f5da88a56d787107cb05f3bf76175ff7e0b55c2c50f5b323c9",
+    "src/data/use-ai-control.ts": "4ea2f2b1436951797c563e2dcf2e67ddeb1bb646dfa61c5fbb9cd2cfdbcfc713",
+    "tests/ai-control-lifecycle.test.cjs": "c87c934df910aeda658006e692b663e16179c5d00eeac13f173975e5bc1cf82f",
+    "tests/ai-control.test.cjs": "95b1fb884c731082181b6120a470414177cc22dd9d690b2eb07eae08b330eef6",
+    "tests/ai-controls-dialogs.test.cjs": "a4a5483587e88fdf59e6cc633a328d507b33c4b65e266660c876d06f5c795a39"
+  }
+}

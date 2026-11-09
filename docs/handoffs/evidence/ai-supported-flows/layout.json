@@ -1,0 +1,30 @@
+[
+  {
+    "height": 900,
+    "logos": true,
+    "scrollWidth": 375,
+    "smallTargets": [],
+    "width": 375
+  },
+  {
+    "height": 900,
+    "logos": true,
+    "scrollWidth": 768,
+    "smallTargets": [],
+    "width": 768
+  },
+  {
+    "height": 900,
+    "logos": true,
+    "scrollWidth": 1024,
+    "smallTargets": [],
+    "width": 1024
+  },
+  {
+    "height": 900,
+    "logos": true,
+    "scrollWidth": 1440,
+    "smallTargets": [],
+    "width": 1440
+  }
+]

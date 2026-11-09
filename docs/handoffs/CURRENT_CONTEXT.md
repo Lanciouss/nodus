@@ -1,5 +1,15 @@
 # Nodus — current project context and resume point
 
+> **Latest frontend increment: [supported AI flows](AI_SUPPORTED_FLOWS_2026-11-09.md).**
+> The owner approved integration into the existing built Nodus shell. Activity,
+> configured Hermes checks/future permission and controller-backed manual reviews
+> are implemented and independently reviewed, with 94 frontend tests and scoped
+> browser/real-HTTP fixture checks. Both feature exports, TypeScript, lint and
+> 73 focused backend tests passed. Source branch `work/ai-supported-flows-2026-11-09`.
+> No live conversation/capture/execution connector or production deployment.
+> This supersedes frontend-waiting statements below; the rejected redesigns
+> remain rejected. Preserve the existing build-11 phone shell and other features.
+
 > **Backend coordinator complete; frontend has a separate agent.**
 > Ready-to-stop handoff: [backend verification](BACKEND_FOCUS_2026-11-09.md) and
 > [frontend integration contract](FRONTEND_BACKEND_CONTRACT_2026-11-09.md).

@@ -1,5 +1,14 @@
 # NODUS_AGENT_CONTEXT.md
 
+> **Latest: supported AI frontend integration is source/fixture accepted.**
+> The owner approved extending the existing Nodus interface. Connection checks,
+> future recording permission and durable manual reviews now consume the accepted
+> backend contract; live conversations/capture/execution remain unavailable.
+> See [frontend continuation](docs/handoffs/AI_SUPPORTED_FLOWS_2026-11-09.md).
+> Branch `work/ai-supported-flows-2026-11-09`; default off, not deployed/merged.
+> 94 frontend + 73 focused backend tests, both exports, TypeScript, lint and scoped
+> browser checks passed. Existing UI/native shell and installed services preserved.
+
 > **Backend coordinator complete; a separate agent owns frontend.**
 > Accepted backend source `371015ec745a82d95dfde2b00bc9f661b49cc761` is published
 > and remotely verified on `work/ai-connections-2026-11-09`. Start from the
