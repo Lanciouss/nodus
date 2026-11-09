@@ -86,7 +86,10 @@ Source commit locally: `3ef5a2f`; published source:
 `e824ec92dd63db36de2666000d3fd49615f30b9b`. All 12 source/CI/test Git blob hashes
 were compared with the remote tree before the leased branch update, and the exact
 remote ref was read back. Main and production remain untouched. Source CI:
-https://github.com/Lanciouss/nodus/actions/runs/42585908979 (in progress at capture).
+https://github.com/Lanciouss/nodus/actions/runs/42585908979.
+Final readback: backend, frontend (0) and frontend (1) all completed successfully.
+Handoff publication before this final CI note:
+`20efa5a04b669c8a0c93bd000dc367045f84d431`.
 
 Actual verification:
 
@@ -129,7 +132,7 @@ missing capabilities. This is not a readiness verdict for the complete requested
 unified conversation system. Phone, platform coverage and real integrations are
 not passed from browser fixtures.
 
-Next: finish UI regression/independent review, then implement and verify one
+Next: implement and verify one
 version-pinned connector boundary with synthetic events and server-enforced
 per-tool/device consent. Inspect supported APIs first; prior Hermes research is
 not proof that its API can attach to an arbitrary existing CLI run. Do not run
