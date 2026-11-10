@@ -1,0 +1,157 @@
+{
+  "status": "private-WIP-checkpoint-not-a-release",
+  "branch": "work/ai-minimal-chat-2026-11-10",
+  "sourceCommit": "f78f02eae4443c2f1299d13f6c7849df0b04288a",
+  "baseCommit": "e69b2614b4855a0c35e2b56329df5255d91a01d9",
+  "verifiedChangedBlobs": [
+    {
+      "path": ".github/workflows/agent-hub.yml",
+      "sha": "cff069ce0cc70c26b981576f95a6bb34df5c2caa"
+    },
+    {
+      "path": "NODUS_AGENT_CONTEXT.md",
+      "sha": "0c1e53c5b79baeeaca661a6cb6d1a8d6f100fd8e"
+    },
+    {
+      "path": "assets/ai-preview/device-screen.png",
+      "sha": "210aee82cd6d958de765e6f9c2e6748071c42c75"
+    },
+    {
+      "path": "assets/ai-preview/layout.svg",
+      "sha": "a45449a5c75daf4de757bd08a6f77c4f69f55165"
+    },
+    {
+      "path": "assets/fonts/Geist-Bold.ttf",
+      "sha": "5b071f457e33d42096249e3be9327f83c4440b56"
+    },
+    {
+      "path": "assets/fonts/Geist-Medium.ttf",
+      "sha": "492b319a5ecd257d01264061522224a144564b0c"
+    },
+    {
+      "path": "docs/handoffs/AI_MINIMAL_CHAT_2026-11-10.md",
+      "sha": "699de835bcd89214b71ec924b94ffd22d69499be"
+    },
+    {
+      "path": "docs/handoffs/CURRENT_CONTEXT.md",
+      "sha": "cdddfbf54f105f8ae6f9c9ff3d75db916c6204a1"
+    },
+    {
+      "path": "docs/handoffs/ORCHESTRATOR_STEP1_AUDIT_2026-11-10.md",
+      "sha": "e8b40e8c33cbfd5cd03ef43df485ec6c9e3470d8"
+    },
+    {
+      "path": "docs/handoffs/evidence/ai-minimal-chat/account-mobile.png",
+      "sha": "047eea6e910dc11dcfa75b9678afe29e7061f5fe"
+    },
+    {
+      "path": "docs/handoffs/evidence/ai-minimal-chat/conversation-aligned-mobile.png",
+      "sha": "05a07f2f8048a5f0fdb222a6e58b423f21945e4b"
+    },
+    {
+      "path": "docs/handoffs/evidence/ai-minimal-chat/conversation-desktop.png",
+      "sha": "eff8744776a2e832fea430c06cc3e09608a5341e"
+    },
+    {
+      "path": "docs/handoffs/evidence/ai-minimal-chat/conversation-mobile.png",
+      "sha": "e6e0764af1c160b6e11f57c492819590744c32ff"
+    },
+    {
+      "path": "docs/handoffs/evidence/ai-minimal-chat/layout-matrix.json",
+      "sha": "47c1ede5eac9819c3d7302ec423ea8a63988466b"
+    },
+    {
+      "path": "docs/handoffs/evidence/ai-minimal-chat/terminal-mobile.png",
+      "sha": "900548eb1f577d1f3ea3340f2e8d854042bc8ad4"
+    },
+    {
+      "path": "src/app/account.tsx",
+      "sha": "22850e10b7e77e5ce753be04d9d1e806a5199428"
+    },
+    {
+      "path": "src/components/agents/ai-add-menu.tsx",
+      "sha": "eadb467b36113085a91b5e1806b442dd37a589b1"
+    },
+    {
+      "path": "src/components/agents/ai-controls-workspace.tsx",
+      "sha": "bfb98401d982b9d5e5cad8781d63ae78261fcba1"
+    },
+    {
+      "path": "src/components/agents/ai-help.tsx",
+      "sha": "d54355a07d7157eab84c5e00c15ff641785abacc"
+    },
+    {
+      "path": "src/components/agents/connection-permissions.tsx",
+      "sha": "c9857bcfd179cef9f41974b6d41d7f9d522a2f4f"
+    },
+    {
+      "path": "src/components/agents/controller-reviews.tsx",
+      "sha": "9054573a6cb9e08858d3ce84366e0cfcb7580674"
+    },
+    {
+      "path": "src/components/agents/conversation-preview.tsx",
+      "sha": "b7a5314c79d02f4e9f53c5ff99f2702fe125fcc9"
+    },
+    {
+      "path": "src/components/overlays/menu.tsx",
+      "sha": "33eb496bc6fe96c89eebfeb6594cd0fa08389f6a"
+    },
+    {
+      "path": "src/components/overlays/modal.tsx",
+      "sha": "ec587380ec695b27331cbd67003784134bedd15c"
+    },
+    {
+      "path": "src/components/overlays/overlay-model.ts",
+      "sha": "aa523f11dc43af68a83ab41199b2fc75a573b503"
+    },
+    {
+      "path": "src/components/overlays/overlay-runtime.ts",
+      "sha": "0ff10942c0c8176910190f82a848b1aa5c214565"
+    },
+    {
+      "path": "src/components/terminal/terminal-session-panel.tsx",
+      "sha": "d21baf2e63f923a248715a7d6c29d256c310ff74"
+    },
+    {
+      "path": "src/domain/ai-preview.ts",
+      "sha": "bb724eeee76e5be651231af576e7e2e61970e5ea"
+    },
+    {
+      "path": "src/theme/overlay-type.ts",
+      "sha": "a6878eca81bc4afe92a7d3214f7823826025b8e5"
+    },
+    {
+      "path": "tests/ai-controls-dialogs.test.cjs",
+      "sha": "7d736149e50b86240fa8ba956f47ac45f9d19f38"
+    },
+    {
+      "path": "tests/ai-preview-interactions.test.cjs",
+      "sha": "0ff49428008e37148e17896f93863ed1f3718687"
+    }
+  ],
+  "refReadBack": true,
+  "independentReview": {
+    "minimalChat": "accepted source/fixture scope",
+    "overlayFoundation": "WIP; keyboard/submenu/exit/takeover findings remain"
+  },
+  "currentTask": "Orchestrator Step1 audit complete; wait for explicit Step2 approval. No orchestration code, inference or deployment.",
+  "CI": [
+    {
+      "id": 42787122535,
+      "url": "https://github.com/Lanciouss/nodus/actions/runs/42787122535",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "publicRelease": {
+    "repositoryPrivate": true,
+    "cleanSnapshotPrepared": true,
+    "publicationGates": [
+      "Refresh final snapshot and rerun checks",
+      "Project-wide license decision",
+      "BoldFrame font provenance",
+      "Complete binary/privacy review"
+    ],
+    "oldHistoryMustRemainPrivate": true
+  }
+}
