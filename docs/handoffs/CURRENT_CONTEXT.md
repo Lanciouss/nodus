@@ -1,8 +1,9 @@
 # Nodus — current project context and resume point
 
-> **Current: [orchestrator Step 1 source audit](ORCHESTRATOR_STEP1_AUDIT_2026-11-10.md).**
-> No orchestration code or live calls. Wait for owner confirmation before Step 2
-> research. Previous [minimal AI UI/public snapshot work](AI_MINIMAL_CHAT_2026-11-10.md)
+> **Current: [orchestrator Step 2 research](ORCHESTRATOR_STEP2_RESEARCH_2026-11-10.md).**
+> Owner confirmed research; hybrid is recommended, not yet approved to build.
+> No orchestration code or live calls. Wait for explicit Step 3 approval.
+> Previous [minimal AI UI/public snapshot work](AI_MINIMAL_CHAT_2026-11-10.md)
 > is preserved separately; overlay foundation is unused WIP with open findings.
 > Keep the current repo private. Clean snapshot preparation is approved, while
 > old personal Git metadata, licensing and final snapshot checks remain gates.

@@ -1,9 +1,10 @@
 # NODUS_AGENT_CONTEXT.md
 
-> **Latest owner request: orchestrator Step 1 audit only.** See the
+> **Latest: orchestrator Step 2 research complete, hybrid recommended.** See
+> [runtime options](docs/handoffs/ORCHESTRATOR_STEP2_RESEARCH_2026-11-10.md),
 > [source audit](docs/handoffs/ORCHESTRATOR_STEP1_AUDIT_2026-11-10.md) and
 > [UI/public-snapshot continuation](docs/handoffs/AI_MINIMAL_CHAT_2026-11-10.md).
-> Wait for confirmation before Step 2 research. No orchestration service exists.
+> Wait for explicit Step 3 approval. No orchestration service exists or was run.
 > Minimal local chat preview is implemented; shared overlays remain unused WIP.
 > Keep this repository private: a separate clean public snapshot was approved;
 > historical personal metadata and publication/license gates remain unresolved.
