@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+<rect width="720" height="360" rx="24" fill="#0c1318"/>
+<g fill="none" stroke="#28404a" stroke-width="2"><path d="M360 92v65M360 199l-150 63M360 199l150 63"/><circle cx="360" cy="179" r="68" opacity=".5"/><circle cx="360" cy="179" r="88" opacity=".2"/></g>
+<g fill="#14252c" stroke="#35d4e0" stroke-width="1.5"><circle cx="360" cy="68" r="23"/><circle cx="360" cy="179" r="36"/><circle cx="210" cy="275" r="26"/><circle cx="510" cy="275" r="26"/></g>
+<g fill="none" stroke="#b6dde2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="352" y="55" width="16" height="26" rx="3"/><path d="M345 166h30v10h-30zM345 183h30v10h-30zM348 171h3M348 188h3"/><path d="M197 266h26v17h-26zM194 287h32M497 265h26v18h-26zM510 283v7M503 290h14"/></g>
+<g fill="#adbdc4" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle"><text x="416" y="74">Phone</text><text x="360" y="234">Controller</text><text x="210" y="326">Laptop</text><text x="510" y="326">Desktop</text></g>
+<circle cx="230" cy="290" r="5" fill="#4ade80"/><circle cx="530" cy="290" r="5" fill="#81909f"/>
+</svg>

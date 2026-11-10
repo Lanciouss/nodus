@@ -1,5 +1,12 @@
 # Nodus — current project context and resume point
 
+> **Current: [orchestrator Step 1 source audit](ORCHESTRATOR_STEP1_AUDIT_2026-11-10.md).**
+> No orchestration code or live calls. Wait for owner confirmation before Step 2
+> research. Previous [minimal AI UI/public snapshot work](AI_MINIMAL_CHAT_2026-11-10.md)
+> is preserved separately; overlay foundation is unused WIP with open findings.
+> Keep the current repo private. Clean snapshot preparation is approved, while
+> old personal Git metadata, licensing and final snapshot checks remain gates.
+
 > **Latest frontend increment: [supported AI flows](AI_SUPPORTED_FLOWS_2026-11-09.md).**
 > The owner approved integration into the existing built Nodus shell. Activity,
 > configured Hermes checks/future permission and controller-backed manual reviews

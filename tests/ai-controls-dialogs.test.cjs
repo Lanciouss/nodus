@@ -15,6 +15,7 @@ function render(file, exported, props, overrides = {}) {
     if (name.endsWith('/prompt-reminders')) return { reviewTime: value => new Date(value).getTime() };
     if (name.endsWith('/tokens')) return { tokens: { space: {} } };
     if (name === './ai-controls-ui') return { AiRow: 'Row' };
+    if (name === './ai-help') return { AiHelp: () => null };
     throw Error(name);
   } };
   vm.runInNewContext(transpile(file), scope);
@@ -33,7 +34,7 @@ test('a same-ID foreign-device rebind cannot become the current permission draft
   const c = control(); c.connections.connections = [{ ...row, deviceId: 'b', consent: { ...row.consent, revision: 2 } }];
   const r = render('src/components/agents/connection-permissions.tsx', 'ConnectionPermissions', { connection: row, control: c, onClose() {} });
   assert.equal(r.elements.find(e => e.props.label === 'Review current permission').props.disabled, true);
-  assert.equal(r.elements.find(e => e.props.label === 'Keep recording permission off').props.disabled, true);
+  assert.equal(r.elements.find(e => e.props.label === 'Turn permission off').props.disabled, true);
 });
 test('permission and review editors expose refresh after save failure without discarding drafts', () => {
   for (const [file, exported, props, overrides, label] of [

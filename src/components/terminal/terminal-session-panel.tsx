@@ -67,8 +67,7 @@ export default function TerminalSessionPanel({ deviceId: id, active, onLiveChang
         {session ? <TerminalView pairing={session.pairing} target={session.target} active={active} onClosed={closed} /> :
           <ScrollView contentContainerStyle={{ paddingTop: designTokens.space.sm }} keyboardShouldPersistTaps="handled">
             <View style={{ width: '100%', maxWidth: 540, alignSelf: 'center', padding: designTokens.space.xl, gap: designTokens.space.lg, borderRadius: designTokens.radius.card, backgroundColor: theme.surface }}>
-              <UiIcon name="terminal" color={theme.accent} size={36} />
-              <Heading align="left">{review ? 'Open a shell' : 'Terminal'}</Heading>
+              {review ? <Heading align="left">Open a shell</Heading> : null}
               {!device ? <Copy error>This device is no longer in your settings.</Copy> : null}
               {message ? <Copy status>{message}</Copy> : null}
               {review ? <>

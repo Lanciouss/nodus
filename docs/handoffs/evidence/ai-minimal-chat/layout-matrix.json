@@ -1,0 +1,66 @@
+{
+  "build": "entry-68f9bce9951fd87b69962fc343f063d6",
+  "measurements": [
+    {
+      "attach": {
+        "centerY": 765,
+        "height": 48,
+        "width": 48
+      },
+      "headerCount": 1,
+      "overflow": false,
+      "send": {
+        "centerY": 765,
+        "height": 48,
+        "width": 48
+      },
+      "width": 375
+    },
+    {
+      "attach": {
+        "centerY": 765,
+        "height": 48,
+        "width": 48
+      },
+      "headerCount": 1,
+      "overflow": false,
+      "send": {
+        "centerY": 765,
+        "height": 48,
+        "width": 48
+      },
+      "width": 768
+    },
+    {
+      "attach": {
+        "centerY": 828,
+        "height": 48,
+        "width": 48
+      },
+      "headerCount": 1,
+      "overflow": false,
+      "send": {
+        "centerY": 828,
+        "height": 48,
+        "width": 48
+      },
+      "width": 1024
+    },
+    {
+      "attach": {
+        "centerY": 828,
+        "height": 48,
+        "width": 48
+      },
+      "headerCount": 1,
+      "overflow": false,
+      "send": {
+        "centerY": 828,
+        "height": 48,
+        "width": 48
+      },
+      "width": 1440
+    }
+  ],
+  "headerFill": "rgba(10, 13, 17, 0.33)"
+}

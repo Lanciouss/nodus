@@ -1,5 +1,13 @@
 # NODUS_AGENT_CONTEXT.md
 
+> **Latest owner request: orchestrator Step 1 audit only.** See the
+> [source audit](docs/handoffs/ORCHESTRATOR_STEP1_AUDIT_2026-11-10.md) and
+> [UI/public-snapshot continuation](docs/handoffs/AI_MINIMAL_CHAT_2026-11-10.md).
+> Wait for confirmation before Step 2 research. No orchestration service exists.
+> Minimal local chat preview is implemented; shared overlays remain unused WIP.
+> Keep this repository private: a separate clean public snapshot was approved;
+> historical personal metadata and publication/license gates remain unresolved.
+
 > **Latest: supported AI frontend integration is source/fixture accepted.**
 > The owner approved extending the existing Nodus interface. Connection checks,
 > future recording permission and durable manual reviews now consume the accepted
