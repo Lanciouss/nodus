@@ -1,5 +1,7 @@
 # Power Control redesign proposal
 
+> The owner rejected this standalone dashboard concept. See the current [visual polish proposal](POWER_CONTROL_POLISH_2026-11-21.md) for the approved scope.
+
 **November 21, 2026 · Design review**
 
 Power Control opens on your devices. You should be able to tell which ones are reachable, find the controls for a particular machine, and see what happened to your last command. The redesign makes those tasks the center of the app. The preview uses fictional devices and runs entirely in the browser.
