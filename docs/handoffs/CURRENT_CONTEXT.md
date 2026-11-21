@@ -1,5 +1,10 @@
 # Nodus — current project context and resume point
 
+> **Current direction, November 21, 2026.** [Power Control redesign proposal](POWER_CONTROL_REDESIGN_2026-11-21.md).
+> The owner redirected the product toward computer power management. Pause AI
+> and orchestration work. The prototype is ready for design review before any
+> client or controller changes. Earlier checkpoints below are historical.
+
 > **Current: [orchestrator Step 2 research](ORCHESTRATOR_STEP2_RESEARCH_2026-11-10.md).**
 > Owner confirmed research; hybrid is recommended, not yet approved to build.
 > No orchestration code or live calls. Wait for explicit Step 3 approval.
